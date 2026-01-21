@@ -143,7 +143,7 @@ export function ApprovedSection() {
                       />
                     </div>
                     <p className="text-sm text-gray-400 mt-2 text-center font-bold">
-                      {((item.cargos_vagos / item.total_aprovados) * 100).toFixed(1)}% Cargos Vagos X Aprovados
+                      {((item.cargos_vagos / item.total_aprovados) * 100).toFixed(1)}% 
                     </p>
                   </div>
                 </div>
