@@ -50,10 +50,21 @@ export function ApprovedSection() {
          
          
         </div>
-        <p className="text-xs text-gray-200 text-right pr-4 mb-2 italic">
+       
+
+        <div className="text-center mt-2 mb-10">
+          <a
+            href="https://simulaconcursos.streamlit.app/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center px-8 py-4 bg-gradient-to-r from-yellow-500 to-yellow-600 text-black rounded-lg hover:from-yellow-600 hover:to-yellow-700 transition-all font-black uppercase tracking-wide shadow-lg hover:shadow-xl hover:shadow-yellow-500/20"
+          >
+            Abrir Simula Concursos
+          </a>
+        </div>
+ <p className="text-xs text-gray-200 text-right pr-4 mb-2 italic">
           Atualizado em 15/01/2026
         </p>
-
         {/* Resumo Geral */}
         <div className="grid md:grid-cols-3 gap-6 mb-12">
           <Card className="bg-gradient-to-br from-neutral-800 to-neutral-900 border-2 border-neutral-700">

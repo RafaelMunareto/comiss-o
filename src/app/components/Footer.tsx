@@ -1,4 +1,4 @@
-import { Mail, Phone, MapPin, Facebook, Instagram, Twitter } from 'lucide-react';
+import { Mail, Phone, Facebook, Instagram, Send, DollarSign } from 'lucide-react';
 
 export function Footer() {
   return (
@@ -12,10 +12,14 @@ export function Footer() {
               Representando e defendendo os interesses de todos os candidatos aprovados no concurso da Polícia Federal.
             </p>
             <div className="flex gap-4">
-              <a href="#" className="hover:text-yellow-500 transition-colors">
+              <a
+                href="#"
+                className="hover:text-yellow-500 transition-colors"
+                aria-label="Facebook"
+              >
                 <Facebook size={24} />
               </a>
-              <a href="#" className="hover:text-yellow-500 transition-colors">
+              <a href="https://www.instagram.com/aprovados_pf25/" className="hover:text-yellow-500 transition-colors" aria-label="Instagram">
                 <Instagram size={24} />
               </a>
               {/* <a href="#" className="hover:text-yellow-500 transition-colors">
@@ -31,21 +35,55 @@ export function Footer() {
               <div className="flex items-start gap-3">
                 <Mail size={20} className="mt-1 flex-shrink-0 text-yellow-500" />
                 <div>
-                  <p className="text-gray-400">contato@comissaoaprovadospf.com.br</p>
+                  <a href="mailto:comissao.aprovadospf25@gmail.com" className="text-gray-400 hover:text-yellow-500 font-bold">
+                    comissao.aprovadospf25@gmail.com
+                  </a>
                 </div>
               </div>
               <div className="flex items-start gap-3">
                 <Phone size={20} className="mt-1 flex-shrink-0 text-yellow-500" />
                 <div>
-                  <p className="text-gray-400">(61) 3456-7890</p>
+                  <a href="tel:27992571688" className="text-gray-400 hover:text-yellow-500 font-bold">
+                    27-99257-1688
+                  </a>
                 </div>
               </div>
               <div className="flex items-start gap-3">
-                <MapPin size={20} className="mt-1 flex-shrink-0 text-yellow-500" />
+                <Send size={20} className="mt-1 flex-shrink-0 text-yellow-500" />
                 <div>
-                  <p className="text-gray-400">
-                    Brasília - DF
-                  </p>
+                  <a
+                    href="https://t.me/c/2828213220/1"
+                    className="text-gray-400 hover:text-yellow-500 font-bold"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Telegram
+                  </a>
+                </div>
+              </div>
+              <div className="flex items-start gap-3">
+                <Instagram size={20} className="mt-1 flex-shrink-0 text-yellow-500" />
+                <div>
+                  <a
+                    href="https://www.instagram.com/aprovados_pf25/"
+                    className="text-gray-400 hover:text-yellow-500 font-bold"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    @aprovados_pf25
+                  </a>
+                </div>
+              </div>
+              <div className="flex items-start gap-3">
+                <Facebook size={20} className="mt-1 flex-shrink-0 text-yellow-500" />
+                <div>
+                  <p className="text-gray-400 font-bold">comissao.aprovadospf25</p>
+                </div>
+              </div>
+              <div className="flex items-start gap-3">
+                <DollarSign size={20} className="mt-1 flex-shrink-0 text-yellow-500" />
+                <div>
+                  <p className="text-gray-400 font-bold">Pix: tesouroaprovadospf@gmail.com</p>
                 </div>
               </div>
             </div>
@@ -66,7 +104,12 @@ export function Footer() {
                 </a>
               </li>
               <li>
-                <a href="#" className="text-gray-400 hover:text-yellow-500 transition-colors font-bold">
+                <a
+                  href="apresentacao.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-gray-400 hover:text-yellow-500 transition-colors font-bold"
+                >
                   Oficio Comissão
                 </a>
               </li>
