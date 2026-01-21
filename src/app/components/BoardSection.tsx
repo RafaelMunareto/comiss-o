@@ -41,7 +41,7 @@ const boardMembers = [
   },
   {
     name: 'Gustavo Ferrari',
-    position: 'Marketing - Desing',
+    position: 'Marketing - Design',
     examRole: 'Agente',
     phone: '54 9245-1408',
   },

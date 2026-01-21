@@ -1,91 +1,135 @@
-import { CheckCircle2, Circle, Clock } from 'lucide-react';
 import { Card, CardContent } from '@/app/components/ui/card';
 
 const roleStatus = [
-  { role: 'Delegado', status: 'Avaliação Psicológica (1º momento)', type: 'in-progress' },
-  { role: 'Perito', status: 'Avaliação Psicológica (1º momento)', type: 'in-progress' },
-  { role: 'Agente', status: 'Curso de Formação', type: 'completed' },
-  { role: 'Escrivão', status: 'Curso de Formação', type: 'completed' },
-  { role: 'Papiloscopista', status: 'Curso de Formação', type: 'completed' },
-];
+  // Em 21/01/2026: Delegado/Perito/Escrivão/Papilo estão entre convocação (16/01) e psicológica (25/01)
+  { role: 'Delegado', status: 'Psicológica (1º momento) em 25/01/2026', type: 'in-progress' },
+  { role: 'Perito', status: 'Psicológica (1º momento) em 25/01/2026', type: 'in-progress' },
 
+  // Agente: já teve psic/hetero e saiu convocação para CFP em 13/01/2026; início do CFP não está no anexo
+  { role: 'Agente', status: 'Convocado para CFP (13/01/2026)', type: 'in-progress' },
+
+  // Escrivão/Papilo: ainda não chegaram em CFP; psic/hetero em 25/01 e 01/02
+  { role: 'Escrivão', status: 'Psicológica (1º momento) em 25/01/2026', type: 'in-progress' },
+  { role: 'Papiloscopista', status: 'Psicológica (1º momento) em 25/01/2026', type: 'in-progress' },
+];
 
 const cargoTracks = [
   {
     cargo: 'Delegado',
     steps: [
-      { label: 'Inscrição / Foto / Pagamento', date: 'Junho/2025', status: 'completed' },
+      // Ajuste da “isenção”: solicitação 26/5–2/6; consulta provisória 9–11/6 (mantido resumido)
+      { label: 'Inscrição / Foto / Pagamento', date: '26/05 a 20/06/2025', status: 'completed' },
       { label: 'Provas Objetiva/Discursiva', date: '27/07/2025', status: 'completed' },
-      { label: 'Gabaritos / Resultados', date: 'Jul-Ago/2025', status: 'completed' },
-      { label: 'EAF + FIC', date: '09/2025', status: 'completed' },
-      { label: 'Médica/Biopsico', date: '10/2025', status: 'completed' },
+      { label: 'Gabaritos/Recursos/Resultado', date: '29/07 a 20/08/2025', status: 'completed' },
+      { label: 'EAF + FIC', date: '13-14/09 e 08-15/09/2025', status: 'completed' },
+      { label: 'Médica/Biopsico', date: '25-26/10/2025', status: 'completed' },
+
       { label: 'Prova Oral', date: '13-14/12/2025', status: 'completed' },
+      { label: 'Resultado Provisório (Oral)', date: '30/12/2025', status: 'completed' },
+      { label: 'Resultado Final (Oral) + Conv. Psic/Hetero', date: '16/01/2026', status: 'completed' },
+
       { label: 'Psicológica (1º mom.)', date: '25/01/2026', status: 'current' },
-      { label: 'Heteroidentificação', date: '02/2026', status: 'pending' },
-      { label: 'Títulos / Desempate', date: '03/2026', status: 'pending' },
-      { label: 'CFP', date: 'Abr/2026', status: 'pending' },
-      { label: 'Curso de Formação', date: 'Após CFP', status: 'pending' },
+      { label: 'Heteroidentificação', date: '01/02/2026', status: 'pending' },
+      { label: 'Relação provisória (Psico/Hetero)', date: '11/02/2026', status: 'pending' },
+      { label: 'Relação final + Conv. Títulos', date: '27/02/2026', status: 'pending' },
+      { label: 'Upload Títulos', date: '02-03/03/2026', status: 'pending' },
+      { label: 'Resultado provisório (Títulos)', date: '16/03/2026', status: 'pending' },
+      { label: 'Resultado final (Títulos) + Conv. Desempate', date: '27/03/2026', status: 'pending' },
+      { label: 'Resultado provisório (Desempate)', date: '01/04/2026', status: 'pending' },
+      { label: 'Resultado final 1ª etapa + Conv. CFP', date: '09/04/2026', status: 'pending' },
+
+      { label: 'Curso de Formação', date: 'Data a definir (edital futuro)', status: 'pending' },
       { label: 'Posse', date: 'Após CF', status: 'pending' },
     ],
   },
+
   {
     cargo: 'Perito',
     steps: [
-      { label: 'Inscrição / Foto / Pagamento', date: 'Junho/2025', status: 'completed' },
+      { label: 'Inscrição / Foto / Pagamento', date: '26/05 a 20/06/2025', status: 'completed' },
       { label: 'Provas Objetiva/Discursiva', date: '27/07/2025', status: 'completed' },
-      { label: 'Gabaritos / Resultados', date: 'Jul-Ago/2025', status: 'completed' },
-      { label: 'EAF + FIC', date: '09/2025', status: 'completed' },
-      { label: 'Médica/Biopsico', date: '10/2025', status: 'completed' },
+      { label: 'Gabaritos/Recursos/Resultado', date: '29/07 a 20/08/2025', status: 'completed' },
+      { label: 'EAF + FIC', date: '13-14/09 e 08-15/09/2025', status: 'completed' },
+      { label: 'Médica/Biopsico', date: '25-26/10/2025', status: 'completed' },
+
+      { label: 'Edital (Final médica/biopsico) + Conv. Psic/Hetero', date: '16/01/2026', status: 'completed' },
       { label: 'Psicológica (1º mom.)', date: '25/01/2026', status: 'current' },
-      { label: 'Heteroidentificação', date: '02/2026', status: 'pending' },
-      { label: 'Títulos / Desempate', date: '03/2026', status: 'pending' },
-      { label: 'CFP', date: 'Abr/2026', status: 'pending' },
-      { label: 'Curso de Formação', date: 'Após CFP', status: 'pending' },
+      { label: 'Heteroidentificação', date: '01/02/2026', status: 'pending' },
+      { label: 'Relação provisória (Psico/Hetero)', date: '11/02/2026', status: 'pending' },
+      { label: 'Relação final + Conv. Títulos', date: '27/02/2026', status: 'pending' },
+      { label: 'Upload Títulos', date: '02-03/03/2026', status: 'pending' },
+      { label: 'Resultado provisório (Títulos)', date: '16/03/2026', status: 'pending' },
+      { label: 'Resultado final (Títulos) + Conv. Desempate', date: '27/03/2026', status: 'pending' },
+      { label: 'Resultado provisório (Desempate)', date: '01/04/2026', status: 'pending' },
+      { label: 'Resultado final 1ª etapa + Conv. CFP', date: '09/04/2026', status: 'pending' },
+
+      { label: 'Curso de Formação', date: 'Data a definir (edital futuro)', status: 'pending' },
       { label: 'Posse', date: 'Após CF', status: 'pending' },
     ],
   },
+
   {
     cargo: 'Agente',
     steps: [
-      { label: 'Inscrição / Foto / Pagamento', date: 'Junho/2025', status: 'completed' },
+      { label: 'Inscrição / Foto / Pagamento', date: '26/05 a 20/06/2025', status: 'completed' },
       { label: 'Provas Objetiva/Discursiva', date: '27/07/2025', status: 'completed' },
-      { label: 'Gabaritos / Resultados', date: 'Jul-Ago/2025', status: 'completed' },
-      { label: 'EAF + FIC', date: '09/2025', status: 'completed' },
-      { label: 'Médica/Biopsico', date: '10/2025', status: 'completed' },
-      { label: 'Psicológica/Hetero', date: '12/2025', status: 'completed' },
-      { label: 'Títulos / Desempate', date: '03/2026', status: 'completed' },
-      { label: 'CFP', date: 'Abr/2026', status: 'completed' },
-      { label: 'Curso de Formação', date: 'Atual', status: 'current' },
+      { label: 'Gabaritos/Recursos/Resultado', date: '29/07 a 20/08/2025', status: 'completed' },
+      { label: 'EAF + FIC', date: '13-14/09 e 08-15/09/2025', status: 'completed' },
+      { label: 'Médica/Biopsico', date: '25-26/10/2025', status: 'completed' },
+
+      { label: 'Psicológica (1º mom.)', date: '07/12/2025', status: 'completed' },
+      { label: 'Heteroidentificação', date: '14/12/2025', status: 'completed' },
+      { label: 'Relação provisória (Psico/Hetero)', date: '23/12/2025', status: 'completed' },
+      { label: 'Relação final + Resultado provisório (Desempate)', date: '09/01/2026', status: 'completed' },
+
+      { label: 'Resultado final 1ª etapa + Conv. CFP', date: '13/01/2026', status: 'completed' },
+
+      // Não dá pra marcar “Curso de Formação” como em andamento: a data não está no anexo
+      { label: 'Curso de Formação', date: 'Data a definir (edital futuro)', status: 'current' },
       { label: 'Posse', date: 'Após CF', status: 'pending' },
     ],
   },
+
   {
     cargo: 'Escrivão',
     steps: [
-      { label: 'Inscrição / Foto / Pagamento', date: 'Junho/2025', status: 'completed' },
+      { label: 'Inscrição / Foto / Pagamento', date: '26/05 a 20/06/2025', status: 'completed' },
       { label: 'Provas Objetiva/Discursiva', date: '27/07/2025', status: 'completed' },
-      { label: 'Gabaritos / Resultados', date: 'Jul-Ago/2025', status: 'completed' },
-      { label: 'EAF + FIC', date: '09/2025', status: 'completed' },
-      { label: 'Médica/Biopsico', date: '10/2025', status: 'completed' },
-      { label: 'Psicológica/Hetero', date: '01/2026', status: 'completed' },
-      { label: 'Títulos / Desempate', date: '03/2026', status: 'completed' },
-      { label: 'CFP', date: 'Abr/2026', status: 'completed' },
-      { label: 'Curso de Formação', date: 'Atual', status: 'current' },
+      { label: 'Gabaritos/Recursos/Resultado', date: '29/07 a 20/08/2025', status: 'completed' },
+      { label: 'EAF + FIC', date: '13-14/09 e 08-15/09/2025', status: 'completed' },
+      { label: 'Médica/Biopsico', date: '25-26/10/2025', status: 'completed' },
+
+      { label: 'Edital de Conv. Psic/Hetero', date: '16/01/2026', status: 'completed' },
+      { label: 'Psicológica (1º mom.)', date: '25/01/2026', status: 'current' },
+      { label: 'Heteroidentificação', date: '01/02/2026', status: 'pending' },
+      { label: 'Relação provisória (Psico/Hetero)', date: '11/02/2026', status: 'pending' },
+      { label: 'Relação final + Conv. Desempate', date: '27/02/2026', status: 'pending' },
+      { label: 'Resultado provisório (Desempate)', date: '16/03/2026', status: 'pending' },
+      { label: 'Resultado final 1ª etapa + Conv. CFP', date: '09/04/2026', status: 'pending' },
+
+      { label: 'Curso de Formação', date: 'Data a definir (edital futuro)', status: 'pending' },
       { label: 'Posse', date: 'Após CF', status: 'pending' },
     ],
   },
+
   {
     cargo: 'Papiloscopista',
     steps: [
-      { label: 'Inscrição / Foto / Pagamento', date: 'Junho/2025', status: 'completed' },
+      { label: 'Inscrição / Foto / Pagamento', date: '26/05 a 20/06/2025', status: 'completed' },
       { label: 'Provas Objetiva/Discursiva', date: '27/07/2025', status: 'completed' },
-      { label: 'Gabaritos / Resultados', date: 'Jul-Ago/2025', status: 'completed' },
-      { label: 'EAF + FIC', date: '09/2025', status: 'completed' },
-      { label: 'Médica/Biopsico', date: '10/2025', status: 'completed' },
-      { label: 'Psicológica/Hetero', date: '01/2026', status: 'completed' },
-      { label: 'Títulos / Desempate', date: '03/2026', status: 'completed' },
-      { label: 'CFP', date: 'Abr/2026', status: 'completed' },
-      { label: 'Curso de Formação', date: 'Atual', status: 'current' },
+      { label: 'Gabaritos/Recursos/Resultado', date: '29/07 a 20/08/2025', status: 'completed' },
+      { label: 'EAF + FIC', date: '13-14/09 e 08-15/09/2025', status: 'completed' },
+      { label: 'Médica/Biopsico', date: '25-26/10/2025', status: 'completed' },
+
+      { label: 'Edital de Conv. Psic/Hetero', date: '16/01/2026', status: 'completed' },
+      { label: 'Psicológica (1º mom.)', date: '25/01/2026', status: 'current' },
+      { label: 'Heteroidentificação', date: '01/02/2026', status: 'pending' },
+      { label: 'Relação provisória (Psico/Hetero)', date: '11/02/2026', status: 'pending' },
+      { label: 'Relação final + Conv. Desempate', date: '27/02/2026', status: 'pending' },
+      { label: 'Resultado provisório (Desempate)', date: '16/03/2026', status: 'pending' },
+      { label: 'Resultado final 1ª etapa + Conv. CFP', date: '09/04/2026', status: 'pending' },
+
+      { label: 'Curso de Formação', date: 'Data a definir (edital futuro)', status: 'pending' },
       { label: 'Posse', date: 'Após CF', status: 'pending' },
     ],
   },
@@ -156,9 +200,7 @@ export function PhasesSection() {
 
                       return (
                         <div key={idx} className="relative pl-8">
-                          <span
-                            className={`absolute left-0 top-1 w-3 h-3 rounded-full border ${dotColor}`}
-                          />
+                          <span className={`absolute left-0 top-1 w-3 h-3 rounded-full border ${dotColor}`} />
                           <p className={`text-xs font-black uppercase tracking-wide ${textColor}`}>
                             {step.label}
                           </p>
@@ -172,8 +214,6 @@ export function PhasesSection() {
             </Card>
           ))}
         </div>
-
-       
       </div>
     </section>
   );

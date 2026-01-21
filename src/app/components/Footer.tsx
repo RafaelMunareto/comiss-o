@@ -75,11 +75,18 @@ export function Footer() {
                 </div>
               </div>
               <div className="flex items-start gap-3">
-                <Facebook size={20} className="mt-1 flex-shrink-0 text-yellow-500" />
-                <div>
-                  <p className="text-gray-400 font-bold">comissao.aprovadospf25</p>
-                </div>
+              <Facebook size={20} className="mt-1 flex-shrink-0 text-yellow-500" />
+              <div>
+                <a
+                  href="https://www.facebook.com/comissao.aprovadospf25"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-gray-400 font-bold hover:text-yellow-400 transition-colors"
+                >
+                  comissao.aprovadospf25
+                </a>
               </div>
+            </div>
               <div className="flex items-start gap-3">
                 <DollarSign size={20} className="mt-1 flex-shrink-0 text-yellow-500" />
                 <div>
@@ -111,7 +118,7 @@ export function Footer() {
                   className="text-gray-400 hover:text-yellow-500 transition-colors font-bold"
                 >
                   Oficio Comissão
-                  
+
                 </a>
               </li>
               {/* <li>
