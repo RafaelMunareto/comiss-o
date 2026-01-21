@@ -15,7 +15,7 @@ export function Footer() {
             </p>
             <div className="flex gap-4">
               <a
-                href="#"
+                href="https://www.facebook.com/comissao.aprovadospf25"
                 className="hover:text-yellow-500 transition-colors"
                 aria-label="Facebook"
               >
