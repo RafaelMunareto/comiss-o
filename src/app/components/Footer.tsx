@@ -1,7 +1,7 @@
 import { Mail, Phone, Facebook, Instagram, Send, DollarSign } from 'lucide-react';
 
 export function Footer() {
-  const oficioLink = `${import.meta.env.BASE_URL}pdf/comissao.pdf`;
+  const oficioLink = `${import.meta.env.BASE_URL}pdf/apresentacao.pdf`;
 
   return (
     <footer className="bg-black text-white py-12 border-t-2 border-yellow-600">
