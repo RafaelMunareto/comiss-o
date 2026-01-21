@@ -1,6 +1,8 @@
 import { Mail, Phone, Facebook, Instagram, Send, DollarSign } from 'lucide-react';
 
 export function Footer() {
+  const oficioLink = `${import.meta.env.BASE_URL}pdf/comissao.pdf`;
+
   return (
     <footer className="bg-black text-white py-12 border-t-2 border-yellow-600">
       <div className="container mx-auto px-4">
@@ -112,7 +114,7 @@ export function Footer() {
               </li>
               <li>
                 <a
-                  href="apresentacao.pdf"
+                  href={oficioLink}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-gray-400 hover:text-yellow-500 transition-colors font-bold"
