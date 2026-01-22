@@ -9,7 +9,7 @@ const approvedByCargo = [
   },
   {
     cargo: 'Agente de Polícia Federal',
-    total_aprovados: 1565,
+    total_aprovados: 1699,
     cargos_vagos: 1486
   },
   {
