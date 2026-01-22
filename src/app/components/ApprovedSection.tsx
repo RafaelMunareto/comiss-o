@@ -4,17 +4,17 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/app/components/ui/ca
 const approvedByCargo = [
   {
     cargo: 'Delegado de Polícia Federal',
-    total_aprovados: 195,
+    total_aprovados: 201,
     cargos_vagos: 350
   },
   {
     cargo: 'Agente de Polícia Federal',
-    total_aprovados: 2350,
+    total_aprovados: 1565,
     cargos_vagos: 1486
   },
   {
     cargo: 'Escrivão de Polícia Federal',
-    total_aprovados: 890,
+    total_aprovados: 549,
     cargos_vagos: 466
   },
   {
