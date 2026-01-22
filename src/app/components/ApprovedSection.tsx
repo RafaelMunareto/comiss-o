@@ -20,7 +20,7 @@ const approvedByCargo = [
   {
     cargo: 'Perito Criminal Federal',
     total_aprovados: 361,
-    cargos_vagos: 100
+    cargos_vagos: 101
   },
   {
     cargo: 'Papiloscopista Policial Federal',
@@ -63,7 +63,7 @@ export function ApprovedSection() {
           </a>
         </div>
  <p className="text-xs text-gray-200 text-right pr-4 mb-2 italic">
-          Atualizado em 21/01/2026
+          Atualizado em 22/01/2026
         </p>
         {/* Resumo Geral */}
         <div className="grid md:grid-cols-3 gap-6 mb-12">
