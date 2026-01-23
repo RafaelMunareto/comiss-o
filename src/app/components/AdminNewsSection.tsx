@@ -176,13 +176,15 @@ export function AdminNewsSection() {
             </label>
             <label className="flex flex-col text-xs text-gray-300 font-bold">
               Data
-              <input
-                type="text"
-                placeholder="DD/MM/AAAA"
-                value={form.date}
-                onChange={(e) => handleFormChange('date', e.target.value)}
-                className="mt-1 px-3 py-2 rounded bg-neutral-950 border border-neutral-800 text-white focus:border-yellow-500 focus:outline-none"
-              />
+              <div className="relative mt-1">
+                <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-yellow-400">📅</span>
+                <input
+                  type="date"
+                  value={toInputDate(form.date)}
+                  onChange={(e) => handleFormChange('date', fromInputDate(e.target.value))}
+                  className="w-full pl-10 pr-3 py-2 rounded-lg bg-neutral-900/70 border border-neutral-700 text-white hover:border-yellow-500 focus:border-yellow-500 focus:ring-2 focus:ring-yellow-500/40 focus:outline-none transition"
+                />
+              </div>
             </label>
           </div>
           <label className="flex flex-col text-xs text-gray-300 font-bold">
@@ -290,12 +292,15 @@ export function AdminNewsSection() {
                   </label>
                   <label className="flex flex-col text-xs text-gray-300 font-bold">
                     Data
-                    <input
-                      type="text"
-                      value={current.date}
-                      onChange={(e) => setEditDraft({ ...current, date: e.target.value })}
-                      className="mt-1 px-3 py-2 rounded bg-neutral-950 border border-neutral-800 text-white focus:border-yellow-500 focus:outline-none"
-                    />
+                    <div className="relative mt-1">
+                      <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-yellow-400">📅</span>
+                      <input
+                        type="date"
+                        value={toInputDate(current.date)}
+                        onChange={(e) => setEditDraft({ ...current, date: fromInputDate(e.target.value) })}
+                        className="w-full pl-10 pr-3 py-2 rounded-lg bg-neutral-900/70 border border-neutral-700 text-white hover:border-yellow-500 focus:border-yellow-500 focus:ring-2 focus:ring-yellow-500/40 focus:outline-none transition"
+                      />
+                    </div>
                   </label>
                   <label className="flex flex-col text-xs text-gray-300 font-bold md:col-span-2">
                     Título
@@ -356,4 +361,20 @@ function toDate(value: string) {
   }
   const parsed = new Date(value);
   return isNaN(parsed.getTime()) ? null : parsed;
+}
+
+function toInputDate(value: string) {
+  const d = toDate(value);
+  if (!d) return '';
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+function fromInputDate(value: string) {
+  if (!value) return '';
+  const [y, m, d] = value.split('-');
+  if (y && m && d) return `${d}/${m}/${y}`;
+  return value;
 }
