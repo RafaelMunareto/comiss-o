@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/app/components/ui/ca
 import { Badge } from '@/app/components/ui/badge';
 
 const news = [
+  
   {
     category: 'Reunião',
     title: 'Reunião Associação Nacional dos Peritos Criminais Federais (APCF)',
