@@ -214,11 +214,11 @@ export function AdminNewsSection() {
             />
           </label>
           <div className="text-right">
-            <button
-              type="button"
-              onClick={handleCreate}
-              disabled={saving}
-              className="px-5 py-2.5 bg-gradient-to-r from-yellow-500 to-yellow-600 text-black rounded-lg font-black uppercase tracking-wide shadow hover:from-yellow-600 hover:to-yellow-700 disabled:opacity-60"
+          <button
+            type="button"
+            onClick={handleCreate}
+            disabled={saving}
+            className="px-5 py-2.5 bg-gradient-to-r from-yellow-500 to-yellow-600 text-black rounded-lg font-black uppercase tracking-wide shadow hover:from-yellow-600 hover:to-yellow-700 disabled:opacity-60"
             >
               {saving ? 'Salvando...' : 'Criar'}
             </button>
