@@ -99,11 +99,11 @@ export function AdminNewsSection() {
         body: JSON.stringify(item),
       });
       if (!res.ok) throw new Error(`Erro ao salvar: ${res.status}`);
-      await fetchNews();
       setMessage('Notícia atualizada.');
     } catch (err) {
       setError('Erro ao salvar. Tente novamente.');
     } finally {
+      await fetchNews();
       setSaving(false);
     }
   };
@@ -116,11 +116,11 @@ export function AdminNewsSection() {
       const base = import.meta.env.VITE_API_BASE || '';
       const res = await fetch(`${base}/api/news?id=${id}`, { method: 'DELETE' });
       if (!res.ok) throw new Error(`Erro ao apagar: ${res.status}`);
-      await fetchNews();
       setMessage('Notícia removida.');
     } catch (err) {
       setError('Erro ao apagar.');
     } finally {
+      await fetchNews();
       setSaving(false);
     }
   };

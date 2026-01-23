@@ -211,17 +211,21 @@ export default async function handler(req, res) {
 
       const sortDate = toDate(date) || new Date();
 
-      const result = await collection.findOneAndUpdate(
-        filter,
-        { $set: { category, title, date, excerpt, link, sortDate } },
-        { returnDocument: 'after' }
-      );
+      // updateOne + findOne para evitar retornos nulos de findOneAndUpdate em providers compatíveis
+      const updateResult = await collection.updateOne(filter, {
+        $set: { category, title, date, excerpt, link, sortDate },
+      });
 
-      if (!result.value) {
+      if (updateResult.matchedCount === 0) {
         return res.status(404).json({ message: 'Notícia não encontrada.' });
       }
 
-      const { _id, ...rest } = result.value;
+      const updated = await collection.findOne(filter);
+      if (!updated) {
+        return res.status(200).json({ id: targetId, category, title, date, excerpt, link });
+      }
+
+      const { _id, ...rest } = updated;
       return res.status(200).json({ id: _id.toString(), ...rest });
     }
 
