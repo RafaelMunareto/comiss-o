@@ -5,7 +5,22 @@ import { Badge } from '@/app/components/ui/badge';
 
 const news = [
   
+
   {
+    category: 'Mobilização',
+    title: 'Solicitação do decreto presidencial para convocação de excedentes',
+    date: '22/01/2026',
+    excerpt: `Campanha reforça a urgência de um decreto presidencial diante de 2.400 cargos vagos e promessa de mais 1.000 vagas.`,
+    link: 'https://www.instagram.com/p/DT09SuSia7R/',
+  },
+  {
+    category: 'Reunião',
+    title: 'Reunião com SINPOFESC',
+    date: '22/01/2026',
+    excerpt: `Sinpofesc acolhe pautas da comissão e se compromete a encaminhar demandas; encontro contou com presença de Anderson e Maurício.`,
+    link: 'https://www.instagram.com/p/DT1IXdnCdxf/',
+  },
+    {
     category: 'Reunião',
     title: 'Reunião Associação Nacional dos Peritos Criminais Federais (APCF)',
     date: '21/01/2026',
@@ -107,6 +122,7 @@ const categoryColors: Record<string, string> = {
   Encontro: 'bg-indigo-900/50 text-indigo-400 border-indigo-700',
   Declaração: 'bg-emerald-900/50 text-emerald-400 border-emerald-700',
   Notícia: 'bg-teal-900/50 text-teal-300 border-teal-700',
+  'Vídeo Campanha': 'bg-orange-900/50 text-orange-300 border-orange-700',
 };
 
 export function NewsSection() {
