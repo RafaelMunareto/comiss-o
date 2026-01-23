@@ -58,6 +58,12 @@ export function Header() {
             >
               Notícias
             </button>
+            <a
+              href="/admin"
+              className="hover:text-yellow-500 transition-colors font-bold uppercase text-sm tracking-wide"
+            >
+              Admin
+            </a>
           </nav>
 
           {/* Mobile Menu Button */}
@@ -102,6 +108,12 @@ export function Header() {
             >
               Notícias
             </button>
+            <a
+              href="/admin"
+              className="text-left py-2 hover:text-yellow-500 transition-colors font-bold uppercase text-sm"
+            >
+              Admin
+            </a>
           </nav>
         )}
       </div>

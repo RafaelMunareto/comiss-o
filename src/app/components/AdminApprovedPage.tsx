@@ -1,0 +1,191 @@
+import { useEffect, useMemo, useState } from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/app/components/ui/card';
+import { AdminNewsSection } from '@/app/components/AdminNewsSection';
+
+type ApprovedItem = {
+  cargo: string;
+  totalAprovados: number;
+  cargosVagos: number;
+};
+
+const fallbackApprovedByCargo: ApprovedItem[] = [
+  { cargo: 'Delegado de Polícia Federal', totalAprovados: 190, cargosVagos: 350 },
+  { cargo: 'Agente de Polícia Federal', totalAprovados: 1718, cargosVagos: 1486 },
+  { cargo: 'Escrivão de Polícia Federal', totalAprovados: 543, cargosVagos: 466 },
+  { cargo: 'Perito Criminal Federal', totalAprovados: 358, cargosVagos: 102 },
+  { cargo: 'Papiloscopista Policial Federal', totalAprovados: 71, cargosVagos: 38 },
+];
+
+type AdminApprovedPageProps = {
+  onLogout?: () => void;
+};
+
+export function AdminApprovedPage({ onLogout }: AdminApprovedPageProps) {
+  const [data, setData] = useState<ApprovedItem[]>(fallbackApprovedByCargo);
+  const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const load = async () => {
+      try {
+        setLoading(true);
+        setMessage(null);
+        setError(null);
+        const base = import.meta.env.VITE_API_BASE || '';
+        const res = await fetch(`${base}/api/approved`, { signal: controller.signal });
+        if (!res.ok) throw new Error(`Erro ao carregar: ${res.status}`);
+        const payload = await res.json();
+        setData(payload);
+      } catch (err) {
+        if ((err as Error).name === 'AbortError') return;
+        setError('Não foi possível carregar os dados. Usando valores padrão.');
+      } finally {
+        setLoading(false);
+      }
+    };
+    load();
+    return () => controller.abort();
+  }, []);
+
+  const totals = useMemo(() => {
+    return data.reduce(
+      (acc, item) => {
+        acc.totalAprovados += item.totalAprovados;
+        acc.totalCargosVagos += item.cargosVagos;
+        return acc;
+      },
+      { totalAprovados: 0, totalCargosVagos: 0 }
+    );
+  }, [data]);
+
+  const handleChange = (index: number, field: keyof Pick<ApprovedItem, 'totalAprovados' | 'cargosVagos'>, value: number) => {
+    setData((prev) => {
+      const copy = [...prev];
+      copy[index] = { ...copy[index], [field]: value };
+      return copy;
+    });
+  };
+
+  const handleSave = async () => {
+    try {
+      setSaving(true);
+      setMessage(null);
+      setError(null);
+      const base = import.meta.env.VITE_API_BASE || '';
+      const res = await fetch(`${base}/api/approved`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+      if (!res.ok) throw new Error(`Erro ao salvar: ${res.status}`);
+      setMessage('Dados atualizados com sucesso.');
+    } catch (err) {
+      setError('Erro ao salvar. Tente novamente.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-neutral-950 text-white">
+      <div className="container max-w-4xl mx-auto px-4 py-8 space-y-5">
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-xl md:text-2xl font-black uppercase tracking-tight">Admin - Aprovados</h1>
+            <p className="text-gray-400 mt-1 text-sm">Atualize os números e salve para persistir no banco.</p>
+          </div>
+          {onLogout && (
+            <button
+              onClick={onLogout}
+              className="px-3 py-2 text-xs font-black uppercase bg-neutral-800 border border-neutral-700 rounded-lg hover:border-yellow-500"
+            >
+              Sair
+            </button>
+          )}
+        </div>
+
+        {loading && <p className="text-yellow-400 font-bold">Carregando...</p>}
+        {message && <p className="text-green-400 font-bold">{message}</p>}
+        {error && <p className="text-red-400 font-bold">{error}</p>}
+
+        <div className="grid md:grid-cols-3 gap-3">
+          <Card className="bg-neutral-900/80 border border-neutral-800 shadow">
+            <CardContent className="p-3 space-y-1">
+              <p className="text-xs text-gray-400 uppercase font-bold">Total de Aprovados</p>
+              <p className="text-2xl font-black text-blue-300">{totals.totalAprovados.toLocaleString('pt-BR')}</p>
+            </CardContent>
+          </Card>
+          <Card className="bg-neutral-900/80 border border-neutral-800 shadow">
+            <CardContent className="p-3 space-y-1">
+              <p className="text-xs text-gray-400 uppercase font-bold">Cargos Vagos</p>
+              <p className="text-2xl font-black text-green-300">{totals.totalCargosVagos.toLocaleString('pt-BR')}</p>
+            </CardContent>
+          </Card>
+          <Card className="bg-neutral-900/80 border border-neutral-800 shadow">
+            <CardContent className="p-3 space-y-1">
+              <p className="text-xs text-gray-400 uppercase font-bold">Aguardando</p>
+              <p className="text-2xl font-black text-yellow-300">
+                {(totals.totalAprovados - totals.totalCargosVagos).toLocaleString('pt-BR')}
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+
+        <div className="space-y-2">
+          {data.map((item, idx) => (
+            <Card key={item.cargo} className="bg-neutral-900/70 border border-neutral-800 shadow-sm">
+              <CardHeader>
+                <CardTitle className="text-white font-black uppercase tracking-wide">{item.cargo}</CardTitle>
+              </CardHeader>
+              <CardContent className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <label className="flex flex-col text-sm text-gray-300 font-bold">
+                  Total Aprovados
+                  <input
+                    type="number"
+                    min={0}
+                    value={item.totalAprovados}
+                    onChange={(e) => handleChange(idx, 'totalAprovados', Number(e.target.value))}
+                    className="mt-1 px-3 py-2 rounded bg-neutral-950 border border-neutral-800 text-white focus:border-yellow-500 focus:outline-none"
+                  />
+                </label>
+                <label className="flex flex-col text-sm text-gray-300 font-bold">
+                  Cargos Vagos
+                  <input
+                    type="number"
+                    min={0}
+                    value={item.cargosVagos}
+                    onChange={(e) => handleChange(idx, 'cargosVagos', Number(e.target.value))}
+                    className="mt-1 px-3 py-2 rounded bg-neutral-950 border border-neutral-800 text-white focus:border-yellow-500 focus:outline-none"
+                  />
+                </label>
+                <div className="self-end">
+                  <p className="text-xs text-gray-500 font-bold">
+                    Aguardando: {(item.totalAprovados - item.cargosVagos).toLocaleString('pt-BR')}
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+
+        <div className="text-right pt-2">
+          <button
+            type="button"
+            onClick={handleSave}
+            disabled={saving}
+            className="px-5 py-2.5 bg-gradient-to-r from-yellow-500 to-yellow-600 text-black rounded-lg font-black uppercase tracking-wide shadow hover:from-yellow-600 hover:to-yellow-700 disabled:opacity-60"
+          >
+            {saving ? 'Salvando...' : 'Salvar'}
+          </button>
+        </div>
+
+        <div className="pt-6 border-t border-neutral-800">
+          <AdminNewsSection />
+        </div>
+      </div>
+    </div>
+  );
+}

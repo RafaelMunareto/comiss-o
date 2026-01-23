@@ -1,38 +1,64 @@
+import { useEffect, useMemo, useState } from 'react';
 import { Users, TrendingUp } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/app/components/ui/card';
 
-const approvedByCargo = [
-  {
-    cargo: 'Delegado de Polícia Federal',
-    total_aprovados: 190,
-    cargos_vagos: 350
-  },
-  {
-    cargo: 'Agente de Polícia Federal',
-    total_aprovados: 1718,
-    cargos_vagos: 1486
-  },
-  {
-    cargo: 'Escrivão de Polícia Federal',
-    total_aprovados: 543,
-    cargos_vagos: 466
-  },
-  {
-    cargo: 'Perito Criminal Federal',
-    total_aprovados: 358,
-    cargos_vagos: 102
-  },
-  {
-    cargo: 'Papiloscopista Policial Federal',
-    total_aprovados: 71,
-    cargos_vagos: 38
-  },
+type ApprovedItem = {
+  cargo: string;
+  totalAprovados: number;
+  cargosVagos: number;
+};
+
+// Fallback local caso a API não responda
+const fallbackApprovedByCargo: ApprovedItem[] = [
+  { cargo: 'Delegado de Polícia Federal', totalAprovados: 190, cargosVagos: 350 },
+  { cargo: 'Agente de Polícia Federal', totalAprovados: 1718, cargosVagos: 1486 },
+  { cargo: 'Escrivão de Polícia Federal', totalAprovados: 543, cargosVagos: 466 },
+  { cargo: 'Perito Criminal Federal', totalAprovados: 358, cargosVagos: 102 },
+  { cargo: 'Papiloscopista Policial Federal', totalAprovados: 71, cargosVagos: 38 },
 ];
 
 export function ApprovedSection() {
-  const totalAprovados = approvedByCargo.reduce((sum, item) => sum + item.total_aprovados, 0);
-  const totalCargosVagos = approvedByCargo.reduce((sum, item) => sum + item.cargos_vagos, 0);
-  const totalAguardando = totalAprovados - totalCargosVagos;
+  const [data, setData] = useState<ApprovedItem[]>(fallbackApprovedByCargo);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const load = async () => {
+      try {
+        setLoading(true);
+        setError(null);
+        const base = import.meta.env.VITE_API_BASE || '';
+        const res = await fetch(`${base}/api/approved`, { signal: controller.signal });
+        if (!res.ok) throw new Error(`Erro ao carregar: ${res.status}`);
+        const payload = await res.json();
+        setData(payload);
+      } catch (err) {
+        if ((err as Error).name === 'AbortError') return;
+        setError('Não foi possível carregar os dados agora. Exibindo valores padrão.');
+      } finally {
+        setLoading(false);
+      }
+    };
+    load();
+    return () => controller.abort();
+  }, []);
+
+  const { totalAprovados, totalCargosVagos, totalAguardando } = useMemo(() => {
+    return data.reduce(
+      (acc, item) => {
+        acc.totalAprovados += item.totalAprovados;
+
+        const aguardando = item.totalAprovados - item.cargosVagos;
+        if (aguardando > 0) {
+          acc.totalAguardando += aguardando;
+          acc.totalCargosVagos += item.cargosVagos;
+        }
+        return acc;
+      },
+      { totalAprovados: 0, totalCargosVagos: 0, totalAguardando: 0 }
+    );
+  }, [data]);
 
   return (
     <section id="aprovados" className="py-16 bg-neutral-900">
@@ -50,7 +76,6 @@ export function ApprovedSection() {
          
          
         </div>
-       
 
         <div className="text-center mt-2 mb-10">
           <a
@@ -62,9 +87,16 @@ export function ApprovedSection() {
             Abrir Simula Concursos
           </a>
         </div>
- <p className="text-xs text-gray-200 text-right pr-4 mb-2 italic">
+        <p className="text-xs text-gray-200 text-right pr-4 mb-2 italic">
           Atualizado em 23/01/2026
         </p>
+
+        {loading && (
+          <p className="text-center text-yellow-400 font-bold mb-4">Carregando dados...</p>
+        )}
+        {error && (
+          <p className="text-center text-red-400 font-bold mb-4">{error}</p>
+        )}
         {/* Resumo Geral */}
         <div className="grid md:grid-cols-3 gap-6 mb-12">
           <Card className="bg-gradient-to-br from-neutral-800 to-neutral-900 border-2 border-neutral-700">
@@ -76,6 +108,9 @@ export function ApprovedSection() {
                 </div>
                 <Users className="w-14 h-14 text-yellow-500" strokeWidth={2} />
               </div>
+                <p className="text-xs text-gray-400 text-center">
+          Cargos que tiverem vagas sobrando não foram contabilizados no total geral.
+         </p>
             </CardContent>
           </Card>
 
@@ -95,18 +130,19 @@ export function ApprovedSection() {
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-yellow-400 mb-1 uppercase tracking-wide font-bold">Aguardando</p>
+                  <p className="text-sm text-yellow-400 mb-1 uppercase tracking-wide font-bold">Cargos a serem criados</p>
                   <p className="text-4xl font-black text-white">{totalAguardando.toLocaleString('pt-BR')}</p>
                 </div>
                 <Users className="w-14 h-14 text-yellow-500" strokeWidth={2} />
               </div>
             </CardContent>
           </Card>
+       
         </div>
-
+        
         {/* Detalhamento por Cargo */}
         <div className="grid md:grid-cols-2 gap-6">
-          {approvedByCargo.map((item, index) => (
+          {data.map((item, index) => (
             <Card key={index} className="bg-neutral-800 border-2 border-neutral-700 hover:border-yellow-500/50 transition-colors">
               <CardHeader>
                 <CardTitle className="text-white font-black uppercase tracking-wide">{item.cargo}</CardTitle>
@@ -116,21 +152,21 @@ export function ApprovedSection() {
                   <div className="flex justify-between items-center">
                     <span className="text-gray-400 font-bold uppercase text-sm tracking-wide">Total de Aprovados:</span>
                     <span className="font-black text-xl text-white">
-                      {item.total_aprovados.toLocaleString('pt-BR')}
+                      {item.totalAprovados.toLocaleString('pt-BR')}
                     </span>
                   </div>
                   
                   <div className="flex justify-between items-center">
                     <span className="text-gray-400 font-bold uppercase text-sm tracking-wide">Cargos Vagos:</span>
                     <span className="font-black text-xl text-green-500">
-                      {item.cargos_vagos.toLocaleString('pt-BR')}
+                      {item.cargosVagos.toLocaleString('pt-BR')}
                     </span>
                   </div>
                   
                   <div className="flex justify-between items-center">
-                    <span className="text-gray-400 font-bold uppercase text-sm tracking-wide">Aguardando:</span>
+                    <span className="text-gray-400 font-bold uppercase text-sm tracking-wide">Cargos a serem criados:</span>
                     <span className="font-black text-xl text-yellow-500">
-                      {(item.total_aprovados - item.cargos_vagos).toLocaleString('pt-BR')}
+                      {(item.totalAprovados - item.cargosVagos).toLocaleString('pt-BR')}
                     </span>
                   </div>
             
@@ -139,11 +175,11 @@ export function ApprovedSection() {
                     <div className="w-full bg-neutral-700 rounded-full h-4 overflow-hidden">
                       <div
                         className="bg-gradient-to-r from-green-600 to-green-500 h-4 transition-all shadow-lg"
-                        style={{ width: `${(item.cargos_vagos / item.total_aprovados) * 100}%` }}
+                        style={{ width: `${(item.cargosVagos / item.totalAprovados) * 100}%` }}
                       />
                     </div>
                     <p className="text-sm text-gray-400 mt-2 text-center font-bold">
-                      {((item.cargos_vagos / item.total_aprovados) * 100).toFixed(1)}% 
+                      {((item.cargosVagos / item.totalAprovados) * 100).toFixed(1)}% 
                     </p>
                   </div>
                 </div>
@@ -151,6 +187,10 @@ export function ApprovedSection() {
             </Card>
           ))}
         </div>
+
+        <p className="text-xs text-gray-400 mt-4 text-center">
+          Cargos que tiverem vagas sobrando não foram contabilizados no total geral; contabilizamos somente o somatório dos cargos a serem criados.
+        </p>
       </div>
     </section>
   );
