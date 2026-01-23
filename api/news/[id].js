@@ -12,7 +12,8 @@ function toDate(value) {
 }
 
 export default async function handler(req, res) {
-  const { id } = req.query;
+  let { id } = req.query;
+  if (Array.isArray(id)) id = id[0];
   if (!id) return res.status(400).json({ message: 'ID inválido.' });
 
   let objectId;
@@ -24,6 +25,11 @@ export default async function handler(req, res) {
 
   try {
     const collection = await getCollection('news');
+
+    if (req.method === 'OPTIONS') {
+      res.setHeader('Allow', ['PUT', 'DELETE', 'OPTIONS']);
+      return res.status(200).end();
+    }
 
     if (req.method === 'PUT') {
       const { category, title, date, excerpt, link } = req.body || {};
@@ -47,7 +53,7 @@ export default async function handler(req, res) {
       return res.status(200).json({ message: 'Notícia removida.' });
     }
 
-    res.setHeader('Allow', ['PUT', 'DELETE']);
+    res.setHeader('Allow', ['PUT', 'DELETE', 'OPTIONS']);
     return res.status(405).end('Method Not Allowed');
   } catch (err) {
     console.error(err);
