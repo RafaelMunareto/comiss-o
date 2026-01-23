@@ -4,27 +4,27 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/app/components/ui/ca
 const approvedByCargo = [
   {
     cargo: 'Delegado de Polícia Federal',
-    total_aprovados: 201,
+    total_aprovados: 190,
     cargos_vagos: 350
   },
   {
     cargo: 'Agente de Polícia Federal',
-    total_aprovados: 1699,
+    total_aprovados: 1718,
     cargos_vagos: 1486
   },
   {
     cargo: 'Escrivão de Polícia Federal',
-    total_aprovados: 549,
+    total_aprovados: 543,
     cargos_vagos: 466
   },
   {
     cargo: 'Perito Criminal Federal',
-    total_aprovados: 361,
-    cargos_vagos: 101
+    total_aprovados: 358,
+    cargos_vagos: 102
   },
   {
     cargo: 'Papiloscopista Policial Federal',
-    total_aprovados: 72,
+    total_aprovados: 71,
     cargos_vagos: 38
   },
 ];
@@ -63,7 +63,7 @@ export function ApprovedSection() {
           </a>
         </div>
  <p className="text-xs text-gray-200 text-right pr-4 mb-2 italic">
-          Atualizado em 22/01/2026
+          Atualizado em 23/01/2026
         </p>
         {/* Resumo Geral */}
         <div className="grid md:grid-cols-3 gap-6 mb-12">
