@@ -73,7 +73,8 @@ export function AdminNewsSection() {
         body: JSON.stringify(form),
       });
       if (!res.ok) throw new Error(`Erro ao salvar: ${res.status}`);
-      await fetchNews();
+      const created = await res.json();
+      setNews((prev) => [created, ...prev]);
       setForm({
         category: allowedCategories[0],
         title: '',
@@ -95,13 +96,14 @@ export function AdminNewsSection() {
       setSaving(true);
       setMessage(null);
       const base = import.meta.env.VITE_API_BASE || '';
-      const res = await fetch(`${base}/api/news?id=${item.id}`, {
+      const res = await fetch(`${base}/api/news/${item.id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(item),
       });
       if (!res.ok) throw new Error(`Erro ao salvar: ${res.status}`);
-      await fetchNews();
+      const updated = await res.json();
+      setNews((prev) => prev.map((n) => (n.id === updated.id ? updated : n)));
       setMessage('Notícia atualizada.');
     } catch (err) {
       setError('Erro ao salvar. Tente novamente.');
@@ -116,9 +118,9 @@ export function AdminNewsSection() {
       setSaving(true);
       setMessage(null);
       const base = import.meta.env.VITE_API_BASE || '';
-      const res = await fetch(`${base}/api/news?id=${id}`, { method: 'DELETE' });
+      const res = await fetch(`${base}/api/news/${id}`, { method: 'DELETE' });
       if (!res.ok) throw new Error(`Erro ao apagar: ${res.status}`);
-      await fetchNews();
+      setNews((prev) => prev.filter((n) => n.id !== id));
       setMessage('Notícia removida.');
     } catch (err) {
       setError('Erro ao apagar.');
@@ -214,11 +216,11 @@ export function AdminNewsSection() {
             />
           </label>
           <div className="text-right">
-          <button
-            type="button"
-            onClick={handleCreate}
-            disabled={saving}
-            className="px-5 py-2.5 bg-gradient-to-r from-yellow-500 to-yellow-600 text-black rounded-lg font-black uppercase tracking-wide shadow hover:from-yellow-600 hover:to-yellow-700 disabled:opacity-60"
+            <button
+              type="button"
+              onClick={handleCreate}
+              disabled={saving}
+              className="px-5 py-2.5 bg-gradient-to-r from-yellow-500 to-yellow-600 text-black rounded-lg font-black uppercase tracking-wide shadow hover:from-yellow-600 hover:to-yellow-700 disabled:opacity-60"
             >
               {saving ? 'Salvando...' : 'Criar'}
             </button>
@@ -227,18 +229,18 @@ export function AdminNewsSection() {
       </Card>
 
       <div className="space-y-2">
-          {sortedNews.map((item) => {
-            const isEditing = editingId === item.id && editDraft;
-            const current = isEditing ? (editDraft as NewsItem) : item;
-            return (
-              <Card key={item.id || item.title} className="bg-neutral-900/70 border border-neutral-800 shadow-sm">
+        {sortedNews.map((item) => {
+          const isEditing = editingId === item.id && editDraft;
+          const current = isEditing ? (editDraft as NewsItem) : item;
+          return (
+            <Card key={item.id || item.title} className="bg-neutral-900/70 border border-neutral-800 shadow-sm">
               <CardHeader className="flex flex-row items-center justify-between">
-              <CardTitle className="text-white font-black uppercase tracking-wide text-sm">
-                {item.title}
-              </CardTitle>
-              <div className="flex gap-3">
-                {isEditing ? (
-                  <>
+                <CardTitle className="text-white font-black uppercase tracking-wide text-sm">
+                  #{item.id} {item.title}
+                </CardTitle>
+                <div className="flex gap-3">
+                  {isEditing ? (
+                    <>
                       <button
                         type="button"
                         onClick={commitEdit}

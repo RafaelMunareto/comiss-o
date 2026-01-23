@@ -124,6 +124,19 @@ export default async function handler(req, res) {
   try {
     const collection = await getCollection('news');
 
+    const buildIdFilter = (targetId) => {
+      const filters = [];
+      if (targetId) {
+        try {
+          filters.push({ _id: new ObjectId(targetId) });
+        } catch {
+          /* ignore */
+        }
+        filters.push({ _id: targetId });
+      }
+      return filters.length ? { $or: filters } : null;
+    };
+
     if (req.method === 'GET') {
       const count = await collection.countDocuments();
       if (count === 0) {
@@ -154,11 +167,13 @@ export default async function handler(req, res) {
         return res.status(400).json({ message: 'Campos obrigatórios: category, title, date, excerpt, link' });
       }
       const sortDate = toDate(date) || new Date();
-      const result = await collection.findOneAndUpdate(
-        { _id: new ObjectId(targetId) },
-        { $set: { category, title, date, excerpt, link, sortDate } },
-        { returnDocument: 'after' }
-      );
+      const filter = buildIdFilter(targetId);
+      if (!filter) return res.status(400).json({ message: 'ID inválido.' });
+
+      const result = await collection.findOneAndUpdate(filter, {
+        $set: { category, title, date, excerpt, link, sortDate },
+      }, { returnDocument: 'after' });
+
       if (!result.value) return res.status(404).json({ message: 'Notícia não encontrada.' });
       const { _id, ...rest } = result.value;
       return res.status(200).json({ id: _id.toString(), ...rest });
@@ -167,7 +182,9 @@ export default async function handler(req, res) {
     if (req.method === 'DELETE') {
       const targetId = req.query.id || (req.body && req.body.id);
       if (!targetId) return res.status(400).json({ message: 'ID obrigatório' });
-      const result = await collection.deleteOne({ _id: new ObjectId(targetId) });
+      const filter = buildIdFilter(targetId);
+      if (!filter) return res.status(400).json({ message: 'ID inválido.' });
+      const result = await collection.deleteOne(filter);
       if (result.deletedCount === 0) return res.status(404).json({ message: 'Notícia não encontrada.' });
       return res.status(200).json({ message: 'Notícia removida.' });
     }
