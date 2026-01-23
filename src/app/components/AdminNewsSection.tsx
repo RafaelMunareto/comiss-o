@@ -12,6 +12,37 @@ export type NewsItem = {
 
 const allowedCategories = ['Reunião', 'Notícia', 'Encontro', 'Declaração', 'Vídeo Campanha'];
 
+type DateInputProps = {
+  label: string;
+  value: string;
+  onChange: (next: string) => void;
+};
+
+function FancyDateInput({ label, value, onChange }: DateInputProps) {
+  return (
+    <label className="flex flex-col text-xs text-gray-300 font-bold">
+      {label}
+      <div className="relative mt-1 group">
+        <div className="absolute inset-0 rounded-lg bg-gradient-to-r from-yellow-500/10 via-yellow-400/5 to-transparent opacity-0 group-hover:opacity-100 transition"></div>
+        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-yellow-400">📅</span>
+        <input
+          type="date"
+          value={toInputDate(value)}
+          onChange={(e) => onChange(fromInputDate(e.target.value))}
+          onFocus={(e) => {
+            if (typeof (e.target as HTMLInputElement).showPicker === 'function') {
+              (e.target as HTMLInputElement).showPicker();
+            }
+          }}
+          placeholder="AAAA-MM-DD"
+          inputMode="numeric"
+          className="relative w-full pl-10 pr-3 py-2 rounded-lg bg-neutral-900/80 border border-neutral-700 text-white hover:border-yellow-500 focus:border-yellow-500 focus:ring-2 focus:ring-yellow-500/40 focus:outline-none transition"
+        />
+      </div>
+    </label>
+  );
+}
+
 export function AdminNewsSection() {
   const [news, setNews] = useState<NewsItem[]>([]);
   const [loading, setLoading] = useState(false);
@@ -174,18 +205,7 @@ export function AdminNewsSection() {
                 ))}
               </select>
             </label>
-            <label className="flex flex-col text-xs text-gray-300 font-bold">
-              Data
-              <div className="relative mt-1">
-                <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-yellow-400">📅</span>
-                <input
-                  type="date"
-                  value={toInputDate(form.date)}
-                  onChange={(e) => handleFormChange('date', fromInputDate(e.target.value))}
-                  className="w-full pl-10 pr-3 py-2 rounded-lg bg-neutral-900/70 border border-neutral-700 text-white hover:border-yellow-500 focus:border-yellow-500 focus:ring-2 focus:ring-yellow-500/40 focus:outline-none transition"
-                />
-              </div>
-            </label>
+            <FancyDateInput label="Data" value={form.date} onChange={(val) => handleFormChange('date', val)} />
           </div>
           <label className="flex flex-col text-xs text-gray-300 font-bold">
             Título
@@ -290,18 +310,11 @@ export function AdminNewsSection() {
                       ))}
                     </select>
                   </label>
-                  <label className="flex flex-col text-xs text-gray-300 font-bold">
-                    Data
-                    <div className="relative mt-1">
-                      <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-yellow-400">📅</span>
-                      <input
-                        type="date"
-                        value={toInputDate(current.date)}
-                        onChange={(e) => setEditDraft({ ...current, date: fromInputDate(e.target.value) })}
-                        className="w-full pl-10 pr-3 py-2 rounded-lg bg-neutral-900/70 border border-neutral-700 text-white hover:border-yellow-500 focus:border-yellow-500 focus:ring-2 focus:ring-yellow-500/40 focus:outline-none transition"
-                      />
-                    </div>
-                  </label>
+                  <FancyDateInput
+                    label="Data"
+                    value={current.date}
+                    onChange={(val) => setEditDraft({ ...current, date: val })}
+                  />
                   <label className="flex flex-col text-xs text-gray-300 font-bold md:col-span-2">
                     Título
                     <input
