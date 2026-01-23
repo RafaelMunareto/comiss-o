@@ -16,13 +16,6 @@ export default async function handler(req, res) {
   if (Array.isArray(id)) id = id[0];
   if (!id) return res.status(400).json({ message: 'ID inválido.' });
 
-  let objectId;
-  try {
-    objectId = new ObjectId(id);
-  } catch {
-    return res.status(400).json({ message: 'ID inválido.' });
-  }
-
   try {
     const collection = await getCollection('news');
 
@@ -38,7 +31,7 @@ export default async function handler(req, res) {
       }
       const sortDate = toDate(date) || new Date();
       const result = await collection.findOneAndUpdate(
-        { _id: objectId },
+        { _id: new ObjectId(id) },
         { $set: { category, title, date, excerpt, link, sortDate } },
         { returnDocument: 'after' }
       );
@@ -48,7 +41,7 @@ export default async function handler(req, res) {
     }
 
     if (req.method === 'DELETE') {
-      const result = await collection.deleteOne({ _id: objectId });
+      const result = await collection.deleteOne({ _id: new ObjectId(id) });
       if (result.deletedCount === 0) return res.status(404).json({ message: 'Notícia não encontrada.' });
       return res.status(200).json({ message: 'Notícia removida.' });
     }

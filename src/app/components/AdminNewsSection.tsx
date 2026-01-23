@@ -50,10 +50,13 @@ export function AdminNewsSection() {
     return () => controller.abort();
   }, []);
 
-  const sortedNews = useMemo(
-    () => [...news].sort((a, b) => (b.id || 0) - (a.id || 0)),
-    [news]
-  );
+  const sortedNews = useMemo(() => {
+    return [...news].sort((a, b) => {
+      const dateA = toDate(a.date)?.getTime() || 0;
+      const dateB = toDate(b.date)?.getTime() || 0;
+      return dateB - dateA;
+    });
+  }, [news]);
 
   const handleFormChange = (field: keyof NewsItem, value: string) => {
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -347,4 +350,13 @@ export function AdminNewsSection() {
       </div>
     </div>
   );
+}
+function toDate(value: string) {
+  if (!value) return null;
+  if (value.includes('/')) {
+    const [d, m, y] = value.split('/').map(Number);
+    if (d && m && y) return new Date(y, m - 1, d);
+  }
+  const parsed = new Date(value);
+  return isNaN(parsed.getTime()) ? null : parsed;
 }

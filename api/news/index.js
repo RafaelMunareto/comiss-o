@@ -126,15 +126,10 @@ export default async function handler(req, res) {
     if (req.method === 'GET') {
       const count = await collection.countDocuments();
       if (count === 0) {
-        await collection.insertMany(
-          seedNews.map((item) => ({
-            ...item,
-            sortDate: toDate(item.date) || new Date(),
-          }))
-        );
+        await collection.insertMany(seedNews);
       }
-      const docs = await collection.find({}).sort({ sortDate: -1, _id: -1 }).toArray();
-      const mapped = docs.map(({ _id, sortDate, ...rest }) => ({ id: _id.toString(), ...rest }));
+      const docs = await collection.find({}).sort({ date: -1, _id: -1 }).toArray();
+      const mapped = docs.map(({ _id, ...rest }) => ({ id: _id.toString(), ...rest }));
       return res.status(200).json(mapped);
     }
 
