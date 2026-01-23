@@ -22,3 +22,4 @@ export async function getCollection(name) {
   const db = client.db(dbName);
   return db.collection(name);
 }
+ 
