@@ -1,10 +1,22 @@
 import { getCollection } from './_utils/mongo.js';
 
+const seedApproved = [
+  { cargo: 'Delegado de Polícia Federal', totalAprovados: 190, cargosVagos: 350 },
+  { cargo: 'Agente de Polícia Federal', totalAprovados: 1718, cargosVagos: 1486 },
+  { cargo: 'Escrivão de Polícia Federal', totalAprovados: 543, cargosVagos: 466 },
+  { cargo: 'Perito Criminal Federal', totalAprovados: 358, cargosVagos: 102 },
+  { cargo: 'Papiloscopista Policial Federal', totalAprovados: 71, cargosVagos: 38 },
+];
+
 export default async function handler(req, res) {
   try {
     const collection = await getCollection('approved_by_cargo');
 
     if (req.method === 'GET') {
+      const count = await collection.countDocuments();
+      if (count === 0) {
+        await collection.insertMany(seedApproved);
+      }
       const docs = await collection.find({}).project({ _id: 0 }).toArray();
       return res.status(200).json(docs);
     }
