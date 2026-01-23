@@ -12,6 +12,7 @@ function toDate(value) {
 }
 
 export default async function handler(req, res) {
+  const method = (req.method || '').toUpperCase();
   let { id } = req.query;
   if (Array.isArray(id)) id = id[0];
   if (!id) return res.status(400).json({ message: 'ID inválido.' });
@@ -19,12 +20,12 @@ export default async function handler(req, res) {
   try {
     const collection = await getCollection('news');
 
-    if (req.method === 'OPTIONS') {
+    if (method === 'OPTIONS') {
       res.setHeader('Allow', ['PUT', 'DELETE', 'OPTIONS']);
       return res.status(200).end();
     }
 
-    if (req.method === 'PUT') {
+    if (method === 'PUT') {
       const { category, title, date, excerpt, link } = req.body || {};
       if (![category, title, date, excerpt, link].every(Boolean)) {
         return res.status(400).json({ message: 'Campos obrigatórios: category, title, date, excerpt, link' });
@@ -40,7 +41,7 @@ export default async function handler(req, res) {
       return res.status(200).json({ id: _id.toString(), ...rest });
     }
 
-    if (req.method === 'DELETE') {
+    if (method === 'DELETE') {
       const result = await collection.deleteOne({ _id: new ObjectId(id) });
       if (result.deletedCount === 0) return res.status(404).json({ message: 'Notícia não encontrada.' });
       return res.status(200).json({ message: 'Notícia removida.' });
