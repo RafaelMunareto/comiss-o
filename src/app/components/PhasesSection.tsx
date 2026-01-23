@@ -1,5 +1,37 @@
 import { Card, CardContent } from '@/app/components/ui/card';
 
+type PhaseStatus = 'pending' | 'in-progress' | 'completed';
+
+function parseDateRange(dateStr: string): { start?: Date; end?: Date } {
+  const matches = [...dateStr.matchAll(/(\d{1,2})\/(\d{1,2})\/(\d{4})/g)];
+  if (!matches.length) return {};
+
+  const toDate = (m: RegExpMatchArray) => new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+  const start = toDate(matches[0]);
+  const end = toDate(matches[matches.length - 1]);
+  end.setHours(23, 59, 59, 999);
+
+  return { start, end };
+}
+
+function getPhaseStatus(phase: { date: string; status?: PhaseStatus }): PhaseStatus {
+  const { start, end } = parseDateRange(phase.date);
+  const today = new Date();
+
+  if (start && end) {
+    if (today > end) return 'completed';
+    if (today >= start && today <= end) return 'in-progress';
+    return 'pending';
+  }
+
+  return phase.status || 'pending';
+}
+
+function getStepStatus(step: { date: string; status?: PhaseStatus }): PhaseStatus {
+  const derived = getPhaseStatus(step);
+  return derived;
+}
+
 const roleStatus = [
   // Em 21/01/2026: Delegado/Perito/Escrivão/Papilo estão entre convocação (16/01) e psicológica (25/01)
   { role: 'Delegado', status: 'Psicológica (1º momento) em 25/01/2026', type: 'in-progress' },
@@ -28,7 +60,7 @@ const cargoTracks = [
       { label: 'Resultado Provisório (Oral)', date: '30/12/2025', status: 'completed' },
       { label: 'Resultado Final (Oral) + Conv. Psic/Hetero', date: '16/01/2026', status: 'completed' },
 
-      { label: 'Psicológica (1º mom.)', date: '25/01/2026', status: 'current' },
+      { label: 'Psicológica (1º mom.)', date: '25/01/2026', status: 'in-progress' },
       { label: 'Heteroidentificação', date: '01/02/2026', status: 'pending' },
       { label: 'Relação provisória (Psico/Hetero)', date: '11/02/2026', status: 'pending' },
       { label: 'Relação final + Conv. Títulos', date: '27/02/2026', status: 'pending' },
@@ -53,7 +85,7 @@ const cargoTracks = [
       { label: 'Médica/Biopsico', date: '25-26/10/2025', status: 'completed' },
 
       { label: 'Edital (Final médica/biopsico) + Conv. Psic/Hetero', date: '16/01/2026', status: 'completed' },
-      { label: 'Psicológica (1º mom.)', date: '25/01/2026', status: 'current' },
+      { label: 'Psicológica (1º mom.)', date: '25/01/2026', status: 'in-progress' },
       { label: 'Heteroidentificação', date: '01/02/2026', status: 'pending' },
       { label: 'Relação provisória (Psico/Hetero)', date: '11/02/2026', status: 'pending' },
       { label: 'Relação final + Conv. Títulos', date: '27/02/2026', status: 'pending' },
@@ -85,7 +117,7 @@ const cargoTracks = [
       { label: 'Resultado final 1ª etapa + Conv. CFP', date: '13/01/2026', status: 'completed' },
 
       // Não dá pra marcar “Curso de Formação” como em andamento: a data não está no anexo
-      { label: 'Curso de Formação', date: 'Data a definir (edital futuro)', status: 'current' },
+      { label: 'Curso de Formação', date: 'Data a definir (edital futuro)', status: 'in-progress' },
       { label: 'Posse', date: 'Após CF', status: 'pending' },
     ],
   },
@@ -100,7 +132,7 @@ const cargoTracks = [
       { label: 'Médica/Biopsico', date: '25-26/10/2025', status: 'completed' },
 
       { label: 'Edital de Conv. Psic/Hetero', date: '16/01/2026', status: 'completed' },
-      { label: 'Psicológica (1º mom.)', date: '25/01/2026', status: 'current' },
+      { label: 'Psicológica (1º mom.)', date: '25/01/2026', status: 'in-progress' },
       { label: 'Heteroidentificação', date: '01/02/2026', status: 'pending' },
       { label: 'Relação provisória (Psico/Hetero)', date: '11/02/2026', status: 'pending' },
       { label: 'Relação final + Conv. Desempate', date: '27/02/2026', status: 'pending' },
@@ -122,7 +154,7 @@ const cargoTracks = [
       { label: 'Médica/Biopsico', date: '25-26/10/2025', status: 'completed' },
 
       { label: 'Edital de Conv. Psic/Hetero', date: '16/01/2026', status: 'completed' },
-      { label: 'Psicológica (1º mom.)', date: '25/01/2026', status: 'current' },
+      { label: 'Psicológica (1º mom.)', date: '25/01/2026', status: 'in-progress' },
       { label: 'Heteroidentificação', date: '01/02/2026', status: 'pending' },
       { label: 'Relação provisória (Psico/Hetero)', date: '11/02/2026', status: 'pending' },
       { label: 'Relação final + Conv. Desempate', date: '27/02/2026', status: 'pending' },
@@ -134,6 +166,20 @@ const cargoTracks = [
     ],
   },
 ];
+
+function computeTrackSteps(steps: { label: string; date: string; status?: PhaseStatus }[]) {
+  const computed = steps.map((step) => ({
+    ...step,
+    status: getStepStatus(step),
+  }));
+
+  const firstPending = computed.findIndex((s) => s.status !== 'completed');
+  if (firstPending !== -1 && computed[firstPending].status === 'pending') {
+    computed[firstPending] = { ...computed[firstPending], status: 'in-progress' };
+  }
+
+  return computed;
+}
 
 export function PhasesSection() {
   return (
@@ -183,18 +229,20 @@ export function PhasesSection() {
                 <div className="relative">
                   <div className="absolute left-2 top-0 bottom-0 w-px bg-neutral-700" />
                   <div className="space-y-4">
-                    {track.steps.map((step, idx) => {
+                    {computeTrackSteps(track.steps).map((step, idx) => {
+                      const computedStatus = step.status;
+
                       const dotColor =
-                        step.status === 'completed'
+                        computedStatus === 'completed'
                           ? 'bg-green-500 border-green-400'
-                          : step.status === 'current'
+                          : computedStatus === 'in-progress'
                           ? 'bg-yellow-500 border-yellow-400'
                           : 'bg-neutral-700 border-neutral-600';
 
                       const textColor =
-                        step.status === 'completed'
+                        computedStatus === 'completed'
                           ? 'text-green-300'
-                          : step.status === 'current'
+                          : computedStatus === 'in-progress'
                           ? 'text-yellow-300'
                           : 'text-gray-400';
 
