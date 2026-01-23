@@ -180,7 +180,7 @@ export function ApprovedSection() {
                     </div>
                     <p className="text-sm text-gray-400 mt-2 text-center font-bold">
                       {((item.cargosVagos / item.totalAprovados) * 100).toFixed(1)}% 
-                    </p>
+                    </p> 
                   </div>
                 </div>
               </CardContent>
