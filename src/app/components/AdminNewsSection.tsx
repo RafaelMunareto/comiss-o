@@ -229,18 +229,18 @@ export function AdminNewsSection() {
       </Card>
 
       <div className="space-y-2">
-        {sortedNews.map((item) => {
-          const isEditing = editingId === item.id && editDraft;
-          const current = isEditing ? (editDraft as NewsItem) : item;
-          return (
-            <Card key={item.title} className="bg-neutral-900/70 border border-neutral-800 shadow-sm">
+          {sortedNews.map((item) => {
+            const isEditing = editingId === item.id && editDraft;
+            const current = isEditing ? (editDraft as NewsItem) : item;
+            return (
+              <Card key={item.id || item.title} className="bg-neutral-900/70 border border-neutral-800 shadow-sm">
               <CardHeader className="flex flex-row items-center justify-between">
-                <CardTitle className="text-white font-black uppercase tracking-wide text-sm">
-                  #{item.id} {item.title}
-                </CardTitle>
-                <div className="flex gap-3">
-                  {isEditing ? (
-                    <>
+              <CardTitle className="text-white font-black uppercase tracking-wide text-sm">
+                {item.title}
+              </CardTitle>
+              <div className="flex gap-3">
+                {isEditing ? (
+                  <>
                       <button
                         type="button"
                         onClick={commitEdit}
