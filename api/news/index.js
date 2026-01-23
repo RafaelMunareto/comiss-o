@@ -118,7 +118,8 @@ export default async function handler(req, res) {
         await collection.insertMany(seedNews);
       }
       const docs = await collection.find({}).sort({ _id: -1 }).toArray();
-      return res.status(200).json(docs);
+      const mapped = docs.map(({ _id, ...rest }) => ({ id: _id.toString(), ...rest }));
+      return res.status(200).json(mapped);
     }
 
     if (req.method === 'POST') {
@@ -127,7 +128,7 @@ export default async function handler(req, res) {
         return res.status(400).json({ message: 'Campos obrigatórios: category, title, date, excerpt, link' });
       }
       const result = await collection.insertOne({ category, title, date, excerpt, link });
-      return res.status(201).json({ _id: result.insertedId, category, title, date, excerpt, link });
+      return res.status(201).json({ id: result.insertedId.toString(), category, title, date, excerpt, link });
     }
 
     res.setHeader('Allow', ['GET', 'POST']);

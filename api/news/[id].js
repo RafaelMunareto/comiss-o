@@ -26,7 +26,8 @@ export default async function handler(req, res) {
         { returnDocument: 'after' }
       );
       if (!result.value) return res.status(404).json({ message: 'Notícia não encontrada.' });
-      return res.status(200).json(result.value);
+      const { _id, ...rest } = result.value;
+      return res.status(200).json({ id: _id.toString(), ...rest });
     }
 
     if (req.method === 'DELETE') {
