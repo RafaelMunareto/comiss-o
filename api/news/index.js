@@ -1,5 +1,16 @@
 import { getCollection } from '../_utils/mongo.js';
 
+function toDate(value) {
+  // suporta formatos DD/MM/AAAA ou ISO; retorna Date ou null
+  if (!value || typeof value !== 'string') return null;
+  if (value.includes('/')) {
+    const [d, m, y] = value.split('/').map(Number);
+    if (d && m && y) return new Date(y, m - 1, d);
+  }
+  const parsed = new Date(value);
+  return isNaN(parsed.getTime()) ? null : parsed;
+}
+
 const seedNews = [
   {
     category: 'Mobilização',
@@ -115,10 +126,15 @@ export default async function handler(req, res) {
     if (req.method === 'GET') {
       const count = await collection.countDocuments();
       if (count === 0) {
-        await collection.insertMany(seedNews);
+        await collection.insertMany(
+          seedNews.map((item) => ({
+            ...item,
+            sortDate: toDate(item.date) || new Date(),
+          }))
+        );
       }
-      const docs = await collection.find({}).sort({ _id: -1 }).toArray();
-      const mapped = docs.map(({ _id, ...rest }) => ({ id: _id.toString(), ...rest }));
+      const docs = await collection.find({}).sort({ sortDate: -1, _id: -1 }).toArray();
+      const mapped = docs.map(({ _id, sortDate, ...rest }) => ({ id: _id.toString(), ...rest }));
       return res.status(200).json(mapped);
     }
 
@@ -127,8 +143,11 @@ export default async function handler(req, res) {
       if (![category, title, date, excerpt, link].every(Boolean)) {
         return res.status(400).json({ message: 'Campos obrigatórios: category, title, date, excerpt, link' });
       }
-      const result = await collection.insertOne({ category, title, date, excerpt, link });
-      return res.status(201).json({ id: result.insertedId.toString(), category, title, date, excerpt, link });
+      const sortDate = toDate(date) || new Date();
+      const result = await collection.insertOne({ category, title, date, excerpt, link, sortDate });
+      return res
+        .status(201)
+        .json({ id: result.insertedId.toString(), category, title, date, excerpt, link });
     }
 
     res.setHeader('Allow', ['GET', 'POST']);

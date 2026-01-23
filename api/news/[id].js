@@ -1,6 +1,16 @@
 import { ObjectId } from 'mongodb';
 import { getCollection } from '../_utils/mongo.js';
 
+function toDate(value) {
+  if (!value || typeof value !== 'string') return null;
+  if (value.includes('/')) {
+    const [d, m, y] = value.split('/').map(Number);
+    if (d && m && y) return new Date(y, m - 1, d);
+  }
+  const parsed = new Date(value);
+  return isNaN(parsed.getTime()) ? null : parsed;
+}
+
 export default async function handler(req, res) {
   const { id } = req.query;
   if (!id) return res.status(400).json({ message: 'ID inválido.' });
@@ -20,9 +30,10 @@ export default async function handler(req, res) {
       if (![category, title, date, excerpt, link].every(Boolean)) {
         return res.status(400).json({ message: 'Campos obrigatórios: category, title, date, excerpt, link' });
       }
+      const sortDate = toDate(date) || new Date();
       const result = await collection.findOneAndUpdate(
         { _id: objectId },
-        { $set: { category, title, date, excerpt, link } },
+        { $set: { category, title, date, excerpt, link, sortDate } },
         { returnDocument: 'after' }
       );
       if (!result.value) return res.status(404).json({ message: 'Notícia não encontrada.' });
