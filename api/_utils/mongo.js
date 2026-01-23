@@ -1,5 +1,5 @@
-import { MongoClient, Db, Collection } from 'mongodb';
-import { attachDatabasePool } from '@vercel/functions';
+const { MongoClient } = require('mongodb');
+const { attachDatabasePool } = require('@vercel/functions');
 
 const uri = process.env.MONGODB_URI;
 const dbName = process.env.MONGODB_DB || 'db_comissao';
@@ -8,9 +8,9 @@ if (!uri) {
   throw new Error('MONGODB_URI não definida.');
 }
 
-let clientPromise: Promise<MongoClient> | null = null;
+let clientPromise = null;
 
-async function getClient(): Promise<MongoClient> {
+async function getClient() {
   if (!clientPromise) {
     const client = new MongoClient(uri, { maxPoolSize: 5 });
     attachDatabasePool(client);
@@ -19,12 +19,14 @@ async function getClient(): Promise<MongoClient> {
   return clientPromise;
 }
 
-export async function getDb(): Promise<Db> {
+async function getDb() {
   const client = await getClient();
   return client.db(dbName);
 }
 
-export async function getCollection<T>(name: string): Promise<Collection<T>> {
+async function getCollection(name) {
   const db = await getDb();
-  return db.collection<T>(name);
+  return db.collection(name);
 }
+
+module.exports = { getDb, getCollection };

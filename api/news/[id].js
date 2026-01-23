@@ -1,23 +1,11 @@
-import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { ObjectId } from 'mongodb';
-import { getCollection } from '../_utils/mongo';
+const { ObjectId } = require('mongodb');
+const { getCollection } = require('../_utils/mongo');
 
-type NewsDoc = {
-  _id?: ObjectId;
-  category: string;
-  title: string;
-  date: string;
-  excerpt: string;
-  link: string;
-};
-
-export default async function handler(req: VercelRequest, res: VercelResponse) {
+module.exports = async function handler(req, res) {
   const { id } = req.query;
-  if (!id || Array.isArray(id)) {
-    return res.status(400).json({ message: 'ID inválido.' });
-  }
+  if (!id) return res.status(400).json({ message: 'ID inválido.' });
 
-  let objectId: ObjectId;
+  let objectId;
   try {
     objectId = new ObjectId(id);
   } catch {
@@ -25,7 +13,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   try {
-    const collection = await getCollection<NewsDoc>('news');
+    const collection = await getCollection('news');
 
     if (req.method === 'PUT') {
       const { category, title, date, excerpt, link } = req.body || {};
@@ -53,4 +41,4 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     console.error(err);
     return res.status(500).json({ message: 'Erro interno.' });
   }
-}
+};

@@ -1,15 +1,8 @@
-import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { getCollection } from './_utils/mongo';
+const { getCollection } = require('./_utils/mongo');
 
-type ApprovedDoc = {
-  cargo: string;
-  totalAprovados: number;
-  cargosVagos: number;
-};
-
-export default async function handler(req: VercelRequest, res: VercelResponse) {
+module.exports = async function handler(req, res) {
   try {
-    const collection = await getCollection<ApprovedDoc>('approved_by_cargo');
+    const collection = await getCollection('approved_by_cargo');
 
     if (req.method === 'GET') {
       const docs = await collection.find({}).project({ _id: 0 }).toArray();
@@ -56,4 +49,4 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     console.error(err);
     return res.status(500).json({ message: 'Erro interno.' });
   }
-}
+};
