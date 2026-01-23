@@ -4,10 +4,12 @@ import { getCollection } from '../_utils/mongo.js';
 function toDate(value) {
   // suporta formatos DD/MM/AAAA ou ISO; retorna Date ou null
   if (!value || typeof value !== 'string') return null;
+
   if (value.includes('/')) {
     const [d, m, y] = value.split('/').map(Number);
     if (d && m && y) return new Date(y, m - 1, d);
   }
+
   const parsed = new Date(value);
   return isNaN(parsed.getTime()) ? null : parsed;
 }
@@ -120,72 +122,124 @@ const seedNews = [
   },
 ];
 
+const buildIdFilter = (id) => {
+  try {
+    return { _id: new ObjectId(id) };
+  } catch {
+    return null;
+  }
+};
+
 export default async function handler(req, res) {
   try {
     const collection = await getCollection('news');
 
-    const buildIdFilter = (targetId) => {
-      const filters = [];
-      if (targetId) {
-        try {
-          filters.push({ _id: new ObjectId(targetId) });
-        } catch {
-          /* ignore */
-        }
-        filters.push({ _id: targetId });
-      }
-      return filters.length ? { $or: filters } : null;
-    };
-
     if (req.method === 'GET') {
       const count = await collection.countDocuments();
       if (count === 0) {
-        await collection.insertMany(seedNews);
+        const withSortDate = seedNews.map(n => ({
+          ...n,
+          sortDate: toDate(n.date) || new Date(),
+        }));
+        await collection.insertMany(withSortDate);
       }
-      const docs = await collection.find({}).sort({ date: -1, _id: -1 }).toArray();
-      const mapped = docs.map(({ _id, ...rest }) => ({ id: _id.toString(), ...rest }));
+
+      const docs = await collection
+        .find({})
+        .sort({ sortDate: -1, _id: -1 })
+        .toArray();
+
+      const mapped = docs.map(({ _id, ...rest }) => ({
+        id: _id.toString(),
+        ...rest,
+      }));
+
       return res.status(200).json(mapped);
     }
 
     if (req.method === 'POST') {
       const { category, title, date, excerpt, link } = req.body || {};
+
       if (![category, title, date, excerpt, link].every(Boolean)) {
-        return res.status(400).json({ message: 'Campos obrigatórios: category, title, date, excerpt, link' });
+        return res.status(400).json({
+          message: 'Campos obrigatórios: category, title, date, excerpt, link',
+        });
       }
+
       const sortDate = toDate(date) || new Date();
-      const result = await collection.insertOne({ category, title, date, excerpt, link, sortDate });
-      return res
-        .status(201)
-        .json({ id: result.insertedId.toString(), category, title, date, excerpt, link });
+
+      const result = await collection.insertOne({
+        category,
+        title,
+        date,
+        excerpt,
+        link,
+        sortDate,
+      });
+
+      return res.status(201).json({
+        id: result.insertedId.toString(),
+        category,
+        title,
+        date,
+        excerpt,
+        link,
+      });
     }
 
     if (req.method === 'PUT') {
       const { category, title, date, excerpt, link, id } = req.body || {};
       const targetId = id || req.query.id;
-      if (!targetId) return res.status(400).json({ message: 'ID obrigatório' });
-      if (![category, title, date, excerpt, link].every(Boolean)) {
-        return res.status(400).json({ message: 'Campos obrigatórios: category, title, date, excerpt, link' });
+
+      if (!targetId) {
+        return res.status(400).json({ message: 'ID obrigatório' });
       }
-      const sortDate = toDate(date) || new Date();
+
+      if (![category, title, date, excerpt, link].every(Boolean)) {
+        return res.status(400).json({
+          message: 'Campos obrigatórios: category, title, date, excerpt, link',
+        });
+      }
+
       const filter = buildIdFilter(targetId);
-      if (!filter) return res.status(400).json({ message: 'ID inválido.' });
+      if (!filter) {
+        return res.status(400).json({ message: 'ID inválido.' });
+      }
 
-      const result = await collection.findOneAndUpdate(filter, {
-        $set: { category, title, date, excerpt, link, sortDate },
-      }, { returnDocument: 'after' });
+      const sortDate = toDate(date) || new Date();
 
-      if (!result.value) return res.status(404).json({ message: 'Notícia não encontrada.' });
+      const result = await collection.findOneAndUpdate(
+        filter,
+        { $set: { category, title, date, excerpt, link, sortDate } },
+        { returnDocument: 'after' }
+      );
+
+      if (!result.value) {
+        return res.status(404).json({ message: 'Notícia não encontrada.' });
+      }
+
       const { _id, ...rest } = result.value;
       return res.status(200).json({ id: _id.toString(), ...rest });
     }
 
     if (req.method === 'DELETE') {
       const targetId = req.query.id || (req.body && req.body.id);
-      if (!targetId) return res.status(400).json({ message: 'ID obrigatório' });
+
+      if (!targetId) {
+        return res.status(400).json({ message: 'ID obrigatório' });
+      }
+
       const filter = buildIdFilter(targetId);
-      if (!filter) return res.status(400).json({ message: 'ID inválido.' });
+      if (!filter) {
+        return res.status(400).json({ message: 'ID inválido.' });
+      }
+
       const result = await collection.deleteOne(filter);
-      if (result.deletedCount === 0) return res.status(404).json({ message: 'Notícia não encontrada.' });
+
+      if (result.deletedCount === 0) {
+        return res.status(404).json({ message: 'Notícia não encontrada.' });
+      }
+
       return res.status(200).json({ message: 'Notícia removida.' });
     }
 
