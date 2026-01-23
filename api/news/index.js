@@ -1,6 +1,6 @@
-const { getCollection } = require('../_utils/mongo');
+import { getCollection } from '../_utils/mongo.js';
 
-module.exports = async function handler(req, res) {
+export default async function handler(req, res) {
   try {
     const collection = await getCollection('news');
 
@@ -18,10 +18,10 @@ module.exports = async function handler(req, res) {
       return res.status(201).json({ _id: result.insertedId, category, title, date, excerpt, link });
     }
 
-    res.setHeader('Allow', 'GET,POST');
+    res.setHeader('Allow', ['GET', 'POST']);
     return res.status(405).end('Method Not Allowed');
   } catch (err) {
     console.error(err);
     return res.status(500).json({ message: 'Erro interno.' });
   }
-};
+}

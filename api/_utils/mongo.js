@@ -1,5 +1,5 @@
-const { MongoClient } = require('mongodb');
-const { attachDatabasePool } = require('@vercel/functions');
+import { MongoClient } from 'mongodb';
+import { attachDatabasePool } from '@vercel/functions';
 
 const uri = process.env.MONGODB_URI;
 const dbName = process.env.MONGODB_DB || 'db_comissao';
@@ -19,14 +19,8 @@ async function getClient() {
   return clientPromise;
 }
 
-async function getDb() {
+export async function getCollection(name) {
   const client = await getClient();
-  return client.db(dbName);
-}
-
-async function getCollection(name) {
-  const db = await getDb();
+  const db = client.db(dbName);
   return db.collection(name);
 }
-
-module.exports = { getDb, getCollection };

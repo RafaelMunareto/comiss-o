@@ -1,7 +1,7 @@
-const { ObjectId } = require('mongodb');
-const { getCollection } = require('../_utils/mongo');
+import { ObjectId } from 'mongodb';
+import { getCollection } from '../_utils/mongo.js';
 
-module.exports = async function handler(req, res) {
+export default async function handler(req, res) {
   const { id } = req.query;
   if (!id) return res.status(400).json({ message: 'ID inválido.' });
 
@@ -35,10 +35,10 @@ module.exports = async function handler(req, res) {
       return res.status(200).json({ message: 'Notícia removida.' });
     }
 
-    res.setHeader('Allow', 'PUT,DELETE');
+    res.setHeader('Allow', ['PUT', 'DELETE']);
     return res.status(405).end('Method Not Allowed');
   } catch (err) {
     console.error(err);
     return res.status(500).json({ message: 'Erro interno.' });
   }
-};
+}
