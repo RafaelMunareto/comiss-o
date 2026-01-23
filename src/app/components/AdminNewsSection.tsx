@@ -233,7 +233,7 @@ export function AdminNewsSection() {
           const isEditing = editingId === item.id && editDraft;
           const current = isEditing ? (editDraft as NewsItem) : item;
           return (
-            <Card key={item.id || item.title} className="bg-neutral-900/70 border border-neutral-800 shadow-sm">
+            <Card key={item.title} className="bg-neutral-900/70 border border-neutral-800 shadow-sm">
               <CardHeader className="flex flex-row items-center justify-between">
                 <CardTitle className="text-white font-black uppercase tracking-wide text-sm">
                   #{item.id} {item.title}
