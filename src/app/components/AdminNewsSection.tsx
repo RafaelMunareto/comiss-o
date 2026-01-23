@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/app/components/ui/card';
 
 export type NewsItem = {
@@ -28,27 +28,25 @@ export function AdminNewsSection() {
     link: '',
   });
 
-  useEffect(() => {
-    const controller = new AbortController();
-    const load = async () => {
-      try {
-        setLoading(true);
-        setError(null);
-        const base = import.meta.env.VITE_API_BASE || '';
-        const res = await fetch(`${base}/api/news`, { signal: controller.signal });
-        if (!res.ok) throw new Error(`Erro: ${res.status}`);
-        const payload = await res.json();
-        setNews(payload);
-      } catch (err) {
-        if ((err as Error).name === 'AbortError') return;
-        setError('Não foi possível carregar as notícias.');
-      } finally {
+  const fetchNews = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      const base = import.meta.env.VITE_API_BASE || '';
+      const res = await fetch(`${base}/api/news`);
+      if (!res.ok) throw new Error(`Erro: ${res.status}`);
+      const payload = await res.json();
+      setNews(payload);
+    } catch (err) {
+      setError('Não foi possível carregar as notícias.');
+    } finally {
       setLoading(false);
     }
-  };
-    load();
-    return () => controller.abort();
   }, []);
+
+  useEffect(() => {
+    fetchNews();
+  }, [fetchNews]);
 
   const sortedNews = useMemo(() => {
     return [...news].sort((a, b) => {
@@ -73,8 +71,7 @@ export function AdminNewsSection() {
         body: JSON.stringify(form),
       });
       if (!res.ok) throw new Error(`Erro ao salvar: ${res.status}`);
-      const created = await res.json();
-      setNews((prev) => [created, ...prev]);
+      await fetchNews();
       setForm({
         category: allowedCategories[0],
         title: '',
@@ -102,8 +99,7 @@ export function AdminNewsSection() {
         body: JSON.stringify(item),
       });
       if (!res.ok) throw new Error(`Erro ao salvar: ${res.status}`);
-      const updated = await res.json();
-      setNews((prev) => prev.map((n) => (n.id === updated.id ? updated : n)));
+      await fetchNews();
       setMessage('Notícia atualizada.');
     } catch (err) {
       setError('Erro ao salvar. Tente novamente.');
@@ -236,7 +232,7 @@ export function AdminNewsSection() {
             <Card key={item.id || item.title} className="bg-neutral-900/70 border border-neutral-800 shadow-sm">
               <CardHeader className="flex flex-row items-center justify-between">
                 <CardTitle className="text-white font-black uppercase tracking-wide text-sm">
-                  #{item.id} {item.title}
+                  {item.title}
                 </CardTitle>
                 <div className="flex gap-3">
                   {isEditing ? (
@@ -351,6 +347,7 @@ export function AdminNewsSection() {
     </div>
   );
 }
+
 function toDate(value: string) {
   if (!value) return null;
   if (value.includes('/')) {

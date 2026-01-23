@@ -124,8 +124,10 @@ const seedNews = [
 
 const buildIdFilter = (id) => {
   if (!id) return null;
+  // Tenta casar tanto ObjectId quanto string literal para cobrir docs já existentes
   try {
-    return { _id: new ObjectId(id) };
+    const objectId = new ObjectId(id);
+    return { _id: { $in: [objectId, id] } };
   } catch {
     return { _id: id };
   }
