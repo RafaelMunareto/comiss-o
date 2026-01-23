@@ -1,3 +1,4 @@
+import { ObjectId } from 'mongodb';
 import { getCollection } from '../_utils/mongo.js';
 
 function toDate(value) {
@@ -145,7 +146,33 @@ export default async function handler(req, res) {
         .json({ id: result.insertedId.toString(), category, title, date, excerpt, link });
     }
 
-    res.setHeader('Allow', ['GET', 'POST']);
+    if (req.method === 'PUT') {
+      const { category, title, date, excerpt, link, id } = req.body || {};
+      const targetId = id || req.query.id;
+      if (!targetId) return res.status(400).json({ message: 'ID obrigatório' });
+      if (![category, title, date, excerpt, link].every(Boolean)) {
+        return res.status(400).json({ message: 'Campos obrigatórios: category, title, date, excerpt, link' });
+      }
+      const sortDate = toDate(date) || new Date();
+      const result = await collection.findOneAndUpdate(
+        { _id: new ObjectId(targetId) },
+        { $set: { category, title, date, excerpt, link, sortDate } },
+        { returnDocument: 'after' }
+      );
+      if (!result.value) return res.status(404).json({ message: 'Notícia não encontrada.' });
+      const { _id, ...rest } = result.value;
+      return res.status(200).json({ id: _id.toString(), ...rest });
+    }
+
+    if (req.method === 'DELETE') {
+      const targetId = req.query.id || (req.body && req.body.id);
+      if (!targetId) return res.status(400).json({ message: 'ID obrigatório' });
+      const result = await collection.deleteOne({ _id: new ObjectId(targetId) });
+      if (result.deletedCount === 0) return res.status(404).json({ message: 'Notícia não encontrada.' });
+      return res.status(200).json({ message: 'Notícia removida.' });
+    }
+
+    res.setHeader('Allow', ['GET', 'POST', 'PUT', 'DELETE']);
     return res.status(405).end('Method Not Allowed');
   } catch (err) {
     console.error(err);

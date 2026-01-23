@@ -95,7 +95,7 @@ export function AdminNewsSection() {
       setSaving(true);
       setMessage(null);
       const base = import.meta.env.VITE_API_BASE || '';
-      const res = await fetch(`${base}/api/news/${item.id}`, {
+      const res = await fetch(`${base}/api/news?id=${item.id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(item),
@@ -116,7 +116,7 @@ export function AdminNewsSection() {
       setSaving(true);
       setMessage(null);
       const base = import.meta.env.VITE_API_BASE || '';
-      const res = await fetch(`${base}/api/news/${id}`, { method: 'DELETE' });
+      const res = await fetch(`${base}/api/news?id=${id}`, { method: 'DELETE' });
       if (!res.ok) throw new Error(`Erro ao apagar: ${res.status}`);
       await fetchNews();
       setMessage('Notícia removida.');
