@@ -123,10 +123,11 @@ const seedNews = [
 ];
 
 const buildIdFilter = (id) => {
+  if (!id) return null;
   try {
     return { _id: new ObjectId(id) };
   } catch {
-    return null;
+    return { _id: id };
   }
 };
 
