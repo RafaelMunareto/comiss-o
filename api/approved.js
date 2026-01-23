@@ -16,7 +16,7 @@ module.exports = async function handler(req, res) {
       }
 
       const ops = [];
-      for (const item of payload) {
+      for (const item of payload) { 
         if (
           !item ||
           typeof item.cargo !== 'string' ||
