@@ -6,6 +6,7 @@ type ApprovedItem = {
   cargo: string;
   totalAprovados: number;
   cargosVagos: number;
+  updatedAt?: string;
 };
 
 const fallbackApprovedByCargo: ApprovedItem[] = [

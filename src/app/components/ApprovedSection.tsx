@@ -6,6 +6,7 @@ type ApprovedItem = {
   cargo: string;
   totalAprovados: number;
   cargosVagos: number;
+  updatedAt?: string;
 };
 
 // Fallback local caso a API não responda
@@ -19,6 +20,7 @@ const fallbackApprovedByCargo: ApprovedItem[] = [
 
 export function ApprovedSection() {
   const [data, setData] = useState<ApprovedItem[]>(fallbackApprovedByCargo);
+  const [updatedAt, setUpdatedAt] = useState<string>('22/01/2026');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -33,6 +35,16 @@ export function ApprovedSection() {
         if (!res.ok) throw new Error(`Erro ao carregar: ${res.status}`);
         const payload = await res.json();
         setData(payload);
+
+        const latest = payload
+          .map((item: ApprovedItem) => item.updatedAt)
+          .filter(Boolean)
+          .map((d) => new Date(d as string).getTime())
+          .filter((n) => !Number.isNaN(n));
+        if (latest.length) {
+          const max = Math.max(...latest);
+          setUpdatedAt(formatBRDate(new Date(max)));
+        }
       } catch (err) {
         if ((err as Error).name === 'AbortError') return;
         setError('Não foi possível carregar os dados agora. Exibindo valores padrão.');
@@ -70,9 +82,6 @@ export function ApprovedSection() {
           <h2 className="text-3xl md:text-4xl font-black mb-4 text-white uppercase tracking-tight">
             Aprovados por Cargo
           </h2>
-          <p className="text-lg text-gray-400 max-w-2xl mx-auto">
-            Acompanhe o número de candidatos aprovados e o status das nomeações para cada cargo
-          </p>
          
          
         </div>
@@ -88,7 +97,7 @@ export function ApprovedSection() {
           </a>
         </div>
         <p className="text-xs text-gray-200 text-right pr-4 mb-2 italic">
-          Atualizado em 23/01/2026
+          Atualizado em {updatedAt}
         </p>
 
         {loading && (
@@ -108,9 +117,7 @@ export function ApprovedSection() {
                 </div>
                 <Users className="w-14 h-14 text-yellow-500" strokeWidth={2} />
               </div>
-                <p className="text-xs text-gray-400 text-center">
-          Cargos que tiverem vagas sobrando não foram contabilizados no total geral.
-         </p>
+              
             </CardContent>
           </Card>
 
@@ -124,6 +131,8 @@ export function ApprovedSection() {
                 <TrendingUp className="w-14 h-14 text-green-500" strokeWidth={2} />
               </div>
             </CardContent>
+            
+         
           </Card>
 
           <Card className="bg-gradient-to-br from-yellow-900/40 to-neutral-900 border-2 border-yellow-700/50">
@@ -135,7 +144,11 @@ export function ApprovedSection() {
                 </div>
                 <Users className="w-14 h-14 text-yellow-500" strokeWidth={2} />
               </div>
+               <p className="text-xs text-gray-400 max-w-1xl mx-auto">
+            Os cargos com números de vagas maior que a necessidade não foram contabilizados.
+          </p>
             </CardContent>
+            
           </Card>
        
         </div>
@@ -183,15 +196,21 @@ export function ApprovedSection() {
                     </p> 
                   </div>
                 </div>
+
+             
               </CardContent>
             </Card>
           ))}
         </div>
 
-        <p className="text-xs text-gray-400 mt-4 text-center">
-          Cargos que tiverem vagas sobrando não foram contabilizados no total geral; contabilizamos somente o somatório dos cargos a serem criados.
-        </p>
       </div>
     </section>
   );
+}
+
+function formatBRDate(d: Date) {
+  const day = String(d.getDate()).padStart(2, '0');
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const year = d.getFullYear();
+  return `${day}/${month}/${year}`;
 }

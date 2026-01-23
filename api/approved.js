@@ -1,12 +1,14 @@
 import { getCollection } from './_utils/mongo.js';
 
+const now = () => new Date();
+
 const seedApproved = [
   { cargo: 'Delegado de Polícia Federal', totalAprovados: 190, cargosVagos: 350 },
   { cargo: 'Agente de Polícia Federal', totalAprovados: 1718, cargosVagos: 1486 },
   { cargo: 'Escrivão de Polícia Federal', totalAprovados: 543, cargosVagos: 466 },
   { cargo: 'Perito Criminal Federal', totalAprovados: 358, cargosVagos: 102 },
   { cargo: 'Papiloscopista Policial Federal', totalAprovados: 71, cargosVagos: 38 },
-];
+].map((item) => ({ ...item, updatedAt: now() }));
 
 export default async function handler(req, res) {
   try {
@@ -28,6 +30,7 @@ export default async function handler(req, res) {
         return res.status(400).json({ message: 'Envie um array de itens.' });
       }
 
+      const stamp = now();
       const ops = payload.map((item) => {
         if (
           typeof item?.cargo !== 'string' ||
@@ -42,7 +45,7 @@ export default async function handler(req, res) {
         return {
           updateOne: {
             filter: { cargo: item.cargo },
-            update: { $set: item },
+            update: { $set: { ...item, updatedAt: stamp } },
             upsert: true,
           },
         };
