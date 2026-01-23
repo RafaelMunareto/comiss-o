@@ -127,7 +127,7 @@ export function AdminApprovedPage({ onLogout }: AdminApprovedPageProps) {
           </Card>
           <Card className="bg-neutral-900/80 border border-neutral-800 shadow">
             <CardContent className="p-3 space-y-1">
-              <p className="text-xs text-gray-400 uppercase font-bold">Aguardando</p>
+              <p className="text-xs text-gray-400 uppercase font-bold">Vagas a serem criadas</p>
               <p className="text-2xl font-black text-yellow-300">
                 {(totals.totalAprovados - totals.totalCargosVagos).toLocaleString('pt-BR')}
               </p>
@@ -164,7 +164,7 @@ export function AdminApprovedPage({ onLogout }: AdminApprovedPageProps) {
                 </label>
                 <div className="self-end">
                   <p className="text-xs text-gray-500 font-bold">
-                    Aguardando: {(item.totalAprovados - item.cargosVagos).toLocaleString('pt-BR')}
+                    Vagas a serem criadas: {(item.totalAprovados - item.cargosVagos).toLocaleString('pt-BR')}
                   </p>
                 </div>
               </CardContent>
