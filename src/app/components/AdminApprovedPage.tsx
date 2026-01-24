@@ -5,24 +5,39 @@ import { AdminNewsSection } from '@/app/components/AdminNewsSection';
 type ApprovedItem = {
   cargo: string;
   totalAprovados: number;
+  bi: number;
+  macro: number;
   cargosVagos: number;
   updatedAt?: string;
 };
 
 const fallbackApprovedByCargo: ApprovedItem[] = [
-  { cargo: 'Delegado de Polícia Federal', totalAprovados: 190, cargosVagos: 350 },
-  { cargo: 'Agente de Polícia Federal', totalAprovados: 1718, cargosVagos: 1486 },
-  { cargo: 'Escrivão de Polícia Federal', totalAprovados: 543, cargosVagos: 466 },
-  { cargo: 'Perito Criminal Federal', totalAprovados: 358, cargosVagos: 102 },
-  { cargo: 'Papiloscopista Policial Federal', totalAprovados: 71, cargosVagos: 38 },
+  { cargo: 'Delegado de Polícia Federal', totalAprovados: 190, bi: 350, macro: 0, cargosVagos: 350 },
+  { cargo: 'Agente de Polícia Federal', totalAprovados: 1718, bi: 1486, macro: 0, cargosVagos: 1486 },
+  { cargo: 'Escrivão de Polícia Federal', totalAprovados: 543, bi: 466, macro: 0, cargosVagos: 466 },
+  { cargo: 'Perito Criminal Federal', totalAprovados: 358, bi: 102, macro: 0, cargosVagos: 102 },
+  { cargo: 'Papiloscopista Policial Federal', totalAprovados: 71, bi: 38, macro: 0, cargosVagos: 38 },
 ];
 
 type AdminApprovedPageProps = {
   onLogout?: () => void;
 };
 
+function normalizeItems(items: ApprovedItem[]) {
+  return items.map((item) => {
+    const bi = Number.isFinite(item.bi) ? item.bi : item.cargosVagos ?? 0;
+    const macro = Number.isFinite(item.macro) ? item.macro : 0;
+    return {
+      ...item,
+      bi,
+      macro,
+      cargosVagos: (bi ?? 0) + (macro ?? 0),
+    };
+  });
+}
+
 export function AdminApprovedPage({ onLogout }: AdminApprovedPageProps) {
-  const [data, setData] = useState<ApprovedItem[]>(fallbackApprovedByCargo);
+  const [data, setData] = useState<ApprovedItem[]>(normalizeItems(fallbackApprovedByCargo));
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -39,7 +54,7 @@ export function AdminApprovedPage({ onLogout }: AdminApprovedPageProps) {
         const res = await fetch(`${base}/api/approved`, { signal: controller.signal });
         if (!res.ok) throw new Error(`Erro ao carregar: ${res.status}`);
         const payload = await res.json();
-        setData(payload);
+        setData(normalizeItems(payload));
       } catch (err) {
         if ((err as Error).name === 'AbortError') return;
         setError('Não foi possível carregar os dados. Usando valores padrão.');
@@ -62,10 +77,14 @@ export function AdminApprovedPage({ onLogout }: AdminApprovedPageProps) {
     );
   }, [data]);
 
-  const handleChange = (index: number, field: keyof Pick<ApprovedItem, 'totalAprovados' | 'cargosVagos'>, value: number) => {
+  const handleChange = (index: number, field: keyof Pick<ApprovedItem, 'totalAprovados' | 'bi' | 'macro'>, value: number) => {
     setData((prev) => {
       const copy = [...prev];
-      copy[index] = { ...copy[index], [field]: value };
+      const current = { ...copy[index], [field]: value };
+      const bi = field === 'bi' ? value : current.bi ?? 0;
+      const macro = field === 'macro' ? value : current.macro ?? 0;
+      current.cargosVagos = bi + macro;
+      copy[index] = { ...current, bi, macro };
       return copy;
     });
   };
@@ -141,7 +160,7 @@ export function AdminApprovedPage({ onLogout }: AdminApprovedPageProps) {
               <CardHeader>
                 <CardTitle className="text-white font-black uppercase tracking-wide">{item.cargo}</CardTitle>
               </CardHeader>
-              <CardContent className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+              <CardContent className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
                 <label className="flex flex-col text-sm text-gray-300 font-bold">
                   Total Aprovados
                   <input
@@ -153,17 +172,30 @@ export function AdminApprovedPage({ onLogout }: AdminApprovedPageProps) {
                   />
                 </label>
                 <label className="flex flex-col text-sm text-gray-300 font-bold">
-                  Cargos Vagos
+                  BI
                   <input
                     type="number"
                     min={0}
-                    value={item.cargosVagos}
-                    onChange={(e) => handleChange(idx, 'cargosVagos', Number(e.target.value))}
+                    value={item.bi}
+                    onChange={(e) => handleChange(idx, 'bi', Number(e.target.value))}
+                    className="mt-1 px-3 py-2 rounded bg-neutral-950 border border-neutral-800 text-white focus:border-yellow-500 focus:outline-none"
+                  />
+                </label>
+                <label className="flex flex-col text-sm text-gray-300 font-bold">
+                  MACRO
+                  <input
+                    type="number"
+                    min={0}
+                    value={item.macro}
+                    onChange={(e) => handleChange(idx, 'macro', Number(e.target.value))}
                     className="mt-1 px-3 py-2 rounded bg-neutral-950 border border-neutral-800 text-white focus:border-yellow-500 focus:outline-none"
                   />
                 </label>
                 <div className="self-end">
                   <p className="text-xs text-gray-500 font-bold">
+                    Cargos Vagos (BI + MACRO): {item.cargosVagos.toLocaleString('pt-BR')}
+                  </p>
+                  <p className="text-[11px] text-gray-500 font-bold">
                     Vagas a serem criadas: {(item.totalAprovados - item.cargosVagos).toLocaleString('pt-BR')}
                   </p>
                 </div>
