@@ -1,46 +1,39 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-const STORAGE_KEY = 'phone_access_session';
-
-function isUnlocked() {
-  if (typeof window === 'undefined') return false;
-  return sessionStorage.getItem(STORAGE_KEY) === 'true';
-}
+const LIFETIME_MS = 5 * 60 * 1000; // 5 minutos sem armazenar nada em storage
 
 export function usePhoneAccess() {
   const [unlocked, setUnlocked] = useState(false);
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const timerRef = useRef<number | null>(null);
 
   useEffect(() => {
-    const clearLegacy = () => {
-      // limpamos chaves antigas para evitar desbloqueio automático
-      localStorage.removeItem('phone_access_granted');
-      localStorage.removeItem('phone_access_granted_v2');
-    };
-
-    const update = () => setUnlocked(isUnlocked());
-    clearLegacy();
-    update();
-
-    const handleStorage = () => update();
-    window.addEventListener('storage', handleStorage);
-    window.addEventListener('phone_access_unlocked', handleStorage as EventListener);
+    // remove chaves antigas para evitar desbloqueio por storage
+    localStorage.removeItem('phone_access_granted');
+    localStorage.removeItem('phone_access_granted_v2');
+    sessionStorage.removeItem('phone_access_session');
 
     return () => {
-      window.removeEventListener('storage', handleStorage);
-      window.removeEventListener('phone_access_unlocked', handleStorage as EventListener);
+      if (timerRef.current) {
+        window.clearTimeout(timerRef.current);
+      }
     };
   }, []);
 
   const unlock = () => {
     const secret = import.meta.env.VITE_ADMIN_KEY || 'pfadmin';
     if (password === secret) {
-      sessionStorage.setItem(STORAGE_KEY, 'true');
       setUnlocked(true);
       setError(null);
       setPassword('');
-      window.dispatchEvent(new Event('phone_access_unlocked'));
+      if (timerRef.current) {
+        window.clearTimeout(timerRef.current);
+      }
+      // expira em alguns minutos e não grava nada no navegador
+      timerRef.current = window.setTimeout(() => {
+        setUnlocked(false);
+      }, LIFETIME_MS);
     } else {
       setError('Senha inválida.');
     }

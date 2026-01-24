@@ -108,7 +108,7 @@ export function BoardSection() {
 
         {!unlocked && (
           <div className="max-w-2xl mx-auto mb-8 bg-neutral-900 border border-neutral-800 rounded-xl p-5 shadow-lg shadow-yellow-500/5">
-            <p className="text-sm text-gray-300 font-bold mb-3">Telefones protegidos — insira a senha da área administrativa para visualizar.</p>
+            <p className="text-sm text-gray-300 font-bold mb-3">Telefones protegidos — insira a senha da área administrativa para visualizar (não salvamos a senha; expira após alguns minutos).</p>
             <div className="flex flex-col sm:flex-row gap-2">
               <input
                 id={inputId}
