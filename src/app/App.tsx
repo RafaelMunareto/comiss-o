@@ -19,16 +19,15 @@ export default function App() {
   useEffect(() => {
     const onAdmin = window.location.pathname === '/admin';
     setIsAdminPage(onAdmin);
+    // ao entrar na área admin sempre exige senha; removemos chaves antigas para evitar login automático
     if (onAdmin) {
-      const saved = localStorage.getItem('admin_auth') === 'true';
-      setIsAuthenticated(saved);
+      localStorage.removeItem('admin_auth');
     }
   }, []);
 
   const handleLogin = () => {
     const secret = import.meta.env.VITE_ADMIN_KEY || 'pfadmin';
     if (password === secret) {
-      localStorage.setItem('admin_auth', 'true');
       setIsAuthenticated(true);
       setError(null);
     } else {
@@ -37,7 +36,6 @@ export default function App() {
   };
 
   const handleLogout = () => {
-    localStorage.removeItem('admin_auth');
     setIsAuthenticated(false);
     setPassword('');
     window.location.href = '/';

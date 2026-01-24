@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Phone, MapPin } from 'lucide-react';
 import { Card, CardContent } from '@/app/components/ui/card';
+import { usePhoneAccess } from '@/app/hooks/usePhoneAccess';
+import { PhoneAccessGate } from '@/app/components/PhoneAccessGate';
 
 const stateBoardMembers = [
   { name: 'Vinícius', state: 'AC', phone: '(68) 99953-2261' },
@@ -106,8 +108,10 @@ const stateBoardMembers = [
 
 
 export function StateBoardSection() {
+  const { unlocked, password, setPassword, unlock, error } = usePhoneAccess();
   const [showAll, setShowAll] = useState(false);
   const visibleMembers = showAll ? stateBoardMembers : stateBoardMembers.slice(0, 6);
+  const inputId = 'state-board-phone-unlock';
 
   return (
     <section id="diretoria-estadual" className="py-16 bg-neutral-950">
@@ -123,6 +127,30 @@ export function StateBoardSection() {
             Contatos por estado para suporte rápido aos aprovados
           </p>
         </div>
+
+        {!unlocked && (
+          <div className="max-w-2xl mx-auto mb-8 bg-neutral-900 border border-neutral-800 rounded-xl p-5 shadow-lg shadow-yellow-500/5">
+            <p className="text-sm text-gray-300 font-bold mb-3">Telefones protegidos — insira a senha da área administrativa para visualizar.</p>
+            <div className="flex flex-col sm:flex-row gap-2">
+              <input
+                id={inputId}
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="flex-1 px-3 py-2 rounded bg-neutral-950 border border-neutral-800 text-white focus:border-yellow-500 focus:outline-none"
+                placeholder="Digite a senha"
+              />
+              <button
+                type="button"
+                onClick={unlock}
+                className="px-4 py-2 bg-gradient-to-r from-yellow-500 to-yellow-600 text-black rounded-lg font-black uppercase tracking-wide hover:from-yellow-600 hover:to-yellow-700 transition-all"
+              >
+                Liberar
+              </button>
+            </div>
+            {error && <p className="text-red-400 text-xs font-bold mt-2">{error}</p>}
+          </div>
+        )}
 
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
           {visibleMembers.map((member, index) => (
@@ -148,12 +176,25 @@ export function StateBoardSection() {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 text-yellow-500 font-bold text-sm">
-                  <Phone size={16} />
-                  <a href={`tel:${member.phone.replace(/\\D/g, '')}`} className="hover:text-yellow-400">
-                    {member.phone}
-                  </a>
-                </div>
+                {unlocked ? (
+                  <div className="flex items-center gap-2 text-yellow-500 font-bold text-sm">
+                    <Phone size={16} />
+                    <a href={`tel:${member.phone.replace(/\\D/g, '')}`} className="hover:text-yellow-400">
+                      {member.phone}
+                    </a>
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-2 text-gray-500 font-bold text-sm">
+                    <Phone size={16} />
+                    <button
+                      type="button"
+                      onClick={() => document.getElementById(inputId)?.focus()}
+                      className="hover:text-yellow-400"
+                    >
+                      Mostrar telefone
+                    </button>
+                  </div>
+                )}
               </CardContent>
             </Card>
           ))}
