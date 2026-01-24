@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Header } from '@/app/components/Header';
 import { Hero } from '@/app/components/Hero';
 import { AboutSection } from '@/app/components/AboutSection';
@@ -9,19 +9,30 @@ import { PhasesSection } from '@/app/components/PhasesSection';
 import { NewsSection } from '@/app/components/NewsSection';
 import { Footer } from '@/app/components/Footer';
 import { AdminApprovedPage } from '@/app/components/AdminApprovedPage';
+import { CandidateTable } from '@/app/components/CandidateTable';
+import { ClassSimulator } from '@/app/components/ClassSimulator';
+import type { Candidate } from '@/app/data/candidates';
 
 export default function App() {
-  const [isAdminPage, setIsAdminPage] = useState(false);
+  const [page, setPage] = useState<'home' | 'admin' | 'classificacao' | 'simulador'>('home');
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [candidates, setCandidates] = useState<Candidate[]>([]);
+  const [candidatesLoading, setCandidatesLoading] = useState(false);
+  const [candidatesError, setCandidatesError] = useState<string | null>(null);
 
   useEffect(() => {
-    const onAdmin = window.location.pathname === '/admin';
-    setIsAdminPage(onAdmin);
-    // ao entrar na área admin sempre exige senha; removemos chaves antigas para evitar login automático
-    if (onAdmin) {
+    const path = window.location.pathname;
+    if (path === '/admin') {
+      setPage('admin');
       localStorage.removeItem('admin_auth');
+    } else if (path === '/classificacao') {
+      setPage('classificacao');
+    } else if (path === '/simulador') {
+      setPage('simulador');
+    } else {
+      setPage('home');
     }
   }, []);
 
@@ -35,54 +46,153 @@ export default function App() {
     }
   };
 
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    if (page !== 'classificacao' && page !== 'simulador') return;
+    const controller = new AbortController();
+    const loadCandidates = async () => {
+      try {
+        setCandidatesLoading(true);
+        setCandidatesError(null);
+        const base = import.meta.env.VITE_API_BASE || '';
+        const res = await fetch(`${base}/api/candidates`, { signal: controller.signal });
+        if (!res.ok) throw new Error('Erro ao carregar candidatos');
+        const payload = await res.json();
+        setCandidates(payload);
+      } catch (err) {
+        if ((err as Error).name === 'AbortError') return;
+        setCandidatesError('Não foi possível carregar os candidatos.');
+      } finally {
+        setCandidatesLoading(false);
+      }
+    };
+    loadCandidates();
+    return () => controller.abort();
+  }, [page, isAuthenticated]);
+
+  const approvedCandidates = useMemo(() => {
+    return candidates.filter((c) => c.situacaoFinal === 'Aprovado');
+  }, [candidates]);
+
   const handleLogout = () => {
     setIsAuthenticated(false);
     setPassword('');
     window.location.href = '/';
   };
 
-  if (isAdminPage) {
-    if (!isAuthenticated) {
-      return (
-        <div className="min-h-screen bg-neutral-950 text-white flex items-center justify-center px-4">
-          <div className="w-full max-w-sm bg-neutral-900 border border-neutral-800 rounded-xl p-6 shadow-lg">
-            <h1 className="text-xl font-black uppercase tracking-wide mb-4 text-center">Área Administrativa</h1>
-            <label className="flex flex-col text-sm font-bold text-gray-300 mb-3">
-              Senha
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="mt-1 px-3 py-2 rounded bg-neutral-950 border border-neutral-800 text-white focus:border-yellow-500 focus:outline-none"
-              />
-            </label>
-            {error && <p className="text-red-400 text-sm font-bold mb-3">{error}</p>}
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={() => (window.location.href = '/')}
-                className="flex-1 px-4 py-2 border border-neutral-700 text-white rounded-lg font-bold uppercase tracking-wide hover:border-yellow-500"
-              >
-                Cancelar
-              </button>
-              <button
-                type="button"
-                onClick={handleLogin}
-                className="flex-1 px-4 py-2 bg-gradient-to-r from-yellow-500 to-yellow-600 text-black rounded-lg font-black uppercase tracking-wide shadow hover:from-yellow-600 hover:to-yellow-700"
-              >
-                Entrar
-              </button>
-            </div>
-          </div>
+  const renderLogin = (title: string, subtitle: string, highlight?: string) => (
+    <div className="min-h-screen bg-neutral-950 text-white flex items-center justify-center px-4">
+      <div className="w-full max-w-sm bg-neutral-900 border border-neutral-800 rounded-xl p-6 shadow-lg">
+        <h1 className="text-xl font-black uppercase tracking-wide mb-1 text-center">{title}</h1>
+        <p className="text-center text-gray-400 text-sm mb-4">
+          {subtitle} {highlight && <span className="text-yellow-400 font-bold">{highlight}</span>}
+        </p>
+        <label className="flex flex-col text-sm font-bold text-gray-300 mb-3">
+          Senha
+          <input
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="mt-1 px-3 py-2 rounded bg-neutral-950 border border-neutral-800 text-white focus:border-yellow-500 focus:outline-none"
+          />
+        </label>
+        {error && <p className="text-red-400 text-sm font-bold mb-3">{error}</p>}
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={() => (window.location.href = '/')}
+            className="flex-1 px-4 py-2 border border-neutral-700 text-white rounded-lg font-bold uppercase tracking-wide hover:border-yellow-500"
+          >
+            Cancelar
+          </button>
+          <button
+            type="button"
+            onClick={handleLogin}
+            className="flex-1 px-4 py-2 bg-gradient-to-r from-yellow-500 to-yellow-600 text-black rounded-lg font-black uppercase tracking-wide shadow hover:from-yellow-600 hover:to-yellow-700"
+          >
+            Entrar
+          </button>
         </div>
-      );
+      </div>
+    </div>
+  );
+
+  if (page === 'admin') {
+    if (!isAuthenticated) {
+    return renderLogin('Área Administrativa', 'Informe a senha para acessar a área restrita.');
     }
     return <AdminApprovedPage onLogout={handleLogout} />;
   }
 
+  if (page === 'classificacao') {
+    if (!isAuthenticated) {
+      return renderLogin('Classificação', 'Área restrita. Digite a senha para ver a lista de candidatos.');
+    }
+    return (
+      <div className="min-h-screen bg-black">
+        <Header currentPage="classificacao" isAuthenticated={isAuthenticated} onLogout={handleLogout} />
+        <section className="py-16 bg-neutral-950">
+          <div className="container mx-auto px-4 space-y-6">
+            <div className="text-center">
+              <div className="inline-block px-4 py-1 bg-yellow-500/10 border border-yellow-500/30 rounded-full mb-4">
+                <span className="text-yellow-500 font-black text-sm uppercase tracking-widest">Classificação</span>
+              </div>
+              <h2 className="text-3xl md:text-4xl font-black mb-3 text-white uppercase tracking-tight">
+                Lista de Aprovados
+              </h2>
+              <p className="text-lg text-gray-400 max-w-3xl mx-auto">
+                Consulte a classificação, notas e situação de cada candidato aprovado ou em andamento.
+              </p>
+              {candidatesError && <p className="text-red-400 font-bold mt-2">{candidatesError}</p>}
+            </div>
+            {candidatesLoading ? (
+              <p className="text-center text-yellow-400 font-bold">Carregando candidatos...</p>
+            ) : (
+              <CandidateTable candidates={candidates} />
+            )}
+          </div>
+        </section>
+        <Footer />
+      </div>
+    );
+  }
+
+  if (page === 'simulador') {
+    if (!isAuthenticated) {
+      return renderLogin('Simulador', 'Área restrita. Digite a senha para acessar o simulador.');
+    }
+    return (
+      <div className="min-h-screen bg-black">
+        <Header currentPage="simulador" isAuthenticated={isAuthenticated} onLogout={handleLogout} />
+        <section className="py-16 bg-black">
+          <div className="container mx-auto px-4 space-y-6">
+            <div className="text-center">
+              <div className="inline-block px-4 py-1 bg-yellow-500/10 border border-yellow-500/30 rounded-full mb-4">
+                <span className="text-yellow-500 font-black text-sm uppercase tracking-widest">Simulador</span>
+              </div>
+              <h2 className="text-3xl md:text-4xl font-black mb-3 text-white uppercase tracking-tight">
+                Simule a formação da turma
+              </h2>
+              <p className="text-lg text-gray-400 max-w-3xl mx-auto">
+                Ajuste as vagas por modalidade e veja quem seria convocado para cada cargo.
+              </p>
+              {candidatesError && <p className="text-red-400 font-bold mt-2">{candidatesError}</p>}
+            </div>
+            {candidatesLoading ? (
+              <p className="text-center text-yellow-400 font-bold">Carregando candidatos...</p>
+            ) : (
+              <ClassSimulator candidates={approvedCandidates} />
+            )}
+          </div>
+        </section>
+        <Footer />
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-black">
-      <Header />
+      <Header currentPage="home" isAuthenticated={isAuthenticated} onLogout={handleLogout} />
       <Hero />
       <AboutSection />
       <BoardSection />

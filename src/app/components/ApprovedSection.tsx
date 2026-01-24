@@ -57,19 +57,16 @@ export function ApprovedSection() {
   }, []);
 
   const { totalAprovados, totalCargosVagos, totalAguardando } = useMemo(() => {
-    return data.reduce(
+    const totals = data.reduce(
       (acc, item) => {
         acc.totalAprovados += item.totalAprovados;
-
-        const aguardando = item.totalAprovados - item.cargosVagos;
-        if (aguardando > 0) {
-          acc.totalAguardando += aguardando;
-          acc.totalCargosVagos += item.cargosVagos;
-        }
+        acc.totalCargosVagos += item.cargosVagos;
         return acc;
       },
-      { totalAprovados: 0, totalCargosVagos: 0, totalAguardando: 0 }
+      { totalAprovados: 0, totalCargosVagos: 0 }
     );
+    const aguardando = Math.max(0, totals.totalAprovados - totals.totalCargosVagos);
+    return { ...totals, totalAguardando: aguardando };
   }, [data]);
 
   return (
@@ -162,42 +159,53 @@ export function ApprovedSection() {
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
-                  <div className="flex justify-between items-center">
-                    <span className="text-gray-400 font-bold uppercase text-sm tracking-wide">Total de Aprovados:</span>
-                    <span className="font-black text-xl text-white">
-                      {item.totalAprovados.toLocaleString('pt-BR')}
-                    </span>
-                  </div>
-                  
-                  <div className="flex justify-between items-center">
-                    <span className="text-gray-400 font-bold uppercase text-sm tracking-wide">Cargos Vagos:</span>
-                    <span className="font-black text-xl text-green-500">
-                      {item.cargosVagos.toLocaleString('pt-BR')}
-                    </span>
-                  </div>
-                  
-                  <div className="flex justify-between items-center">
-                    <span className="text-gray-400 font-bold uppercase text-sm tracking-wide">Vagas a serem criados:</span>
-                    <span className="font-black text-xl text-yellow-500">
-                      {(item.totalAprovados - item.cargosVagos).toLocaleString('pt-BR')}
-                    </span>
-                  </div>
-            
-                  {/* Barra de Progresso */}
-                  <div className="mt-4">
-                    <div className="w-full bg-neutral-700 rounded-full h-4 overflow-hidden">
-                      <div
-                        className="bg-gradient-to-r from-green-600 to-green-500 h-4 transition-all shadow-lg"
-                        style={{ width: `${(item.cargosVagos / item.totalAprovados) * 100}%` }}
-                      />
-                    </div>
-                    <p className="text-sm text-gray-400 mt-2 text-center font-bold">
-                      {((item.cargosVagos / item.totalAprovados) * 100).toFixed(1)}% 
-                    </p> 
-                  </div>
+                  {(() => {
+                    const aguardando = Math.max(0, item.totalAprovados - item.cargosVagos);
+                    return (
+                      <>
+                        <div className="flex justify-between items-center">
+                          <span className="text-gray-400 font-bold uppercase text-sm tracking-wide">Total de Aprovados:</span>
+                          <span className="font-black text-xl text-white">
+                            {item.totalAprovados.toLocaleString('pt-BR')}
+                          </span>
+                        </div>
+                        
+                        <div className="flex justify-between items-center">
+                          <span className="text-gray-400 font-bold uppercase text-sm tracking-wide">Cargos Vagos:</span>
+                          <span className="font-black text-xl text-green-500">
+                            {item.cargosVagos.toLocaleString('pt-BR')}
+                          </span>
+                        </div>
+                        
+                        <div className="flex justify-between items-center">
+                          <span className="text-gray-400 font-bold uppercase text-sm tracking-wide">Vagas a serem criados:</span>
+                          <span className="font-black text-xl text-yellow-500">
+                            {aguardando.toLocaleString('pt-BR')}
+                          </span>
+                        </div>
+                
+                        {/* Barra de Progresso */}
+                        <div className="mt-4">
+                          <div className="w-full bg-neutral-700 rounded-full h-4 overflow-hidden">
+                            <div
+                              className="bg-gradient-to-r from-green-600 to-green-500 h-4 transition-all shadow-lg"
+                              style={{
+                                width: `${Math.max(0, Math.min(100, item.totalAprovados > 0 ? (item.cargosVagos / item.totalAprovados) * 100 : 0))}%`,
+                              }}
+                            />
+                          </div>
+                          <p className="text-sm text-gray-400 mt-2 text-center font-bold">
+                            {item.totalAprovados > 0
+                              ? `${((item.cargosVagos / item.totalAprovados) * 100).toFixed(1)}%`
+                              : '0%'}
+                          </p> 
+                        </div>
+                      </>
+                    );
+                  })()}
                 </div>
 
-             
+
               </CardContent>
             </Card>
           ))}

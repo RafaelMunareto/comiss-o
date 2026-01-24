@@ -1,8 +1,6 @@
-import { useState } from 'react';
-import { Phone, MapPin } from 'lucide-react';
-import { Card, CardContent } from '@/app/components/ui/card';
+import { useMemo, useState } from 'react';
+import { MapPin } from 'lucide-react';
 import { usePhoneAccess } from '@/app/hooks/usePhoneAccess';
-import { PhoneAccessGate } from '@/app/components/PhoneAccessGate';
 
 const stateBoardMembers = [
   { name: 'Vinícius', state: 'AC', phone: '(68) 99953-2261' },
@@ -106,12 +104,47 @@ const stateBoardMembers = [
   { name: 'Josean Alves', state: 'TO', phone: '(63) 98452-9465' },
 ];
 
-
 export function StateBoardSection() {
   const { unlocked, password, setPassword, unlock, error } = usePhoneAccess();
-  const [showAll, setShowAll] = useState(false);
-  const visibleMembers = showAll ? stateBoardMembers : stateBoardMembers.slice(0, 6);
+  const [selectedState, setSelectedState] = useState<string>('DF');
   const inputId = 'state-board-phone-unlock';
+
+  const membersByState = useMemo(() => {
+    return stateBoardMembers.reduce<Record<string, typeof stateBoardMembers>>((acc, member) => {
+      acc[member.state] = acc[member.state] ? [...acc[member.state], member] : [member];
+      return acc;
+    }, {});
+  }, []);
+
+  const statePositions: Record<string, { top: string; left: string }> = {
+    AC: { top: '62%', left: '6%' },
+    AM: { top: '48%', left: '16%' },
+    RR: { top: '28%', left: '18%' },
+    AP: { top: '35%', left: '32%' },
+    PA: { top: '42%', left: '30%' },
+    RO: { top: '58%', left: '18%' },
+    MT: { top: '62%', left: '30%' },
+    MS: { top: '72%', left: '32%' },
+    TO: { top: '56%', left: '40%' },
+    MA: { top: '48%', left: '40%' },
+    PI: { top: '56%', left: '45%' },
+    CE: { top: '48%', left: '50%' },
+    RN: { top: '44%', left: '56%' },
+    PB: { top: '48%', left: '56%' },
+    PE: { top: '52%', left: '56%' },
+    AL: { top: '56%', left: '58%' },
+    SE: { top: '60%', left: '58%' },
+    BA: { top: '60%', left: '50%' },
+    GO: { top: '68%', left: '40%' },
+    DF: { top: '66%', left: '44%' },
+    MG: { top: '68%', left: '48%' },
+    ES: { top: '68%', left: '56%' },
+    RJ: { top: '72%', left: '54%' },
+    SP: { top: '74%', left: '50%' },
+    PR: { top: '82%', left: '48%' },
+    SC: { top: '88%', left: '50%' },
+    RS: { top: '92%', left: '46%' },
+  };
 
   return (
     <section id="diretoria-estadual" className="py-16 bg-neutral-950">
@@ -128,86 +161,93 @@ export function StateBoardSection() {
           </p>
         </div>
 
-        {!unlocked && (
-          <div className="max-w-2xl mx-auto mb-8 bg-neutral-900 border border-neutral-800 rounded-xl p-5 shadow-lg shadow-yellow-500/5">
-            <p className="text-sm text-gray-300 font-bold mb-3">Telefones protegidos — insira a senha da área administrativa para visualizar (não salvamos a senha; expira após alguns minutos).</p>
-            <div className="flex flex-col sm:flex-row gap-2">
-              <input
-                id={inputId}
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="flex-1 px-3 py-2 rounded bg-neutral-950 border border-neutral-800 text-white focus:border-yellow-500 focus:outline-none"
-                placeholder="Digite a senha"
-              />
-              <button
-                type="button"
-                onClick={unlock}
-                className="px-4 py-2 bg-gradient-to-r from-yellow-500 to-yellow-600 text-black rounded-lg font-black uppercase tracking-wide hover:from-yellow-600 hover:to-yellow-700 transition-all"
-              >
-                Liberar
-              </button>
+        <div className="grid lg:grid-cols-2 gap-6 items-start">
+          <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-4 shadow-lg relative overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-br from-yellow-500/10 via-yellow-500/5 to-transparent pointer-events-none" />
+            <div className="relative h-[320px] lg:h-[380px] bg-neutral-950 border border-neutral-800 rounded-lg overflow-hidden">
+              <div className="absolute inset-0">
+                {Object.entries(statePositions).map(([uf, pos]) => (
+                  <button
+                    key={uf}
+                    type="button"
+                    onClick={() => setSelectedState(uf)}
+                    className={`absolute w-10 h-10 rounded-full border text-xs font-black uppercase tracking-wide flex items-center justify-center transition ${
+                      selectedState === uf
+                        ? 'bg-yellow-500 text-black border-yellow-300 shadow-lg shadow-yellow-500/40'
+                        : 'bg-neutral-900/90 text-yellow-400 border-neutral-700 hover:border-yellow-500'
+                    }`}
+                    style={{ top: pos.top, left: pos.left, transform: 'translate(-50%, -50%)' }}
+                  >
+                    {uf}
+                  </button>
+                ))}
+              </div>
             </div>
-            {error && <p className="text-red-400 text-xs font-bold mt-2">{error}</p>}
           </div>
-        )}
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {visibleMembers.map((member, index) => (
-            <Card
-              key={index}
-              className="bg-neutral-900 border-2 border-neutral-800 hover:border-yellow-500/50 transition-all hover:shadow-xl hover:shadow-yellow-500/10"
-            >
-              <CardContent className="p-6">
-                <div className="flex items-center gap-4 mb-4">
-                  <div className="w-14 h-14 bg-gradient-to-br from-yellow-500 to-yellow-600 rounded-lg flex items-center justify-center shadow-lg">
-                    <span className="text-xl text-black font-black">
-                      {member.name.charAt(0)}
-                    </span>
-                  </div>
-                  <div>
-                    <h3 className="font-black text-lg text-white">
-                      {member.name}
-                    </h3>
-                    <div className="flex items-center gap-2 text-sm text-gray-300">
-                      <MapPin size={14} className="text-yellow-500" />
-                      <span className="font-bold uppercase tracking-wide">{member.state}</span>
-                    </div>
-                  </div>
+          <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-5 shadow-lg">
+            <div className="flex items-center gap-2 mb-4">
+              <MapPin size={16} className="text-yellow-500" />
+              <h3 className="text-lg font-black uppercase tracking-wide text-white">
+                Representantes - {selectedState}
+              </h3>
+            </div>
+            {!unlocked && (
+              <div className="mb-4 bg-neutral-950 border border-neutral-800 rounded-lg p-3">
+                <p className="text-xs text-gray-300 font-bold mb-2">Telefones protegidos — digite a senha para liberar.</p>
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <input
+                    id={inputId}
+                    type="password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="flex-1 px-3 py-2 rounded bg-neutral-900 border border-neutral-800 text-white focus:border-yellow-500 focus:outline-none"
+                    placeholder="Digite a senha"
+                  />
+                  <button
+                    type="button"
+                    onClick={unlock}
+                    className="px-4 py-2 bg-gradient-to-r from-yellow-500 to-yellow-600 text-black rounded-lg font-black uppercase tracking-wide hover:from-yellow-600 hover:to-yellow-700 transition-all"
+                  >
+                    Liberar
+                  </button>
                 </div>
-
-                {unlocked ? (
-                  <div className="flex items-center gap-2 text-yellow-500 font-bold text-sm">
-                    <Phone size={16} />
-                    <a href={`tel:${member.phone.replace(/\\D/g, '')}`} className="hover:text-yellow-400">
+                {error && <p className="text-red-400 text-xs font-bold mt-2">{error}</p>}
+              </div>
+            )}
+            <div className="space-y-3">
+              {(membersByState[selectedState] || []).map((member) => (
+                <div
+                  key={member.name}
+                  className="p-3 rounded-lg border border-neutral-800 bg-neutral-950/60 flex items-center justify-between"
+                >
+                  <div>
+                    <p className="text-white font-bold">{member.name}</p>
+                    <p className="text-xs text-gray-400 font-bold">{member.state}</p>
+                  </div>
+                  {unlocked ? (
+                    <a
+                      href={`tel:${member.phone.replace(/\D/g, '')}`}
+                      className="text-yellow-400 font-bold text-sm hover:text-yellow-300"
+                    >
                       {member.phone}
                     </a>
-                  </div>
-                ) : (
-                  <div className="flex items-center gap-2 text-gray-500 font-bold text-sm">
-                    <Phone size={16} />
+                  ) : (
                     <button
                       type="button"
                       onClick={() => document.getElementById(inputId)?.focus()}
-                      className="hover:text-yellow-400"
+                      className="text-gray-500 font-bold text-sm hover:text-yellow-300"
                     >
                       Mostrar telefone
                     </button>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-
-        <div className="text-center mt-10">
-          <button
-            type="button"
-            onClick={() => setShowAll((prev) => !prev)}
-            className="px-8 py-4 bg-gradient-to-r from-yellow-500 to-yellow-600 text-black rounded-lg hover:from-yellow-600 hover:to-yellow-700 transition-all font-black uppercase tracking-wide shadow-lg hover:shadow-xl hover:shadow-yellow-500/20"
-          >
-            {showAll ? 'Ocultar' : 'Ver Todos'}
-          </button>
+                  )}
+                </div>
+              ))}
+              {!(membersByState[selectedState] || []).length && (
+                <p className="text-gray-400 text-sm">Nenhum representante cadastrado para este estado.</p>
+              )}
+            </div>
+          </div>
         </div>
       </div>
     </section>
