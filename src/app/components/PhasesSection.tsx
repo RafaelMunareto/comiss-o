@@ -1,4 +1,5 @@
 import { Card, CardContent } from '@/app/components/ui/card';
+import { CountdownSection } from '@/app/components/CountdownSection';
 
 type PhaseStatus = 'pending' | 'in-progress' | 'completed';
 
@@ -184,7 +185,7 @@ function computeTrackSteps(steps: { label: string; date: string; status?: PhaseS
 export function PhasesSection() {
   return (
     <section id="fases" className="py-16 bg-black">
-      <div className="container mx-auto px-4">
+      <div className="container mx-auto px-4 pb-12">
         <div className="text-center mb-12">
           <div className="inline-block px-4 py-1 bg-yellow-500/10 border border-yellow-500/30 rounded-full mb-4">
             <span className="text-yellow-500 font-black text-sm uppercase tracking-widest">Cronograma</span>
@@ -196,6 +197,9 @@ export function PhasesSection() {
             Acompanhe as etapas do processo de nomeação e posse dos candidatos aprovados
           </p>
         </div>
+      <div className="mb-6">
+        <CountdownSection />
+      </div>
 
         <div className="grid md:grid-cols-2 lg:grid-cols-5 gap-4 mb-10">
           {roleStatus.map((item) => (
