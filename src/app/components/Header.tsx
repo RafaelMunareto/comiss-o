@@ -1,7 +1,15 @@
 import { Menu, X } from 'lucide-react';
 import { useState } from 'react';
 
-export function Header() {
+type Page = 'home' | 'classificacao' | 'simulador' | 'admin';
+
+interface HeaderProps {
+  currentPage: Page;
+  isAuthenticated?: boolean;
+  onLogout?: () => void;
+}
+
+export function Header({ currentPage, isAuthenticated = false, onLogout }: HeaderProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const scrollToSection = (id: string) => {
@@ -11,6 +19,24 @@ export function Header() {
       setIsMenuOpen(false);
     }
   };
+
+  const handleNav = (path: string) => {
+    window.location.href = path;
+    setIsMenuOpen(false);
+  };
+
+  const goHomeOrScroll = (section: string) => {
+    if (currentPage === 'home') {
+      scrollToSection(section);
+    } else {
+      handleNav('/');
+    }
+  };
+
+  const linkClasses = (target: Page | 'home') =>
+    `hover:text-yellow-500 transition-colors font-bold uppercase text-sm tracking-wide ${
+      currentPage === target ? 'text-yellow-500' : ''
+    }`;
 
   return (
     <header className="bg-black text-white sticky top-0 z-50 shadow-xl border-b border-yellow-600">
@@ -27,43 +53,39 @@ export function Header() {
           </div>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex gap-8">
-            <button
-              onClick={() => scrollToSection('sobre')}
-              className="hover:text-yellow-500 transition-colors font-bold uppercase text-sm tracking-wide"
-            >
+          <nav className="hidden md:flex items-center gap-8">
+            <button onClick={() => goHomeOrScroll('sobre')} className={linkClasses('home')}>
               Sobre
             </button>
-            <button
-              onClick={() => scrollToSection('diretoria')}
-              className="hover:text-yellow-500 transition-colors font-bold uppercase text-sm tracking-wide"
-            >
+            <button onClick={() => goHomeOrScroll('diretoria')} className={linkClasses('home')}>
               Diretoria
             </button>
-            <button
-              onClick={() => scrollToSection('aprovados')}
-              className="hover:text-yellow-500 transition-colors font-bold uppercase text-sm tracking-wide"
-            >
+            <button onClick={() => goHomeOrScroll('aprovados')} className={linkClasses('home')}>
               Aprovados
             </button>
-            <button
-              onClick={() => scrollToSection('fases')}
-              className="hover:text-yellow-500 transition-colors font-bold uppercase text-sm tracking-wide"
-            >
+            <button onClick={() => goHomeOrScroll('fases')} className={linkClasses('home')}>
               Fases
             </button>
-            <button
-              onClick={() => scrollToSection('noticias')}
-              className="hover:text-yellow-500 transition-colors font-bold uppercase text-sm tracking-wide"
-            >
+            <button onClick={() => goHomeOrScroll('noticias')} className={linkClasses('home')}>
               Notícias
             </button>
-            <a
-              href="/admin"
-              className="hover:text-yellow-500 transition-colors font-bold uppercase text-sm tracking-wide"
-            >
+            <button onClick={() => handleNav('/classificacao')} className={linkClasses('classificacao')}>
+              Classificação
+            </button>
+            {/* <button onClick={() => handleNav('/simulador')} className={linkClasses('simulador')}>
+              Simulador
+            </button> */}
+            <button onClick={() => handleNav('/admin')} className={linkClasses('admin')}>
               Admin
-            </a>
+            </button>
+            {isAuthenticated && onLogout && (
+              <button
+                onClick={onLogout}
+                className="px-3 py-1 border border-yellow-600 rounded text-sm font-bold uppercase hover:bg-yellow-500 hover:text-black transition-colors"
+              >
+                Sair
+              </button>
+            )}
           </nav>
 
           {/* Mobile Menu Button */}
@@ -79,41 +101,64 @@ export function Header() {
         {isMenuOpen && (
           <nav className="md:hidden mt-4 flex flex-col gap-3 pb-4">
             <button
-              onClick={() => scrollToSection('sobre')}
+              onClick={() => goHomeOrScroll('sobre')}
               className="text-left py-2 hover:text-yellow-500 transition-colors font-bold uppercase text-sm"
             >
               Sobre
             </button>
             <button
-              onClick={() => scrollToSection('diretoria')}
+              onClick={() => goHomeOrScroll('diretoria')}
               className="text-left py-2 hover:text-yellow-500 transition-colors font-bold uppercase text-sm"
             >
               Diretoria
             </button>
             <button
-              onClick={() => scrollToSection('aprovados')}
+              onClick={() => goHomeOrScroll('aprovados')}
               className="text-left py-2 hover:text-yellow-500 transition-colors font-bold uppercase text-sm"
             >
               Aprovados
             </button>
             <button
-              onClick={() => scrollToSection('fases')}
+              onClick={() => goHomeOrScroll('fases')}
               className="text-left py-2 hover:text-yellow-500 transition-colors font-bold uppercase text-sm"
             >
               Fases
             </button>
             <button
-              onClick={() => scrollToSection('noticias')}
+              onClick={() => goHomeOrScroll('noticias')}
               className="text-left py-2 hover:text-yellow-500 transition-colors font-bold uppercase text-sm"
             >
               Notícias
             </button>
-            <a
-              href="/admin"
+            <button
+              onClick={() => handleNav('/classificacao')}
+              className="text-left py-2 hover:text-yellow-500 transition-colors font-bold uppercase text-sm"
+            >
+              Classificação
+            </button>
+            <button
+              onClick={() => handleNav('/simulador')}
+              className="text-left py-2 hover:text-yellow-500 transition-colors font-bold uppercase text-sm"
+            >
+              Simulador
+            </button>
+            <button
+              onClick={() => handleNav('/admin')}
               className="text-left py-2 hover:text-yellow-500 transition-colors font-bold uppercase text-sm"
             >
               Admin
-            </a>
+            </button>
+            {isAuthenticated && onLogout && (
+              <button
+                onClick={() => {
+                  onLogout();
+                  setIsMenuOpen(false);
+                }}
+                className="text-left py-2 hover:text-yellow-500 transition-colors font-bold uppercase text-sm"
+              >
+                Sair
+              </button>
+            )}
           </nav>
         )}
       </div>

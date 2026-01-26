@@ -54,7 +54,13 @@ export default function App() {
       try {
         setCandidatesLoading(true);
         setCandidatesError(null);
-        const base = import.meta.env.VITE_API_BASE || '';
+        const baseEnv = import.meta.env.VITE_API_BASE;
+        const base =
+          baseEnv !== undefined
+            ? baseEnv
+            : window.location.port === '5173'
+            ? 'http://localhost:3001'
+            : '';
         const res = await fetch(`${base}/api/candidates`, { signal: controller.signal });
         if (!res.ok) throw new Error('Erro ao carregar candidatos');
         const payload = await res.json();

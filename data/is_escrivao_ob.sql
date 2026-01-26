@@ -117,7 +117,7 @@ INSERT INTO escrivao_pf (inscricao, nome, nota_objetiva, nota_discursiva_proviso
 (10097463, 'Gabriel de Souza Moreira', 70.00, 19.20, 'PPP+Ampla'),
 (10012377, 'Gabriel Duarte de Sa', 75.00, 18.93, 'Ampla'),
 (10054562, 'Gabriel Einsiedel Ribeiro', 75.00, 19.87, 'Ampla'),
-(10007078, 'Gabriel Gutemberg Silva', 35.00, 44, 28.00, 32, 6.00, 15, 69.00, 18.90, 'Ampla'),
+(10007078, 'Gabriel Gutemberg Silva', 69.00, 18.90, 'Ampla'),
 (10014885, 'Gabriel Henrique Silva Costa', 68.00, 18.40, 'PPP+Ampla'),
 (10010605, 'Gabriel Jung da Rocha', 83.00, 18.00, 'Ampla'),
 (10049004, 'Gabriel Leal de Sousa', 69.00, 12.38, 'Ampla'),

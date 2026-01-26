@@ -1,6 +1,15 @@
 export type StatusFase = 'Aprovado' | 'Reprovado' | 'Pendente' | 'Não Realizado' | string;
 
-export type Modalidade = 'Ampla Concorrência' | 'Cotas Negros' | 'Cotas Indígenas' | 'PCD';
+export type Modalidade =
+  | 'Ampla'
+  | 'PPP'
+  | 'PCD'
+  | 'PPP+Ampla'
+  | 'PCD+Ampla'
+  | 'Ampla Concorrência'
+  | 'Cotas Negros'
+  | 'Cotas Indígenas'
+  | string;
 
 export type Cargo =
   | 'Agente de Polícia Federal'
@@ -27,20 +36,29 @@ export type Candidate = {
   nome: string;
   inscricao: string;
   cargo: Cargo;
+  area?: string | null;
   modalidade: Modalidade;
+  modalidadeOriginal?: string | null;
   classificacaoGeral: number;
   classificacaoModalidade: number;
+  classificacaoAmpla: number | null;
+  classificacaoPPP: number | null;
+  classificacaoPCD: number | null;
+  classificacaoIndigena?: number | null;
   notaTotal: number;
+  notaObjetiva?: number | null;
+  notaDiscursiva?: number | null;
+  situacao?: StatusFase;
   situacaoFinal: 'Aprovado' | 'Eliminado' | 'Em Andamento' | string;
   fases: {
-    objetiva: { status: StatusFase; nota?: number };
-    discursiva: { status: StatusFase; nota?: number };
+    objetiva: { status: StatusFase; nota?: number | null };
+    discursiva: { status: StatusFase; nota?: number | null };
     taf: { status: StatusFase };
     examesMedicos: { status: StatusFase };
     biopsicossocial: { status: StatusFase };
     heteroidentificacao: { status: StatusFase };
     psicotecnico: { status: StatusFase };
-    provasTitulos: { status: StatusFase; pontos?: number };
+    provasTitulos: { status: StatusFase; pontos?: number | null };
     cursoFormacao: { status: StatusFase };
   };
 };

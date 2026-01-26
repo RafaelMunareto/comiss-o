@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import type { Candidate, Cargo } from '@/app/data/candidates';
 import { vagasPorCargo } from '@/app/data/candidates';
 import { Users, Settings, ListOrdered, AlertCircle } from 'lucide-react';
@@ -11,16 +11,14 @@ interface Props {
 interface VagasConfig {
   total: number;
   ampla: number;
-  cotasNegros: number;
-  cotasIndigenas: number;
+  ppp: number;
   pcd: number;
 }
 
 interface ClassFormation {
   geral: Candidate[];
   ampla: Candidate[];
-  cotasNegros: Candidate[];
-  cotasIndigenas: Candidate[];
+  ppp: Candidate[];
   pcd: Candidate[];
   total: Candidate[];
 }
@@ -32,50 +30,67 @@ export function ClassSimulator({ candidates }: Props) {
   // Calcular vagas baseado no cargo selecionado
   const vagasConfig = useMemo((): VagasConfig => {
     const vagasCargo = vagasPorCargo[cargo];
-    const totalCotas = vagasCargo.cotas;
-    // Dividir cotas entre negros e indígenas (70% negros, 30% indígenas aproximadamente)
-    const cotasNegros = Math.ceil(totalCotas * 0.7);
-    const cotasIndigenas = totalCotas - cotasNegros;
-    const total = vagasCargo.ampla + totalCotas + vagasCargo.pcd;
+    const total = vagasCargo.ampla + vagasCargo.cotas + vagasCargo.pcd;
     
     return {
       total,
       ampla: vagasCargo.ampla,
-      cotasNegros,
-      cotasIndigenas,
+      ppp: vagasCargo.cotas,
       pcd: vagasCargo.pcd
     };
   }, [cargo]);
   
   const [vagas, setVagas] = useState<VagasConfig>(vagasConfig);
-  
+
   // Atualizar vagas quando o cargo mudar
-  useMemo(() => {
+  useEffect(() => {
     setVagas(vagasConfig);
   }, [vagasConfig]);
 
   // Filtrar candidatos aprovados por cargo
   const candidatesByCargo = useMemo(() => {
     return candidates.filter(c => 
-      c.cargo === cargo && c.situacaoFinal === 'Aprovado'
+      c.cargo === cargo && (c.situacaoFinal === 'Aprovado' || c.situacao === 'Aprovado')
     );
   }, [candidates, cargo]);
 
-  // Separar por modalidade
+  // Calcular estatísticas do cargo selecionado
+  const cargoStats = useMemo(() => {
+    const total = candidatesByCargo.length;
+    
+    // Contar por modalidade
+    const ampla = candidatesByCargo.filter(c => c.classificacaoAmpla !== null).length;
+    const ppp = candidatesByCargo.filter(c => c.classificacaoPPP !== null).length;
+    const pcd = candidatesByCargo.filter(c => c.classificacaoPCD !== null).length;
+    
+    // Contar candidatos em cada lista de classificação
+    const listaAmpla = candidatesByCargo.filter(c => c.classificacaoAmpla !== null).length;
+    const listaPPP = candidatesByCargo.filter(c => c.classificacaoPPP !== null).length;
+    const listaPCD = candidatesByCargo.filter(c => c.classificacaoPCD !== null).length;
+    
+    return {
+      total,
+      modalidades: { ampla, ppp, pcd },
+      listas: {
+        ampla: listaAmpla,
+        ppp: listaPPP,
+        pcd: listaPCD
+      }
+    };
+  }, [candidatesByCargo]);
+
+  // Separar por modalidade - candidatos podem estar em múltiplas listas
   const candidatesByModality = useMemo(() => {
     return {
       ampla: candidatesByCargo
-        .filter(c => c.modalidade === 'Ampla Concorrência')
-        .sort((a, b) => a.classificacaoGeral - b.classificacaoGeral),
-      cotasNegros: candidatesByCargo
-        .filter(c => c.modalidade === 'Cotas Negros')
-        .sort((a, b) => a.classificacaoModalidade - b.classificacaoModalidade),
-      cotasIndigenas: candidatesByCargo
-        .filter(c => c.modalidade === 'Cotas Indígenas')
-        .sort((a, b) => a.classificacaoModalidade - b.classificacaoModalidade),
+        .filter(c => c.classificacaoAmpla !== null)
+        .sort((a, b) => (a.classificacaoAmpla || 0) - (b.classificacaoAmpla || 0)),
+      ppp: candidatesByCargo
+        .filter(c => c.classificacaoPPP !== null)
+        .sort((a, b) => (a.classificacaoPPP || 0) - (b.classificacaoPPP || 0)),
       pcd: candidatesByCargo
-        .filter(c => c.modalidade === 'PCD')
-        .sort((a, b) => a.classificacaoModalidade - b.classificacaoModalidade),
+        .filter(c => c.classificacaoPCD !== null)
+        .sort((a, b) => (a.classificacaoPCD || 0) - (b.classificacaoPCD || 0)),
     };
   }, [candidatesByCargo]);
 
@@ -84,39 +99,29 @@ export function ClassSimulator({ candidates }: Props) {
     const selected: Candidate[] = [];
     const selectedIds = new Set<number>();
 
-    // 1. Selecionar PCDs
+    // 1. Selecionar PCDs pela ordem de classificação PCD
     const pcdSelected = candidatesByModality.pcd.slice(0, vagas.pcd);
     pcdSelected.forEach(c => {
       selected.push(c);
       selectedIds.add(c.id);
     });
 
-    // 2. Selecionar Cotas Negros
-    const cotasNegrosSelected = candidatesByModality.cotasNegros
+    // 2. Selecionar PPP pela ordem de classificação PPP
+    const pppSelected = candidatesByModality.ppp
       .filter(c => !selectedIds.has(c.id))
-      .slice(0, vagas.cotasNegros);
-    cotasNegrosSelected.forEach(c => {
+      .slice(0, vagas.ppp);
+    pppSelected.forEach(c => {
       selected.push(c);
       selectedIds.add(c.id);
     });
 
-    // 3. Selecionar Cotas Indígenas
-    const cotasIndigenasSelected = candidatesByModality.cotasIndigenas
-      .filter(c => !selectedIds.has(c.id))
-      .slice(0, vagas.cotasIndigenas);
-    cotasIndigenasSelected.forEach(c => {
-      selected.push(c);
-      selectedIds.add(c.id);
-    });
-
-    // 4. Calcular vagas restantes para ampla concorrência
-    const vagasPreenchidas = pcdSelected.length + cotasNegrosSelected.length + cotasIndigenasSelected.length;
+    // 3. Calcular vagas restantes para ampla concorrência
+    const vagasPreenchidas = pcdSelected.length + pppSelected.length;
     const vagasRestantes = Math.min(vagas.total - vagasPreenchidas, vagas.ampla);
 
-    // 5. Selecionar Ampla Concorrência pelas melhores classificações gerais não selecionadas
-    const amplaSelected = candidatesByCargo
+    // 4. Selecionar Ampla Concorrência pelas melhores classificações ampla não selecionadas
+    const amplaSelected = candidatesByModality.ampla
       .filter(c => !selectedIds.has(c.id))
-      .sort((a, b) => a.classificacaoGeral - b.classificacaoGeral)
       .slice(0, vagasRestantes);
     
     amplaSelected.forEach(c => {
@@ -130,8 +135,7 @@ export function ClassSimulator({ candidates }: Props) {
     return {
       geral: candidatesByCargo.sort((a, b) => a.classificacaoGeral - b.classificacaoGeral),
       ampla: amplaSelected,
-      cotasNegros: cotasNegrosSelected,
-      cotasIndigenas: cotasIndigenasSelected,
+      ppp: pppSelected,
       pcd: pcdSelected,
       total: allSelected
     };
@@ -146,12 +150,15 @@ export function ClassSimulator({ candidates }: Props) {
 
   return (
     <div className="space-y-6">
-      {/* Configuration Panel */}
+      {/* Configuration Panel - primeiro passo */}
       <div className="bg-zinc-950 border border-yellow-600 rounded-lg p-6">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
             <Settings className="w-5 h-5 text-yellow-400" />
-            <h2 className="text-xl font-semibold text-yellow-400">Configuração da Simulação</h2>
+            <div>
+              <h2 className="text-xl font-semibold text-yellow-400">Escolha o cargo para simular</h2>
+              <p className="text-sm text-yellow-500/80">As vagas e estatísticas abaixo atualizam automaticamente.</p>
+            </div>
           </div>
           <button
             onClick={() => setShowLists(!showLists)}
@@ -161,11 +168,11 @@ export function ClassSimulator({ candidates }: Props) {
           </button>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
           {/* Cargo */}
-          <div className="lg:col-span-2">
+          <div className="lg:col-span-3">
             <label className="block text-sm font-medium text-yellow-400 mb-2">
-              Cargo
+              Cargo / Área
             </label>
             <select
               value={cargo}
@@ -218,28 +225,15 @@ export function ClassSimulator({ candidates }: Props) {
             />
           </div>
 
-          {/* Cotas Negros */}
+          {/* PPP */}
           <div>
             <label className="block text-sm font-medium text-yellow-400 mb-2">
-              Cotas Negros
+              PPP
             </label>
             <input
               type="number"
-              value={vagas.cotasNegros}
-              onChange={(e) => handleVagaChange('cotasNegros', parseInt(e.target.value))}
-              className="w-full px-4 py-2 bg-black border border-yellow-600 rounded text-yellow-400 focus:outline-none focus:ring-2 focus:ring-yellow-500"
-            />
-          </div>
-
-          {/* Cotas Indígenas */}
-          <div>
-            <label className="block text-sm font-medium text-yellow-400 mb-2">
-              Cotas Indíg.
-            </label>
-            <input
-              type="number"
-              value={vagas.cotasIndigenas}
-              onChange={(e) => handleVagaChange('cotasIndigenas', parseInt(e.target.value))}
+              value={vagas.ppp}
+              onChange={(e) => handleVagaChange('ppp', parseInt(e.target.value))}
               className="w-full px-4 py-2 bg-black border border-yellow-600 rounded text-yellow-400 focus:outline-none focus:ring-2 focus:ring-yellow-500"
             />
           </div>
@@ -260,7 +254,7 @@ export function ClassSimulator({ candidates }: Props) {
 
         {/* Summary */}
         <div className="mt-4 p-4 bg-yellow-400/5 border border-yellow-600/30 rounded">
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-4 text-sm">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
             <div>
               <span className="text-yellow-500/80">Turma Formada:</span>
               <p className="text-yellow-400 font-semibold text-lg">{classFormation.total.length}</p>
@@ -270,12 +264,8 @@ export function ClassSimulator({ candidates }: Props) {
               <p className="text-yellow-400 font-semibold text-lg">{classFormation.ampla.length}</p>
             </div>
             <div>
-              <span className="text-yellow-500/80">Cotas Negros:</span>
-              <p className="text-yellow-400 font-semibold text-lg">{classFormation.cotasNegros.length}</p>
-            </div>
-            <div>
-              <span className="text-yellow-500/80">Cotas Indíg.:</span>
-              <p className="text-yellow-400 font-semibold text-lg">{classFormation.cotasIndigenas.length}</p>
+              <span className="text-yellow-500/80">PPP:</span>
+              <p className="text-yellow-400 font-semibold text-lg">{classFormation.ppp.length}</p>
             </div>
             <div>
               <span className="text-yellow-500/80">PCD:</span>
@@ -294,6 +284,33 @@ export function ClassSimulator({ candidates }: Props) {
             </div>
           </div>
         )}
+      </div>
+
+      {/* Statistics for Selected Cargo */}
+      <div className="bg-zinc-950 border border-yellow-600 rounded-lg p-4">
+        <h3 className="text-sm font-semibold text-yellow-400 mb-3">Estatísticas - {cargo}</h3>
+        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-3">
+          <div className="p-3 bg-yellow-400/5 border border-yellow-600/30 rounded text-center">
+            <p className="text-xs text-yellow-500/80">Total Aprovados</p>
+            <p className="text-xl font-bold text-yellow-400">{cargoStats.total}</p>
+          </div>
+          <div className="p-3 bg-blue-400/5 border border-blue-600/30 rounded text-center">
+            <p className="text-xs text-blue-400">Lista Ampla</p>
+            <p className="text-xl font-bold text-blue-400">{cargoStats.listas.ampla}</p>
+          </div>
+          <div className="p-3 bg-purple-400/5 border border-purple-600/30 rounded text-center">
+            <p className="text-xs text-purple-400">Lista PPP</p>
+            <p className="text-xl font-bold text-purple-400">{cargoStats.listas.ppp}</p>
+          </div>
+          <div className="p-3 bg-green-400/5 border border-green-600/30 rounded text-center">
+            <p className="text-xs text-green-400">Lista PCD</p>
+            <p className="text-xl font-bold text-green-400">{cargoStats.listas.pcd}</p>
+          </div>
+          <div className="p-3 bg-yellow-400/5 border border-yellow-600/30 rounded text-center">
+            <p className="text-xs text-yellow-500/80">Total Selecionados</p>
+            <p className="text-xl font-bold text-yellow-400">{classFormation.total.length}</p>
+          </div>
+        </div>
       </div>
 
       {/* Classification Lists */}
@@ -329,17 +346,15 @@ export function ClassSimulator({ candidates }: Props) {
                     <div className="flex items-center gap-3 mt-1 text-sm text-yellow-500/80">
                       <span>Class. Geral: {candidate.classificacaoGeral}º</span>
                       <span className={`px-2 py-0.5 rounded text-xs ${
-                        candidate.modalidade === 'Ampla Concorrência' 
+                        candidate.modalidade === 'Ampla' 
                           ? 'bg-blue-500/20 text-blue-400'
-                          : candidate.modalidade === 'Cotas Negros'
+                          : candidate.modalidade === 'PPP'
                           ? 'bg-purple-500/20 text-purple-400'
-                          : candidate.modalidade === 'Cotas Indígenas'
-                          ? 'bg-orange-500/20 text-orange-400'
-                          : 'bg-green-500/20 text-green-400'
+                          : candidate.modalidade === 'PCD'
+                          ? 'bg-green-500/20 text-green-400'
+                          : 'bg-orange-500/20 text-orange-400'
                       }`}>
-                        {candidate.modalidade === 'Ampla Concorrência' ? 'AC' :
-                         candidate.modalidade === 'Cotas Negros' ? 'CN' :
-                         candidate.modalidade === 'Cotas Indígenas' ? 'CI' : 'PCD'}
+                        {candidate.modalidade}
                       </span>
                     </div>
                   </div>
@@ -354,7 +369,7 @@ export function ClassSimulator({ candidates }: Props) {
           <div className="flex items-center gap-2 mb-4">
             <ListOrdered className="w-5 h-5 text-yellow-400" />
             <h3 className="text-lg font-semibold text-yellow-400">
-              Classificação Geral - {cargo}
+              Classificação Geral
             </h3>
           </div>
           <div className="space-y-2 max-h-96 overflow-y-auto">
@@ -382,19 +397,17 @@ export function ClassSimulator({ candidates }: Props) {
                       </div>
                       <div className="flex items-center gap-3 mt-1 text-sm text-yellow-500/80">
                         <span className={`px-2 py-0.5 rounded text-xs ${
-                          candidate.modalidade === 'Ampla Concorrência' 
+                          candidate.modalidade === 'Ampla' 
                             ? 'bg-blue-500/20 text-blue-400'
-                            : candidate.modalidade === 'Cotas Negros'
+                            : candidate.modalidade === 'PPP'
                             ? 'bg-purple-500/20 text-purple-400'
-                            : candidate.modalidade === 'Cotas Indígenas'
-                            ? 'bg-orange-500/20 text-orange-400'
-                            : 'bg-green-500/20 text-green-400'
+                            : candidate.modalidade === 'PCD'
+                            ? 'bg-green-500/20 text-green-400'
+                            : 'bg-orange-500/20 text-orange-400'
                         }`}>
-                          {candidate.modalidade === 'Ampla Concorrência' ? 'AC' :
-                           candidate.modalidade === 'Cotas Negros' ? 'CN' :
-                           candidate.modalidade === 'Cotas Indígenas' ? 'CI' : 'PCD'}
+                          {candidate.modalidade}
                         </span>
-                        <span>Class. Mod.: {candidate.classificacaoModalidade}º</span>
+                        <span>Nota: {candidate.notaTotal.toFixed(2)}</span>
                       </div>
                     </div>
                   </div>
