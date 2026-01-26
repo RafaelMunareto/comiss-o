@@ -57,16 +57,16 @@ export function ApprovedSection() {
   }, []);
 
   const { totalAprovados, totalCargosVagos, totalAguardando } = useMemo(() => {
-    const totals = data.reduce(
+    return data.reduce(
       (acc, item) => {
+        const vagosPositivo = Math.max(0, item.cargosVagos);
         acc.totalAprovados += item.totalAprovados;
-        acc.totalCargosVagos += item.cargosVagos;
+        acc.totalCargosVagos += vagosPositivo;
+        acc.totalAguardando += Math.max(0, item.totalAprovados - vagosPositivo);
         return acc;
       },
-      { totalAprovados: 0, totalCargosVagos: 0 }
+      { totalAprovados: 0, totalCargosVagos: 0, totalAguardando: 0 }
     );
-    const aguardando = Math.max(0, totals.totalAprovados - totals.totalCargosVagos);
-    return { ...totals, totalAguardando: aguardando };
   }, [data]);
 
   return (
@@ -160,7 +160,8 @@ export function ApprovedSection() {
               <CardContent>
                 <div className="space-y-4">
                   {(() => {
-                    const aguardando = Math.max(0, item.totalAprovados - item.cargosVagos);
+                    const vagosPositivo = Math.max(0, item.cargosVagos);
+                    const aguardando = Math.max(0, item.totalAprovados - vagosPositivo);
                     return (
                       <>
                         <div className="flex justify-between items-center">

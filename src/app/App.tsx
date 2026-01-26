@@ -21,6 +21,7 @@ export default function App() {
   const [candidates, setCandidates] = useState<Candidate[]>([]);
   const [candidatesLoading, setCandidatesLoading] = useState(false);
   const [candidatesError, setCandidatesError] = useState<string | null>(null);
+  const [cargoFetch, setCargoFetch] = useState<'agente' | 'escrivao' | 'papiloscopista' | 'delegado' | 'perito'>('delegado');
 
   useEffect(() => {
     const path = window.location.pathname;
@@ -61,20 +62,23 @@ export default function App() {
             : window.location.port === '5173'
             ? 'http://localhost:3001'
             : '';
-        const res = await fetch(`${base}/api/candidates`, { signal: controller.signal });
+        const url = `${base}/api/candidates?cargo=${encodeURIComponent(cargoFetch)}`;
+        console.log('[candidates] fetching', url);
+        const res = await fetch(url, { signal: controller.signal });
         if (!res.ok) throw new Error('Erro ao carregar candidatos');
         const payload = await res.json();
         setCandidates(payload);
       } catch (err) {
         if ((err as Error).name === 'AbortError') return;
-        setCandidatesError('Não foi possível carregar os candidatos.');
+        console.error('[candidates] fetch error', err);
+        setCandidatesError('Não foi possível carregar os candidatos: ' + (err as Error).message);
       } finally {
         setCandidatesLoading(false);
       }
     };
     loadCandidates();
     return () => controller.abort();
-  }, [page, isAuthenticated]);
+  }, [page, isAuthenticated, cargoFetch]);
 
   const approvedCandidates = useMemo(() => {
     return candidates.filter((c) => c.situacaoFinal === 'Aprovado');
@@ -151,11 +155,12 @@ export default function App() {
               </p>
               {candidatesError && <p className="text-red-400 font-bold mt-2">{candidatesError}</p>}
             </div>
-            {candidatesLoading ? (
-              <p className="text-center text-yellow-400 font-bold">Carregando candidatos...</p>
-            ) : (
-              <CandidateTable candidates={candidates} />
-            )}
+            <CandidateTable
+              candidates={candidates}
+              currentCargo={cargoFetch}
+              onCargoChange={(cargoKey) => setCargoFetch(cargoKey)}
+              loading={candidatesLoading}
+            />
           </div>
         </section>
         <Footer />

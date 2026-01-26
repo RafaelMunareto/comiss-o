@@ -36,8 +36,11 @@ const baseQuery = (table) => `
       COALESCE((to_jsonb(src) ->> 'id')::int, ROW_NUMBER() OVER ()) AS id,
       to_jsonb(src) ->> 'inscricao' AS inscricao,
       to_jsonb(src) ->> 'nome' AS nome,
-      ${table === 'perito_pf' ? "to_jsonb(src) ->> 'area'" : 'NULL::text AS area'},
+      ${table === 'perito_pf' ? "jsonb_extract_path_text(to_jsonb(src), 'area') AS area" : 'NULL::text AS area'},
       COALESCE(to_jsonb(src) ->> 'modalidade', 'Ampla') AS modalidade,
+      (to_jsonb(src) ->> 'nota_objetiva')::numeric AS nota_objetiva_raw,
+      (to_jsonb(src) ->> 'nota_discursiva_provisoria')::numeric AS nota_discursiva_provisoria_raw,
+      (to_jsonb(src) ->> 'nota_discursiva_final')::numeric AS nota_discursiva_final_raw,
       COALESCE(
         (to_jsonb(src) ->> 'nota_discursiva_final')::numeric,
         (to_jsonb(src) ->> 'nota_discursiva_provisoria')::numeric,
@@ -54,6 +57,7 @@ const baseQuery = (table) => `
       to_jsonb(src) ->> 'taf' AS taf,
       to_jsonb(src) ->> 'exame_medico' AS exame_medico,
       to_jsonb(src) ->> 'piscotecnico' AS piscotecnico,
+      ${table === 'perito_pf' ? "(to_jsonb(src) ->> 'prova_titulos')::numeric AS prova_titulos" : 'NULL::numeric AS prova_titulos'},
       CASE
         WHEN LOWER(COALESCE(to_jsonb(src) ->> 'modalidade', '')) LIKE '%indig%' THEN 'Indigena'
         WHEN LOWER(COALESCE(to_jsonb(src) ->> 'modalidade', '')) LIKE '%pcd%' THEN 'PCD'
@@ -75,11 +79,11 @@ const baseQuery = (table) => `
     taf,
     exame_medico,
     piscotecnico,
-    ROW_NUMBER() OVER (ORDER BY nota_total DESC, nota_objetiva DESC, nome ASC) AS classificacao_geral,
-    CASE WHEN modalidade_base = 'Ampla' THEN ROW_NUMBER() OVER (PARTITION BY modalidade_base ORDER BY nota_total DESC, nota_objetiva DESC, nome ASC) END AS classificacao_ampla,
-    CASE WHEN modalidade_base = 'PPP' THEN ROW_NUMBER() OVER (PARTITION BY modalidade_base ORDER BY nota_total DESC, nota_objetiva DESC, nome ASC) END AS classificacao_ppp,
-    CASE WHEN modalidade_base = 'PCD' THEN ROW_NUMBER() OVER (PARTITION BY modalidade_base ORDER BY nota_total DESC, nota_objetiva DESC, nome ASC) END AS classificacao_pcd,
-    CASE WHEN modalidade_base = 'Indigena' THEN ROW_NUMBER() OVER (PARTITION BY modalidade_base ORDER BY nota_total DESC, nota_objetiva DESC, nome ASC) END AS classificacao_indigena
+    ROW_NUMBER() OVER (${table === 'perito_pf' ? 'PARTITION BY area' : ''} ORDER BY nota_total DESC, nota_objetiva DESC, nome ASC) AS classificacao_geral,
+    CASE WHEN modalidade_base = 'Ampla' THEN ROW_NUMBER() OVER (${table === 'perito_pf' ? 'PARTITION BY area, modalidade_base' : 'PARTITION BY modalidade_base'} ORDER BY nota_total DESC, nota_objetiva DESC, nome ASC) END AS classificacao_ampla,
+    CASE WHEN modalidade_base = 'PPP' THEN ROW_NUMBER() OVER (${table === 'perito_pf' ? 'PARTITION BY area, modalidade_base' : 'PARTITION BY modalidade_base'} ORDER BY nota_total DESC, nota_objetiva DESC, nome ASC) END AS classificacao_ppp,
+    CASE WHEN modalidade_base = 'PCD' THEN ROW_NUMBER() OVER (${table === 'perito_pf' ? 'PARTITION BY area, modalidade_base' : 'PARTITION BY modalidade_base'} ORDER BY nota_total DESC, nota_objetiva DESC, nome ASC) END AS classificacao_pcd,
+    CASE WHEN modalidade_base = 'Indigena' THEN ROW_NUMBER() OVER (${table === 'perito_pf' ? 'PARTITION BY area, modalidade_base' : 'PARTITION BY modalidade_base'} ORDER BY nota_total DESC, nota_objetiva DESC, nome ASC) END AS classificacao_indigena
   FROM base
   ORDER BY classificacao_geral;
 `;
@@ -130,9 +134,12 @@ const mapRow = (row, config) => {
     classificacaoPPP: row.classificacao_ppp || null,
     classificacaoPCD: row.classificacao_pcd || null,
     classificacaoIndigena: row.classificacao_indigena || null,
-    notaObjetiva: Number(row.nota_objetiva ?? 0),
+    notaObjetiva: row.nota_objetiva_raw !== null && row.nota_objetiva_raw !== undefined ? Number(row.nota_objetiva_raw) : Number(row.nota_objetiva ?? 0),
     notaDiscursiva: Number(row.nota_discursiva ?? 0),
+    notaDiscursivaProvisoria: row.nota_discursiva_provisoria_raw !== null && row.nota_discursiva_provisoria_raw !== undefined ? Number(row.nota_discursiva_provisoria_raw) : null,
+    notaDiscursivaFinal: row.nota_discursiva_final_raw !== null && row.nota_discursiva_final_raw !== undefined ? Number(row.nota_discursiva_final_raw) : null,
     notaTotal: Number(row.nota_total ?? 0),
+    provaTitulos: row.prova_titulos !== null && row.prova_titulos !== undefined ? Number(row.prova_titulos) : null,
     situacao: 'Aprovado',
     situacaoFinal: 'Aprovado',
     fases: {
@@ -143,7 +150,10 @@ const mapRow = (row, config) => {
       biopsicossocial: { status: 'Pendente' },
       heteroidentificacao: { status: 'Pendente' },
       psicotecnico: { status: normalizeStatus(row.piscotecnico) },
-      provasTitulos: { status: 'Pendente' },
+      provasTitulos: {
+        status: row.prova_titulos ? 'Aprovado' : 'Pendente',
+        pontos: row.prova_titulos ? Number(row.prova_titulos) : undefined,
+      },
       cursoFormacao: { status: 'Pendente' },
     },
   };
@@ -156,10 +166,26 @@ export default async function handler(req, res) {
   }
 
   try {
-    const sql = neon(connectionString);
+    const normalized = connectionString.replace(/^postgresql:\/\//i, 'postgres://');
+    const sql = neon(normalized);
+    const cargoQuery = req.query.cargo?.toString().toLowerCase();
+
+    const selectedConfigs = cargoQuery
+      ? tableConfigs.filter(
+          (c) =>
+            c.cargo.toLowerCase() === cargoQuery ||
+            c.table.toLowerCase() === cargoQuery ||
+            c.cargo.toLowerCase().includes(cargoQuery)
+        )
+      : tableConfigs;
+
+    if (selectedConfigs.length === 0) {
+      return res.status(400).json({ message: 'Cargo não encontrado.', cargo: cargoQuery });
+    }
+
     const results = await Promise.all(
-      tableConfigs.map(async (config) => {
-        const rows = await sql(baseQuery(config.table));
+      selectedConfigs.map(async (config) => {
+        const rows = await sql.query(baseQuery(config.table));
         return rows.map((row) => mapRow(row, config));
       })
     );

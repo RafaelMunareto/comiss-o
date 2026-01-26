@@ -69,11 +69,14 @@ export function AdminApprovedPage({ onLogout }: AdminApprovedPageProps) {
   const totals = useMemo(() => {
     return data.reduce(
       (acc, item) => {
+        const vagosPositivo = Math.max(0, item.cargosVagos);
         acc.totalAprovados += item.totalAprovados;
-        acc.totalCargosVagos += item.cargosVagos;
+        acc.totalCargosVagos += vagosPositivo;
+        // Vagas a criar só contam quando aprovados > vagas disponíveis
+        acc.totalAguardando += Math.max(0, item.totalAprovados - vagosPositivo);
         return acc;
       },
-      { totalAprovados: 0, totalCargosVagos: 0 }
+      { totalAprovados: 0, totalCargosVagos: 0, totalAguardando: 0 }
     );
   }, [data]);
 
@@ -127,9 +130,15 @@ export function AdminApprovedPage({ onLogout }: AdminApprovedPageProps) {
           )}
         </div>
 
-        {loading && <p className="text-yellow-400 font-bold">Carregando...</p>}
-        {message && <p className="text-green-400 font-bold">{message}</p>}
-        {error && <p className="text-red-400 font-bold">{error}</p>}
+        <div className="flex items-center gap-3 text-sm">
+          {loading && (
+            <span className="inline-flex items-center gap-2 px-2 py-1 rounded-full bg-yellow-500/10 border border-yellow-500/30 text-yellow-300 font-semibold">
+              <span className="h-2 w-2 rounded-full bg-yellow-400 animate-pulse" /> Carregando...
+            </span>
+          )}
+          {message && <span className="text-green-400 font-bold">{message}</span>}
+          {error && <span className="text-red-400 font-bold">{error}</span>}
+        </div>
 
         <div className="grid md:grid-cols-3 gap-3">
           <Card className="bg-neutral-900/80 border border-neutral-800 shadow">
@@ -148,7 +157,7 @@ export function AdminApprovedPage({ onLogout }: AdminApprovedPageProps) {
             <CardContent className="p-3 space-y-1">
               <p className="text-xs text-gray-400 uppercase font-bold">Vagas a serem criadas</p>
               <p className="text-2xl font-black text-yellow-300">
-                {(totals.totalAprovados - totals.totalCargosVagos).toLocaleString('pt-BR')}
+                {totals.totalAguardando.toLocaleString('pt-BR')}
               </p>
             </CardContent>
           </Card>
@@ -196,7 +205,7 @@ export function AdminApprovedPage({ onLogout }: AdminApprovedPageProps) {
                     Cargos Vagos (BI + MACRO): {item.cargosVagos.toLocaleString('pt-BR')}
                   </p>
                   <p className="text-[11px] text-gray-500 font-bold">
-                    Vagas a serem criadas: {(item.totalAprovados - item.cargosVagos).toLocaleString('pt-BR')}
+                    Vagas a serem criadas: {Math.max(0, item.totalAprovados - Math.max(0, item.cargosVagos)).toLocaleString('pt-BR')}
                   </p>
                 </div>
               </CardContent>
