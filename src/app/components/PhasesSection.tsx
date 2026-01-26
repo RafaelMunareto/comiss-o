@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { Card, CardContent } from '@/app/components/ui/card';
 import { CountdownSection } from '@/app/components/CountdownSection';
 
@@ -32,19 +33,6 @@ function getStepStatus(step: { date: string; status?: PhaseStatus }): PhaseStatu
   const derived = getPhaseStatus(step);
   return derived;
 }
-
-const roleStatus = [
-  // Em 21/01/2026: Delegado/Perito/Escrivão/Papilo estão entre convocação (16/01) e psicológica (25/01)
-  { role: 'Delegado', status: 'Psicológica (1º momento) em 25/01/2026', type: 'in-progress' },
-  { role: 'Perito', status: 'Psicológica (1º momento) em 25/01/2026', type: 'in-progress' },
-
-  // Agente: já teve psic/hetero e saiu convocação para CFP em 13/01/2026; início do CFP não está no anexo
-  { role: 'Agente', status: 'Convocado para CFP (13/01/2026)', type: 'in-progress' },
-
-  // Escrivão/Papilo: ainda não chegaram em CFP; psic/hetero em 25/01 e 01/02
-  { role: 'Escrivão', status: 'Psicológica (1º momento) em 25/01/2026', type: 'in-progress' },
-  { role: 'Papiloscopista', status: 'Psicológica (1º momento) em 25/01/2026', type: 'in-progress' },
-];
 
 const cargoTracks = [
   {
@@ -183,6 +171,20 @@ function computeTrackSteps(steps: { label: string; date: string; status?: PhaseS
 }
 
 export function PhasesSection() {
+  const summaryCards = useMemo(() => {
+    return cargoTracks.map((track) => {
+      const steps = computeTrackSteps(track.steps);
+      const inProgress = steps.find((s) => s.status === 'in-progress');
+      const pending = steps.find((s) => s.status === 'pending');
+      const current = inProgress || pending || steps[steps.length - 1];
+      return {
+        role: track.cargo,
+        status: `${current.label} em ${current.date}`,
+        type: current.status || 'pending',
+      };
+    });
+  }, []);
+
   return (
     <section id="fases" className="py-16 bg-black">
       <div className="container mx-auto px-4 pb-12">
@@ -202,7 +204,7 @@ export function PhasesSection() {
       </div>
 
         <div className="grid md:grid-cols-2 lg:grid-cols-5 gap-4 mb-10">
-          {roleStatus.map((item) => (
+          {summaryCards.map((item) => (
             <Card
               key={item.role}
               className={`border-2 ${
