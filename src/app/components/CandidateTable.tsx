@@ -8,6 +8,11 @@ interface Props {
   currentCargo: 'agente' | 'escrivao' | 'papiloscopista' | 'delegado' | 'perito';
   onCargoChange: (cargo: Props['currentCargo']) => void;
   loading?: boolean;
+  page: number;
+  pageSize: number;
+  totalCount?: number;
+  onPageChange: (page: number) => void;
+  onPageSizeChange: (size: number) => void;
 }
 
 const StatusIcon = ({ status }: { status: boolean | null }) => {
@@ -21,12 +26,57 @@ const StatusIcon = ({ status }: { status: boolean | null }) => {
 
 const fmt = (n: number) => Number(n || 0).toLocaleString('pt-BR');
 
-export function CandidateTable({ candidates, currentCargo, onCargoChange, loading = false }: Props) {
+const parseModalidade = (value: string | null | undefined) => {
+  const normalized = (value || 'Ampla').toString().toUpperCase();
+  const parts = normalized.split('+').map((p) => p.trim()).filter(Boolean);
+  const set = new Set(parts);
+  return {
+    hasAmpla: set.has('AMPLA'),
+    hasPPP: set.has('PPP'),
+    hasPCD: set.has('PCD'),
+  };
+};
+
+const toNumberOrNull = (v: any) => {
+  if (v === null || v === undefined) return null;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : null;
+};
+
+// Nota mínima na discursiva final por cargo
+const minDiscursivaFinal = (cargo: string | undefined | null) => {
+  const c = (cargo || '').toLowerCase();
+  if (c.includes('delegado')) return 12; // prova valendo 24
+  // Agente, Escrivão, Papiloscopista, Perito: prova valendo 20, mínimo 10
+  return 10;
+};
+
+const getDerivedStatus = (c: any) => {
+  const finalVal = toNumberOrNull(c.notaDiscursivaFinal ?? (c as any).nota_discursiva_final);
+  const min = minDiscursivaFinal(c.cargo);
+  // Aprovado somente se houver nota final e ela atingir o mínimo exigido
+  return finalVal !== null && finalVal >= min ? 'Aprovado' : 'Reprovado';
+};
+
+export function CandidateTable({
+  candidates,
+  currentCargo,
+  onCargoChange,
+  loading = false,
+  page,
+  pageSize,
+  totalCount,
+  onPageChange,
+  onPageSizeChange,
+}: Props) {
   const [searchTerm, setSearchTerm] = useState('');
   const [cargoFilter, setCargoFilter] = useState<'Todos' | 'Agente' | 'Escrivão' | 'Papiloscopista' | 'Delegado' | 'Perito'>('Delegado');
   const [modalidadeFilter, setModalidadeFilter] = useState<Modalidade | 'Todos'>('Todos');
   const [situacaoFilter, setSituacaoFilter] = useState<'Todos' | 'Aprovado' | 'Reprovado'>('Todos');
   const [areaFilter, setAreaFilter] = useState<string | 'Todas'>('Todas');
+  const [showPeritoAreas, setShowPeritoAreas] = useState(false);
+  const [sortField, setSortField] = useState<'inscricao' | 'nome' | 'area' | 'modalidade' | 'geral' | 'ampla' | 'ppp' | 'pcd' | 'notaTotal' | 'notaObj' | 'notaDiscProv' | 'notaDiscFinal' | 'situacao'>('geral');
+  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('asc');
 
   const filteredCandidates = useMemo(() => {
     return candidates.filter(candidate => {
@@ -49,13 +99,70 @@ export function CandidateTable({ candidates, currentCargo, onCargoChange, loadin
           : cargoFilter === 'Delegado'
           ? cargoLower.startsWith('delegado')
           : false;
-      const matchesModalidade = modalidadeFilter === 'Todos' || candidate.modalidade === modalidadeFilter;
-      const matchesSituacao = situacaoFilter === 'Todos' || candidate.situacao === situacaoFilter;
+
+      const { hasAmpla, hasPPP, hasPCD } = parseModalidade(candidate.modalidade as string);
+      const matchesModalidade =
+        modalidadeFilter === 'Todos' ||
+        (modalidadeFilter === 'Ampla' && hasAmpla) ||
+        (modalidadeFilter === 'PPP' && hasPPP) ||
+        (modalidadeFilter === 'PCD' && hasPCD);
+
+      const derivedStatus = getDerivedStatus(candidate);
+      const matchesSituacao = situacaoFilter === 'Todos' || derivedStatus === situacaoFilter;
       const matchesArea = areaFilter === 'Todas' || candidate.area?.toString() === areaFilter;
       
       return matchesSearch && matchesCargo && matchesModalidade && matchesSituacao && matchesArea;
     });
   }, [candidates, searchTerm, cargoFilter, modalidadeFilter, situacaoFilter, areaFilter]);
+
+  // Ordenação
+  const sortedCandidates = useMemo(() => {
+    const getValue = (c: any) => {
+      switch (sortField) {
+        case 'inscricao': return c.inscricao;
+        case 'nome': return c.nome;
+        case 'area': return c.area ?? '';
+        case 'modalidade': return c.modalidade ?? '';
+        case 'geral': return c.classificacaoGeral ?? Number.MAX_SAFE_INTEGER;
+        case 'ampla': return c.classificacaoAmpla ?? Number.MAX_SAFE_INTEGER;
+        case 'ppp': return c.classificacaoPPP ?? Number.MAX_SAFE_INTEGER;
+        case 'pcd': return c.classificacaoPCD ?? Number.MAX_SAFE_INTEGER;
+        case 'notaTotal': return toNumberOrNull(c.notaTotal) ?? -Infinity;
+        case 'notaObj': return toNumberOrNull(c.notaObjetiva ?? (c as any).nota_objetiva) ?? -Infinity;
+        case 'notaDiscProv': return toNumberOrNull(c.notaDiscursivaProvisoria ?? (c as any).nota_discursiva_provisoria) ?? -Infinity;
+        case 'notaDiscFinal': return toNumberOrNull(c.notaDiscursivaFinal ?? (c as any).nota_discursiva_final) ?? -Infinity;
+        case 'situacao': return c.situacao ?? '';
+        default: return c.classificacaoGeral ?? Number.MAX_SAFE_INTEGER;
+      }
+    };
+    const dir = sortDir === 'asc' ? 1 : -1;
+    return [...filteredCandidates].sort((a, b) => {
+      const va = getValue(a);
+      const vb = getValue(b);
+      if (va === vb) return 0;
+
+      // nulls/ -Infinity (sem nota) vão para o fim em ambos sentidos
+      const vaNull = va === null || va === -Infinity;
+      const vbNull = vb === null || vb === -Infinity;
+      if (vaNull && !vbNull) return 1;
+      if (!vaNull && vbNull) return -1;
+
+      if (typeof va === 'string' || typeof vb === 'string') {
+        return va.toString().localeCompare(vb.toString()) * dir;
+      }
+      return (va - vb) * dir;
+    });
+  }, [filteredCandidates, sortField, sortDir]);
+
+  // Paginação (server-driven + fallback local)
+  // Paginação sempre no front (já trazemos até 5000 registros por cargo)
+  const effectiveTotal = sortedCandidates.length;
+  const totalPages = Math.max(1, Math.ceil(effectiveTotal / pageSize));
+  const currentPage = Math.min(page, totalPages);
+  const paginatedCandidates = sortedCandidates.slice(
+    (currentPage - 1) * pageSize,
+    (currentPage - 1) * pageSize + pageSize
+  );
 
   const areas = useMemo(() => {
     const uniqueAreas = new Set(candidates.map(c => c.area).filter(Boolean));
@@ -72,22 +179,47 @@ export function CandidateTable({ candidates, currentCargo, onCargoChange, loadin
       perito: 'Perito',
     };
     setCargoFilter(mapBack[currentCargo] ?? 'Delegado');
+    if (mapBack[currentCargo] !== 'Perito') {
+      setShowPeritoAreas(false);
+      setAreaFilter('Todas');
+    }
+    onPageChange(1);
   }, [currentCargo]);
+
+  // Reset página ao mudar filtros ou busca
+  useEffect(() => {
+    onPageChange(1);
+  }, [searchTerm, modalidadeFilter, situacaoFilter, areaFilter, cargoFilter]);
 
   // Calcular estatísticas
   const stats = useMemo(() => {
     const total = filteredCandidates.length;
-    const aprovados = filteredCandidates.filter(c => c.situacao === 'Aprovado').length;
-    const reprovados = filteredCandidates.filter(c => c.situacao === 'Reprovado').length;
+    const aprovados = filteredCandidates.filter(c => getDerivedStatus(c) === 'Aprovado').length;
+    const reprovados = filteredCandidates.filter(c => getDerivedStatus(c) === 'Reprovado').length;
     
-    // Contar por modalidade
-    const ampla = filteredCandidates.filter(c => c.modalidade === 'Ampla').length;
-    const ppp = filteredCandidates.filter(c => c.modalidade === 'PPP').length;
-    const pcd = filteredCandidates.filter(c => c.modalidade === 'PCD').length;
-    const amplaPPP = filteredCandidates.filter(c => c.modalidade === 'Ampla+PPP').length;
-    const amplaPCD = filteredCandidates.filter(c => c.modalidade === 'Ampla+PCD').length;
-    const pcdPPP = filteredCandidates.filter(c => c.modalidade === 'PCD+PPP').length;
-    const amplaPCDPPP = filteredCandidates.filter(c => c.modalidade === 'Ampla+PCD+PPP').length;
+    // Contar por modalidade (independente da ordem no texto)
+    let ampla = 0, ppp = 0, pcd = 0, amplaPPP = 0, amplaPCD = 0, pcdPPP = 0, amplaPCDPPP = 0;
+    filteredCandidates.forEach((c) => {
+      const rawModalidade = (c as any).modalidadeOriginal ?? c.modalidade;
+      const { hasAmpla, hasPPP, hasPCD } = parseModalidade(rawModalidade as string);
+      if (hasAmpla && hasPPP && hasPCD) {
+        amplaPCDPPP += 1;
+      } else if (hasAmpla && hasPPP) {
+        amplaPPP += 1;
+      } else if (hasAmpla && hasPCD) {
+        amplaPCD += 1;
+      } else if (hasPPP && hasPCD) {
+        pcdPPP += 1;
+      } else if (hasAmpla) {
+        ampla += 1;
+      } else if (hasPPP) {
+        ppp += 1;
+      } else if (hasPCD) {
+        pcd += 1;
+      } else {
+        ampla += 1; // fallback
+      }
+    });
     
     // Contar candidatos em cada lista de classificação
     const temClassAmpla = filteredCandidates.filter(c => c.classificacaoAmpla !== null).length;
@@ -124,12 +256,19 @@ export function CandidateTable({ candidates, currentCargo, onCargoChange, loadin
     };
   }, [filteredCandidates, cargoFilter]);
 
+  const renderNumber = (value: number | string, colorClass = 'text-yellow-400') =>
+    loading ? (
+      <span className={`inline-block h-4 w-16 rounded bg-yellow-500/20 animate-pulse ${colorClass === 'text-yellow-400' ? '' : ''}`} />
+    ) : (
+      <span className={colorClass}>{value}</span>
+    );
+
   return (
     <div className="space-y-6">
       {/* Statistics Panel */}
        {/* Filters */}
-      <div className="bg-zinc-950 border border-yellow-600 rounded-lg p-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4">
+      <div className="bg-zinc-950 border border-yellow-600 rounded-lg p-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-3">
           {/* Search */}
           <div className="lg:col-span-2">
             <label className="block text-sm font-medium text-yellow-400 mb-2">
@@ -142,7 +281,7 @@ export function CandidateTable({ candidates, currentCargo, onCargoChange, loadin
                 placeholder="Nome ou inscrição..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 bg-black border border-yellow-600 rounded text-yellow-400 placeholder-yellow-600/50 focus:outline-none focus:ring-2 focus:ring-yellow-500"
+              className="w-full pl-9 pr-3 py-1.5 bg-black border border-yellow-600 rounded text-yellow-400 placeholder-yellow-600/50 focus:outline-none focus:ring-2 focus:ring-yellow-500 text-sm"
               />
             </div>
           </div>
@@ -166,8 +305,9 @@ export function CandidateTable({ candidates, currentCargo, onCargoChange, loadin
                   Perito: 'perito',
                 };
                 onCargoChange(keyMap[value]);
+                onPageChange(1);
               }}
-              className="w-full px-4 py-2 bg-black border border-yellow-600 rounded text-yellow-400 focus:outline-none focus:ring-2 focus:ring-yellow-500"
+              className="w-full px-3 py-1.5 bg-black border border-yellow-600 rounded text-yellow-400 focus:outline-none focus:ring-2 focus:ring-yellow-500 text-sm"
             >
               <option value="Delegado">Delegado</option>
               <option value="Agente">Agente</option>
@@ -187,7 +327,7 @@ export function CandidateTable({ candidates, currentCargo, onCargoChange, loadin
             <select
               value={areaFilter}
               onChange={(e) => setAreaFilter(e.target.value === 'Todas' ? 'Todas' : e.target.value)}
-              className="w-full px-4 py-2 bg-black border border-yellow-600 rounded text-yellow-400 focus:outline-none focus:ring-2 focus:ring-yellow-500"
+              className="w-full px-3 py-1.5 bg-black border border-yellow-600 rounded text-yellow-400 focus:outline-none focus:ring-2 focus:ring-yellow-500 text-sm"
             >
               <option value="Todas">Todas</option>
               {areas.map(area => (
@@ -206,7 +346,7 @@ export function CandidateTable({ candidates, currentCargo, onCargoChange, loadin
             <select
               value={modalidadeFilter}
               onChange={(e) => setModalidadeFilter(e.target.value as Modalidade | 'Todos')}
-              className="w-full px-4 py-2 bg-black border border-yellow-600 rounded text-yellow-400 focus:outline-none focus:ring-2 focus:ring-yellow-500"
+              className="w-full px-3 py-1.5 bg-black border border-yellow-600 rounded text-yellow-400 focus:outline-none focus:ring-2 focus:ring-yellow-500 text-sm"
             >
               <option value="Todos">Todos</option>
               <option value="Ampla">Ampla</option>
@@ -227,7 +367,7 @@ export function CandidateTable({ candidates, currentCargo, onCargoChange, loadin
             <select
               value={situacaoFilter}
               onChange={(e) => setSituacaoFilter(e.target.value as 'Todos' | 'Aprovado' | 'Reprovado')}
-              className="w-full px-4 py-2 bg-black border border-yellow-600 rounded text-yellow-400 focus:outline-none focus:ring-2 focus:ring-yellow-500"
+              className="w-full px-3 py-1.5 bg-black border border-yellow-600 rounded text-yellow-400 focus:outline-none focus:ring-2 focus:ring-yellow-500 text-sm"
             >
               <option value="Todos">Todos</option>
               <option value="Aprovado">Aprovado</option>
@@ -236,28 +376,46 @@ export function CandidateTable({ candidates, currentCargo, onCargoChange, loadin
           </div>
         </div>
 
-       <div className="mt-4 flex items-center gap-2 text-sm text-yellow-500">
+        <div className="mt-3 flex items-center justify-between text-xs text-yellow-500">
           <Filter className="w-4 h-4" />
-        <span>{fmt(filteredCandidates.length)} candidato(s) encontrado(s)</span>
+          <span>{fmt(filteredCandidates.length)} candidato(s) encontrado(s)</span>
+          <div className="flex items-center gap-2 text-yellow-400">
+            <label className="text-[11px] uppercase">por página</label>
+            <select
+              value={pageSize}
+              onChange={(e) => onPageSizeChange(Number(e.target.value))}
+              className="bg-black border border-yellow-600 rounded px-2 py-1 text-yellow-400 text-xs focus:outline-none focus:ring-1 focus:ring-yellow-500"
+            >
+              {[25, 50, 100, 200].map((n) => (
+                <option key={n} value={n}>{n}</option>
+              ))}
+            </select>
+          </div>
+        </div>
       </div>
-    </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-sm">
         {/* Total Geral */}
         <div className="bg-zinc-950 border border-yellow-600 rounded-lg p-4">
           <div className="flex items-center gap-3">
             <div className="p-3 bg-yellow-400/10 rounded-lg">
               <Users className="w-6 h-6 text-yellow-400" />
             </div>
-            <div className="flex-1">
-              <p className="text-sm text-yellow-500/80">Total de Candidatos</p>
-              <p className="text-2xl font-bold text-yellow-400">{fmt(stats.total)}</p>
-              <div className="flex gap-3 mt-1 text-xs">
-                <span className="text-green-400">✓ {fmt(stats.aprovados)} aprovados</span>
-                <span className="text-red-400">✗ {fmt(stats.reprovados)} reprovados</span>
+              <div className="flex-1">
+                <p className="text-sm text-yellow-500/80">Total de Candidatos</p>
+                <p className="text-2xl font-bold text-yellow-400">
+                  {renderNumber(fmt(stats.total))}
+                </p>
+                <div className="flex gap-3 mt-1 text-xs">
+                  <span className="text-green-400">
+                    ✓ {renderNumber(fmt(stats.aprovados), 'text-green-400')} aprovados
+                  </span>
+                  <span className="text-red-400">
+                    ✗ {renderNumber(fmt(stats.reprovados), 'text-red-400')} reprovados
+                  </span>
+                </div>
               </div>
             </div>
           </div>
-        </div>
 
         {/* Modalidades Simples */}
         <div className="bg-zinc-950 border border-blue-600 rounded-lg p-4">
@@ -270,15 +428,15 @@ export function CandidateTable({ candidates, currentCargo, onCargoChange, loadin
               <div className="grid grid-cols-3 gap-2 mt-2">
                 <div>
                   <p className="text-xs text-blue-400">Ampla</p>
-                  <p className="text-lg font-bold text-blue-400">{stats.modalidades.ampla}</p>
+                  <p className="text-lg font-bold text-blue-400">{renderNumber(stats.modalidades.ampla, 'text-blue-400')}</p>
                 </div>
                 <div>
                   <p className="text-xs text-purple-400">PPP</p>
-                  <p className="text-lg font-bold text-purple-400">{stats.modalidades.ppp}</p>
+                  <p className="text-lg font-bold text-purple-400">{renderNumber(stats.modalidades.ppp, 'text-purple-400')}</p>
                 </div>
                 <div>
                   <p className="text-xs text-green-400">PCD</p>
-                  <p className="text-lg font-bold text-green-400">{stats.modalidades.pcd}</p>
+                  <p className="text-lg font-bold text-green-400">{renderNumber(stats.modalidades.pcd, 'text-green-400')}</p>
                 </div>
               </div>
             </div>
@@ -296,19 +454,19 @@ export function CandidateTable({ candidates, currentCargo, onCargoChange, loadin
               <div className="grid grid-cols-2 gap-2 mt-2">
                 <div>
                   <p className="text-xs text-orange-400">Ampla+PPP</p>
-                  <p className="text-lg font-bold text-orange-400">{fmt(stats.modalidades.amplaPPP)}</p>
+                  <p className="text-lg font-bold text-orange-400">{renderNumber(fmt(stats.modalidades.amplaPPP), 'text-orange-400')}</p>
                 </div>
                 <div>
                   <p className="text-xs text-orange-400">Ampla+PCD</p>
-                  <p className="text-lg font-bold text-orange-400">{fmt(stats.modalidades.amplaPCD)}</p>
+                  <p className="text-lg font-bold text-orange-400">{renderNumber(fmt(stats.modalidades.amplaPCD), 'text-orange-400')}</p>
                 </div>
                 <div>
                   <p className="text-xs text-orange-400">PCD+PPP</p>
-                  <p className="text-lg font-bold text-orange-400">{fmt(stats.modalidades.pcdPPP)}</p>
+                  <p className="text-lg font-bold text-orange-400">{renderNumber(fmt(stats.modalidades.pcdPPP), 'text-orange-400')}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-orange-400">Todas</p>
-                  <p className="text-lg font-bold text-orange-400">{fmt(stats.modalidades.amplaPCDPPP)}</p>
+                  <p className="text-xs text-orange-400">Ampla+PCD+PPP</p>
+                  <p className="text-lg font-bold text-orange-400">{renderNumber(fmt(stats.modalidades.amplaPCDPPP), 'text-orange-400')}</p>
                 </div>
               </div>
             </div>
@@ -316,16 +474,29 @@ export function CandidateTable({ candidates, currentCargo, onCargoChange, loadin
         </div>
 
         {cargoFilter === 'Perito' && (
-          <div className="bg-zinc-950 border border-yellow-600 rounded-lg p-4">
-            <h3 className="text-sm text-yellow-400 font-semibold mb-3">Peritos por Área</h3>
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-              {Object.entries(stats.peritoAreas).map(([area, count]) => (
-                <div key={area} className="p-3 bg-yellow-400/5 border border-yellow-600/30 rounded">
-                  <p className="text-xs text-yellow-500">Área {area}</p>
-                  <p className="text-lg font-bold text-yellow-300">{fmt(count)}</p>
-                </div>
-              ))}
+          <div className="bg-zinc-950 border border-yellow-600 rounded-lg p-4 w-full">
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="text-sm text-yellow-400 font-semibold">Área</h3>
+              <button
+                type="button"
+                onClick={() => setShowPeritoAreas((v) => !v)}
+                className="text-xs text-yellow-300 hover:text-yellow-200 underline"
+              >
+                {showPeritoAreas ? 'Ocultar' : 'Mostrar'}
+              </button>
             </div>
+            {showPeritoAreas && (
+              <div className="mt-2 overflow-x-auto">
+                <div className="grid grid-flow-col auto-cols-[minmax(140px,1fr)] gap-2 min-w-full">
+                  {Object.entries(stats.peritoAreas).map(([area, count]) => (
+                    <div key={area} className="p-3 bg-yellow-400/5 border border-yellow-600/30 rounded flex flex-col items-center">
+                      <p className="text-xs text-yellow-500">Área {area}</p>
+                      {renderNumber(fmt(count), 'text-yellow-300 text-lg font-bold')}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -336,15 +507,21 @@ export function CandidateTable({ candidates, currentCargo, onCargoChange, loadin
         <div className="grid grid-cols-3 gap-4">
           <div className="flex items-center justify-between p-3 bg-blue-400/5 border border-blue-600/30 rounded">
             <span className="text-sm text-yellow-400">Lista Ampla</span>
-            <span className="text-xl font-bold text-blue-400">{fmt(stats.listas.ampla)}</span>
+            <span className="text-xl font-bold text-blue-400">
+              {renderNumber(fmt(stats.listas.ampla), 'text-blue-400')}
+            </span>
           </div>
           <div className="flex items-center justify-between p-3 bg-purple-400/5 border border-purple-600/30 rounded">
             <span className="text-sm text-yellow-400">Lista PPP</span>
-            <span className="text-xl font-bold text-purple-400">{fmt(stats.listas.ppp)}</span>
+            <span className="text-xl font-bold text-purple-400">
+              {renderNumber(fmt(stats.listas.ppp), 'text-purple-400')}
+            </span>
           </div>
           <div className="flex items-center justify-between p-3 bg-green-400/5 border border-green-600/30 rounded">
             <span className="text-sm text-yellow-400">Lista PCD</span>
-            <span className="text-xl font-bold text-green-400">{fmt(stats.listas.pcd)}</span>
+            <span className="text-xl font-bold text-green-400">
+              {renderNumber(fmt(stats.listas.pcd), 'text-green-400')}
+            </span>
           </div>
         </div>
         <p className="text-xs text-yellow-500/60 mt-2">
@@ -357,42 +534,69 @@ export function CandidateTable({ candidates, currentCargo, onCargoChange, loadin
           {/* Table */}
           <div className="bg-zinc-950 border border-yellow-600 rounded-lg overflow-hidden">
             <div className="overflow-x-auto">
-              <table className="w-full">
-            <thead className="bg-yellow-400 text-black">
+          <table className="w-full text-xs">
+            <thead className="bg-yellow-400 text-black text-[11px]">
               <tr>
-                <th className="px-4 py-3 text-left font-semibold">Inscrição</th>
-                <th className="px-4 py-3 text-left font-semibold">Nome</th>
-                <th className="px-4 py-3 text-center font-semibold">Área</th>
-                <th className="px-4 py-3 text-left font-semibold">Modalidade</th>
-                <th className="px-4 py-3 text-center font-semibold">Class. Geral</th>
-                <th className="px-4 py-3 text-center font-semibold">Class. Ampla</th>
-                <th className="px-4 py-3 text-center font-semibold">Class. PPP</th>
-                <th className="px-4 py-3 text-center font-semibold">Class. PCD</th>
-                <th className="px-4 py-3 text-center font-semibold">Nota Total</th>
-                <th className="px-4 py-3 text-center font-semibold">Objetiva</th>
-                <th className="px-4 py-3 text-center font-semibold">Disc. Prov.</th>
-                <th className="px-4 py-3 text-center font-semibold">Disc. Final</th>
-                <th className="px-4 py-3 text-center font-semibold">TAF</th>
-                <th className="px-4 py-3 text-center font-semibold">Exame Médico</th>
-                <th className="px-4 py-3 text-center font-semibold">Psicotécnico</th>
-                <th className="px-4 py-3 text-left font-semibold">Situação</th>
+                {[
+                  ['Inscrição', 'inscricao', 'left'],
+                  ['Nome', 'nome', 'left'],
+                  ['Área', 'area', 'center'],
+                  ['Modalidade', 'modalidade', 'left'],
+                  ['Class. Geral', 'geral', 'center'],
+                  ['Class. Ampla', 'ampla', 'center'],
+                  ['Class. PPP', 'ppp', 'center'],
+                  ['Class. PCD', 'pcd', 'center'],
+                  ['Nota Total', 'notaTotal', 'center'],
+                  ['Objetiva', 'notaObj', 'center'],
+                  ['Disc. Prov.', 'notaDiscProv', 'center'],
+                  ['Disc. Final', 'notaDiscFinal', 'center'],
+                  ['TAF', '', 'center'],
+                  ['Exame Médico', '', 'center'],
+                  ['Psicotécnico', '', 'center'],
+                  ['Situação', 'situacao', 'left'],
+                ].map(([label, field, align]) => {
+                  const isSortable = field !== '';
+                  const active = sortField === field;
+                  const dirIcon = active ? (sortDir === 'asc' ? '▲' : '▼') : '';
+                  const alignClass = align === 'center' ? 'text-center' : 'text-left';
+                  return (
+                    <th
+                      key={label}
+                      className={`px-3 py-2 font-semibold ${alignClass} ${isSortable ? 'cursor-pointer select-none' : ''}`}
+                      onClick={() => {
+                        if (!isSortable) return;
+                        if (active) {
+                          setSortDir(sortDir === 'asc' ? 'desc' : 'asc');
+                        } else {
+                          setSortField(field as any);
+                          setSortDir('asc');
+                        }
+                        onPageChange(1);
+                      }}
+                    >
+                      <span className="inline-flex items-center gap-1">
+                        {label} {dirIcon}
+                      </span>
+                    </th>
+                  );
+                })}
               </tr>
             </thead>
             <tbody className="divide-y divide-yellow-600/30">
-              {filteredCandidates.map((candidate) => (
+              {paginatedCandidates.map((candidate) => (
                 <tr 
                   key={candidate.id}
                   className="hover:bg-yellow-400/5 transition-colors"
                 >
-                  <td className="px-4 py-3 text-yellow-400 font-medium">{candidate.inscricao}</td>
-                  <td className="px-4 py-3 text-yellow-400">{candidate.nome}</td>
-                  <td className="px-4 py-3 text-center">
-                    <span className="inline-flex px-2 py-1 rounded bg-yellow-400/10 text-yellow-400 text-xs font-medium">
+                  <td className="px-3 py-2 text-yellow-400 font-medium">{candidate.inscricao}</td>
+                  <td className="px-3 py-2 text-yellow-400">{candidate.nome}</td>
+                  <td className="px-3 py-2 text-center">
+                    <span className="inline-flex px-2 py-0.5 rounded bg-yellow-400/10 text-yellow-400 text-[11px] font-medium">
                       {candidate.area}
                     </span>
                   </td>
-                  <td className="px-4 py-3">
-                    <span className={`inline-flex px-2 py-1 rounded text-xs font-medium ${
+                  <td className="px-3 py-2">
+                    <span className={`inline-flex px-2 py-0.5 rounded text-[11px] font-medium ${
                       candidate.modalidade === 'Ampla' 
                         ? 'bg-blue-500/20 text-blue-400 border border-blue-500/30'
                         : candidate.modalidade === 'PPP'
@@ -404,67 +608,116 @@ export function CandidateTable({ candidates, currentCargo, onCargoChange, loadin
                       {candidate.modalidade}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-center text-yellow-400 font-semibold">{candidate.classificacaoGeral}º</td>
-                  <td className="px-4 py-3 text-center text-yellow-400">
+                  <td className="px-3 py-2 text-center text-yellow-400 font-semibold text-sm">{candidate.classificacaoGeral}º</td>
+                  <td className="px-3 py-2 text-center text-yellow-400 text-sm">
                     {candidate.classificacaoAmpla ? `${candidate.classificacaoAmpla}º` : '-'}
                   </td>
-                  <td className="px-4 py-3 text-center text-yellow-400">
+                  <td className="px-3 py-2 text-center text-yellow-400 text-sm">
                     {candidate.classificacaoPPP ? `${candidate.classificacaoPPP}º` : '-'}
                   </td>
-                  <td className="px-4 py-3 text-center text-yellow-400">
+                  <td className="px-3 py-2 text-center text-yellow-400 text-sm">
                     {candidate.classificacaoPCD ? `${candidate.classificacaoPCD}º` : '-'}
                   </td>
-                  <td className="px-4 py-3 text-center">
-                    <span className="text-yellow-400 font-semibold">
+                  <td className="px-3 py-2 text-center">
+                    <span className="text-yellow-400 font-semibold text-sm">
                       {Number.isFinite(candidate.notaTotal) ? candidate.notaTotal.toFixed(2) : '0.00'}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-center">
-                    {(() => {
-                      const val = (candidate as any).notaObjetiva ?? (candidate as any).nota_objetiva;
-                      return val !== undefined && val !== null ? Number(val).toFixed(2) : '-';
-                    })()}
+                  <td className="px-3 py-2 text-center">
+                    <span className="text-yellow-300 font-semibold text-sm">
+                      {(() => {
+                        const val = (candidate as any).notaObjetiva ?? (candidate as any).nota_objetiva;
+                        return val !== undefined && val !== null ? Number(val).toFixed(2) : '-';
+                      })()}
+                    </span>
                   </td>
-                  <td className="px-4 py-3 text-center">
-                    {(() => {
-                      const val = (candidate as any).notaDiscursivaFinal ?? (candidate as any).nota_discursiva_final;
-                      return val !== undefined && val !== null ? Number(val).toFixed(2) : '-';
-                    })()}
+                  <td className="px-3 py-2 text-center">
+                    <span className="text-yellow-300 font-semibold text-sm">
+                      {(() => {
+                        const val =
+                          (candidate as any).notaDiscursivaProvisoria ??
+                          (candidate as any).nota_discursiva_provisoria ??
+                          (candidate as any).notaDiscursiva ??
+                          (candidate as any).nota_discursiva;
+                        return val !== undefined && val !== null ? Number(val).toFixed(2) : '-';
+                      })()}
+                    </span>
                   </td>
-                  <td className="px-4 py-3 text-center">
-                    {(() => {
-                      const val = (candidate as any).notaDiscursivaProvisoria ?? (candidate as any).nota_discursiva_provisoria;
-                      return val !== undefined && val !== null ? Number(val).toFixed(2) : '-';
-                    })()}
+                  <td className="px-3 py-2 text-center">
+                    <span className="text-yellow-300 font-semibold text-sm">
+                      {(() => {
+                        const val =
+                          (candidate as any).notaDiscursivaFinal ??
+                          (candidate as any).nota_discursiva_final ??
+                          (candidate as any).notaDiscursiva ??
+                          (candidate as any).nota_discursiva;
+                        return val !== undefined && val !== null ? Number(val).toFixed(2) : '-';
+                      })()}
+                    </span>
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="px-3 py-2">
                     <div className="flex justify-center">
                       <StatusIcon status={candidate.fases?.taf?.status || (candidate as any).taf || 'Pendente'} />
                     </div>
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="px-3 py-2">
                     <div className="flex justify-center">
                       <StatusIcon status={candidate.fases?.examesMedicos?.status || (candidate as any).exame_medico || 'Pendente'} />
                     </div>
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="px-3 py-2">
                     <div className="flex justify-center">
                       <StatusIcon status={candidate.fases?.psicotecnico?.status || (candidate as any).psicotecnico || 'Pendente'} />
                     </div>
                   </td>
-                  <td className="px-4 py-3">
-                    <span className={`inline-flex px-2 py-1 rounded text-xs font-medium ${
-                      candidate.situacao === 'Aprovado' 
-                        ? 'bg-green-500/20 text-green-400 border border-green-500/30'
-                        : 'bg-red-500/20 text-red-400 border border-red-500/30'
-                    }`}>
-                      {candidate.situacao}
-                    </span>
+                  <td className="px-3 py-2">
+                    {(() => {
+                      const discFinal = (candidate as any).notaDiscursivaFinal ?? (candidate as any).nota_discursiva_final;
+                      const statusLabel = discFinal === null ? 'Reprovado' : (candidate.situacao || 'Aprovado');
+                      const isAprov = statusLabel === 'Aprovado';
+                      return (
+                        <span className={`inline-flex px-2 py-0.5 rounded text-[11px] font-medium ${
+                          isAprov
+                            ? 'bg-green-500/20 text-green-400 border border-green-500/30'
+                            : 'bg-red-500/20 text-red-400 border border-red-500/30'
+                        }`}>
+                          {statusLabel}
+                        </span>
+                      );
+                    })()}
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
+        </div>
+      </div>
+
+      {/* Paginação (base da tabela) */}
+      <div className="mt-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-yellow-400 bg-zinc-950 border border-yellow-600 rounded-lg px-3 py-2">
+        <div>
+          Página {currentPage} de {totalPages}
+          <span className="text-yellow-600 ml-2">
+            (mostrando {fmt(paginatedCandidates.length)} de {fmt(effectiveTotal)})
+          </span>
+        </div>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => onPageChange(Math.max(1, currentPage - 1))}
+            disabled={currentPage === 1}
+            className="px-2 py-1 border border-yellow-700 rounded disabled:opacity-40"
+          >
+            Anterior
+          </button>
+          <button
+            type="button"
+            onClick={() => onPageChange(Math.min(totalPages, currentPage + 1))}
+            disabled={currentPage === totalPages}
+            className="px-2 py-1 border border-yellow-700 rounded disabled:opacity-40"
+          >
+            Próxima
+          </button>
         </div>
       </div>
     </div>

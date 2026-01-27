@@ -21,7 +21,10 @@ export default function App() {
   const [candidates, setCandidates] = useState<Candidate[]>([]);
   const [candidatesLoading, setCandidatesLoading] = useState(false);
   const [candidatesError, setCandidatesError] = useState<string | null>(null);
-  const [cargoFetch, setCargoFetch] = useState<'agente' | 'escrivao' | 'papiloscopista' | 'delegado' | 'perito'>('delegado');
+  const [cargoFetch, setCargoFetch] = useState<'agente' | 'escrivao' | 'papiloscopista' | 'delegado' | 'perito'>('perito');
+  const [tablePage, setTablePage] = useState(1);
+  const [tablePageSize, setTablePageSize] = useState(25);
+  const [candidatesTotal, setCandidatesTotal] = useState(0);
 
   useEffect(() => {
     const path = window.location.pathname;
@@ -55,6 +58,9 @@ export default function App() {
       try {
         setCandidatesLoading(true);
         setCandidatesError(null);
+        // Ordenação básica para a chamada da API (servidor já ordena por classificação geral)
+        const sortField = 'geral';
+        const sortDir: 'asc' | 'desc' = 'asc';
         const baseEnv = import.meta.env.VITE_API_BASE;
         const base =
           baseEnv !== undefined
@@ -62,12 +68,23 @@ export default function App() {
             : window.location.port === '5173'
             ? 'http://localhost:3001'
             : '';
-        const url = `${base}/api/candidates?cargo=${encodeURIComponent(cargoFetch)}`;
+        // Buscamos sempre todos os registros do cargo (até 5000) e paginamos no front.
+        const params = new URLSearchParams({
+          cargo: cargoFetch,
+          page: '1',
+          pageSize: '5000',
+          sortField,
+          sortDir,
+        });
+        const url = `${base}/api/candidates?${params.toString()}`;
         console.log('[candidates] fetching', url);
         const res = await fetch(url, { signal: controller.signal });
         if (!res.ok) throw new Error('Erro ao carregar candidatos');
         const payload = await res.json();
-        setCandidates(payload);
+        const data = Array.isArray(payload) ? payload : payload.data;
+        const total = payload.total ?? data?.length ?? 0;
+        setCandidates(data || []);
+        setCandidatesTotal(total);
       } catch (err) {
         if ((err as Error).name === 'AbortError') return;
         console.error('[candidates] fetch error', err);
@@ -78,7 +95,7 @@ export default function App() {
     };
     loadCandidates();
     return () => controller.abort();
-  }, [page, isAuthenticated, cargoFetch]);
+  }, [page, isAuthenticated, cargoFetch, tablePage, tablePageSize]);
 
   const approvedCandidates = useMemo(() => {
     return candidates.filter((c) => c.situacaoFinal === 'Aprovado');
@@ -160,6 +177,14 @@ export default function App() {
               currentCargo={cargoFetch}
               onCargoChange={(cargoKey) => setCargoFetch(cargoKey)}
               loading={candidatesLoading}
+              page={tablePage}
+              pageSize={tablePageSize}
+              totalCount={candidatesTotal}
+              onPageChange={setTablePage}
+              onPageSizeChange={(size) => {
+                setTablePageSize(size);
+                setTablePage(1);
+              }}
             />
           </div>
         </section>

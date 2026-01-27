@@ -9,21 +9,42 @@ interface Props {
 
 export function ClassificationLists({ candidates, cargo }: Props) {
   const candidatesByCargo = useMemo(() => {
-    return candidates.filter(c => c.cargo === cargo && (c.situacaoFinal === 'Aprovado' || c.situacao === 'Aprovado'));
+    return candidates.filter(c => c.cargo === cargo);
   }, [candidates, cargo]);
+
+  const sortWithReprovadosAtEnd = (
+    list: Candidate[],
+    getRank: (c: Candidate) => number | null | undefined
+  ) => {
+    return [...list].sort((a, b) => {
+      const ra = getRank(a);
+      const rb = getRank(b);
+      const aOk = ra !== null && ra !== undefined;
+      const bOk = rb !== null && rb !== undefined;
+      if (aOk && !bOk) return -1;
+      if (!aOk && bOk) return 1;
+      if (!aOk && !bOk) return a.nome.localeCompare(b.nome);
+      return (ra as number) - (rb as number);
+    });
+  };
 
   const lists = useMemo(() => {
     return {
-      geral: [...candidatesByCargo].sort((a, b) => a.classificacaoGeral - b.classificacaoGeral),
-      ampla: candidatesByCargo
-        .filter(c => c.classificacaoAmpla !== null)
-        .sort((a, b) => (a.classificacaoAmpla || 0) - (b.classificacaoAmpla || 0)),
-      ppp: candidatesByCargo
-        .filter(c => c.classificacaoPPP !== null)
-        .sort((a, b) => (a.classificacaoPPP || 0) - (b.classificacaoPPP || 0)),
-      pcd: candidatesByCargo
-        .filter(c => c.classificacaoPCD !== null)
-        .sort((a, b) => (a.classificacaoPCD || 0) - (b.classificacaoPCD || 0))
+      // Geral inclui reprovados, mas vai jogar quem não tem rank para o final e ordenar por nome.
+      geral: sortWithReprovadosAtEnd(candidatesByCargo, c => c.classificacaoGeral),
+      // Listas específicas só com quem tem posição válida
+      ampla: sortWithReprovadosAtEnd(
+        candidatesByCargo.filter(c => c.classificacaoAmpla !== null),
+        c => c.classificacaoAmpla
+      ),
+      ppp: sortWithReprovadosAtEnd(
+        candidatesByCargo.filter(c => c.classificacaoPPP !== null),
+        c => c.classificacaoPPP
+      ),
+      pcd: sortWithReprovadosAtEnd(
+        candidatesByCargo.filter(c => c.classificacaoPCD !== null),
+        c => c.classificacaoPCD
+      )
     };
   }, [candidatesByCargo]);
 

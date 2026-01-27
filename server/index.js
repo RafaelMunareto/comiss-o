@@ -5,6 +5,25 @@ import fs from 'fs';
 import { fileURLToPath } from 'url';
 import { neon } from '@neondatabase/serverless';
 
+// Carrega variáveis de ambiente do arquivo .env (sem depender do pacote dotenv)
+const loadEnv = () => {
+  const __dirnameLocal = path.dirname(fileURLToPath(import.meta.url));
+  const envPath = path.join(__dirnameLocal, '..', '.env');
+  if (!fs.existsSync(envPath)) return;
+  const lines = fs.readFileSync(envPath, 'utf-8').split('\n');
+  for (const line of lines) {
+    if (!line || line.trim().startsWith('#')) continue;
+    const idx = line.indexOf('=');
+    if (idx === -1) continue;
+    const key = line.slice(0, idx).trim();
+    const value = line.slice(idx + 1).trim();
+    if (key && !(key in process.env)) {
+      process.env[key] = value;
+    }
+  }
+};
+loadEnv();
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const dataDir = path.join(__dirname, '..', 'data');
 const dbPath = path.join(dataDir, 'app.db');
@@ -154,6 +173,8 @@ const baseQuery = (table) => `
     modalidade,
     modalidade_base,
     nota_objetiva,
+    nota_discursiva_provisoria_raw AS nota_discursiva_provisoria,
+    nota_discursiva_final_raw AS nota_discursiva_final,
     nota_discursiva,
     nota_total,
     taf,
@@ -165,7 +186,6 @@ const baseQuery = (table) => `
     CASE WHEN modalidade_base = 'PCD' THEN ROW_NUMBER() OVER (${table === 'perito_pf' ? 'PARTITION BY area, modalidade_base' : 'PARTITION BY modalidade_base'} ORDER BY nota_total DESC, nota_objetiva DESC, nome ASC) END AS classificacao_pcd,
     CASE WHEN modalidade_base = 'Indigena' THEN ROW_NUMBER() OVER (${table === 'perito_pf' ? 'PARTITION BY area, modalidade_base' : 'PARTITION BY modalidade_base'} ORDER BY nota_total DESC, nota_objetiva DESC, nome ASC) END AS classificacao_indigena
   FROM base
-  ORDER BY classificacao_geral;
 `;
 
 const normalizeModalidade = (value) => {
@@ -189,8 +209,45 @@ const mapCargo = (table, area) => {
   return peritoAreaToCargo[area?.trim?.() || ''] || `Perito Criminal Federal – ${area || 'Área'}`;
 };
 
+// Normaliza nome de área de Perito para padrão "Área X"
+const normalizeArea = (area) => {
+  if (!area) return area;
+  const cleaned = area.toString().normalize('NFD').replace(/\p{Diacritic}/gu, '');
+  const match = cleaned.match(/area\s*([0-9]+)/i);
+  return match ? `Área ${match[1]}` : area;
+};
+
+// Nota mínima na discursiva final por cargo
+const minDiscursivaFinal = (cargo) => {
+  const c = (cargo || '').toLowerCase();
+  if (c.includes('delegado')) return 12; // prova valendo 24
+  return 10; // demais cargos prova valendo 20
+};
+
+const orderClause = (field, dir) => {
+  const d = dir === 'desc' ? 'DESC' : 'ASC';
+  switch ((field || '').toLowerCase()) {
+    case 'inscricao': return `inscricao ${d}`;
+    case 'nome': return `nome ${d}`;
+    case 'area': return `area ${d}`;
+    case 'modalidade': return `modalidade ${d}`;
+    case 'ampla': return `classificacao_ampla ${d} NULLS LAST`;
+    case 'ppp': return `classificacao_ppp ${d} NULLS LAST`;
+    case 'pcd': return `classificacao_pcd ${d} NULLS LAST`;
+    case 'notatotal': return `nota_total ${d} NULLS LAST`;
+    case 'notaobj': return `nota_objetiva ${d} NULLS LAST`;
+    case 'notadiscprov': return `nota_discursiva_provisoria ${d} NULLS LAST`;
+    case 'notadiscfinal': return `nota_discursiva_final ${d} NULLS LAST`;
+    case 'situacao': return `situacao ${d}`;
+    case 'geral':
+    default:
+      return `classificacao_geral ${d}`;
+  }
+};
+
 const mapRow = (row, config) => {
   const modalidadeBase = normalizeModalidade(row.modalidade);
+  const areaNormalized = config.table === 'perito_pf' ? normalizeArea(row.area) : row.area;
   const classificacaoModalidade =
     modalidadeBase === 'Ampla'
       ? row.classificacao_ampla
@@ -200,28 +257,54 @@ const mapRow = (row, config) => {
       ? row.classificacao_pcd
       : row.classificacao_indigena;
 
+  const notaDiscursivaProvisoriaVal = (() => {
+    const val =
+      row.nota_discursiva_provisoria_raw ??
+      row.nota_discursiva_provisoria ??
+      row.nota_discursiva;
+    return val !== null && val !== undefined ? Number(val) : null;
+  })();
+
+  const notaDiscursivaFinalVal = (() => {
+    const val =
+      row.nota_discursiva_final_raw ??
+      row.nota_discursiva_final;
+    return val !== null && val !== undefined ? Number(val) : null;
+  })();
+
+  const minFinal = minDiscursivaFinal(mapCargo(config.table, areaNormalized));
+  const situacaoCalc = notaDiscursivaFinalVal !== null && notaDiscursivaFinalVal >= minFinal ? 'Aprovado' : 'Reprovado';
+
+  // Se reprovado, remove posições de classificação para não ranquear
+  const classificacaoGeralVal = situacaoCalc === 'Aprovado' ? row.classificacao_geral : null;
+  const classificacaoAmplaVal = situacaoCalc === 'Aprovado' ? row.classificacao_ampla : null;
+  const classificacaoPPPVal = situacaoCalc === 'Aprovado' ? row.classificacao_ppp : null;
+  const classificacaoPCDVal = situacaoCalc === 'Aprovado' ? row.classificacao_pcd : null;
+  const classificacaoIndigenaVal = situacaoCalc === 'Aprovado' ? row.classificacao_indigena : null;
+
   return {
     id: Number(config.offset) + Number(row.id),
     inscricao: String(row.inscricao),
     nome: row.nome,
-    cargo: mapCargo(config.table, row.area),
-    area: row.area,
+    cargo: mapCargo(config.table, areaNormalized),
+    area: areaNormalized,
     modalidade: modalidadeBase,
     modalidadeOriginal: row.modalidade,
-    classificacaoGeral: row.classificacao_geral,
-    classificacaoModalidade: classificacaoModalidade || row.classificacao_geral,
-    classificacaoAmpla: row.classificacao_ampla || null,
-    classificacaoPPP: row.classificacao_ppp || null,
-    classificacaoPCD: row.classificacao_pcd || null,
-    classificacaoIndigena: row.classificacao_indigena || null,
+    classificacaoGeral: classificacaoGeralVal,
+    classificacaoModalidade: classificacaoModalidade && situacaoCalc === 'Aprovado' ? classificacaoModalidade : classificacaoGeralVal,
+    classificacaoAmpla: classificacaoAmplaVal,
+    classificacaoPPP: classificacaoPPPVal,
+    classificacaoPCD: classificacaoPCDVal,
+    classificacaoIndigena: classificacaoIndigenaVal,
     notaObjetiva: row.nota_objetiva_raw !== null && row.nota_objetiva_raw !== undefined ? Number(row.nota_objetiva_raw) : Number(row.nota_objetiva ?? 0),
     notaDiscursiva: Number(row.nota_discursiva ?? 0),
-    notaDiscursivaProvisoria: row.nota_discursiva_provisoria_raw !== null && row.nota_discursiva_provisoria_raw !== undefined ? Number(row.nota_discursiva_provisoria_raw) : null,
-    notaDiscursivaFinal: row.nota_discursiva_final_raw !== null && row.nota_discursiva_final_raw !== undefined ? Number(row.nota_discursiva_final_raw) : null,
+    notaDiscursivaProvisoria: notaDiscursivaProvisoriaVal,
+    // Nota final só presente se realmente existe valor final; não usar fallback para provisória/base
+    notaDiscursivaFinal: notaDiscursivaFinalVal,
     notaTotal: Number(row.nota_total ?? 0),
     provaTitulos: row.prova_titulos !== null && row.prova_titulos !== undefined ? Number(row.prova_titulos) : null,
-    situacao: 'Aprovado',
-    situacaoFinal: 'Aprovado',
+    situacao: situacaoCalc,
+    situacaoFinal: situacaoCalc,
     fases: {
       objetiva: { status: 'Aprovado', nota: Number(row.nota_objetiva ?? 0) },
       discursiva: { status: 'Aprovado', nota: Number(row.nota_discursiva ?? 0) },
@@ -240,14 +323,18 @@ const mapRow = (row, config) => {
 };
 
 app.get('/api/candidates', async (_req, res) => {
-  if (!connectionString) {
-    return res.status(500).json({ message: 'NEON_DATABASE_URL/DATABASE_URL não configurada.' });
-  }
-
   try {
-    const normalized = connectionString.replace(/^postgresql:\/\//i, 'postgres://');
-    const sql = neon(normalized);
+    if (!connectionString) {
+      return res.status(500).json({ message: 'NEON_DATABASE_URL/DATABASE_URL não configurada.' });
+    }
+
     const cargoQuery = _req.query.cargo?.toString().toLowerCase();
+    const sortField = _req.query.sortField?.toString() || 'geral';
+    const sortDir = _req.query.sortDir?.toString() === 'desc' ? 'desc' : 'asc';
+    const order = orderClause(sortField, sortDir);
+    const areaFilter = _req.query.area?.toString();
+    const modalidadeFilter = _req.query.modalidade?.toString();
+    const situacaoFilter = _req.query.situacao?.toString();
 
     const selectedConfigs = cargoQuery
       ? tableConfigs.filter(
@@ -262,14 +349,49 @@ app.get('/api/candidates', async (_req, res) => {
       return res.status(400).json({ message: 'Cargo não encontrado.', cargo: cargoQuery });
     }
 
+    const page = Math.max(1, parseInt(_req.query.page || '1', 10));
+    // Permitimos carregar mais registros de uma vez para calcular totais no front.
+    const pageSize = Math.min(5000, Math.max(1, parseInt(_req.query.pageSize || '50', 10)));
+    const offset = (page - 1) * pageSize;
+    const singleCargo = selectedConfigs.length === 1;
+
+    const normalized = connectionString.replace(/^postgresql:\/\//i, 'postgres://');
+    const sql = neon(normalized);
     const results = await Promise.all(
       selectedConfigs.map(async (config) => {
-        const rows = await sql.query(baseQuery(config.table));
-        return rows.map((row) => mapRow(row, config));
+        const whereClauses = [];
+        if (areaFilter && areaFilter !== 'Todas') whereClauses.push(`area = '${areaFilter.replace(/'/g, "''")}'`);
+        if (modalidadeFilter && modalidadeFilter !== 'Todos') {
+          const mod = modalidadeFilter.toLowerCase();
+          if (mod === 'ampla') whereClauses.push(`lower(modalidade) like '%ampla%'`);
+          if (mod === 'ppp') whereClauses.push(`lower(modalidade) like '%ppp%'`);
+          if (mod === 'pcd') whereClauses.push(`lower(modalidade) like '%pcd%'`);
+        }
+        if (situacaoFilter === 'Reprovado') {
+          whereClauses.push(`(nota_discursiva_final_raw IS NULL AND nota_discursiva_final IS NULL)`);
+        } else if (situacaoFilter === 'Aprovado') {
+          whereClauses.push(`(COALESCE(nota_discursiva_final_raw, nota_discursiva_final) IS NOT NULL)`);
+        }
+        const whereSql = whereClauses.length ? `WHERE ${whereClauses.join(' AND ')}` : '';
+
+        const totalResult = await sql.query(`SELECT COUNT(*)::int AS count FROM (${baseQuery(config.table)}) t ${whereSql}`);
+        const total = totalResult[0]?.count ?? 0;
+
+        const query = singleCargo
+          ? `SELECT * FROM (${baseQuery(config.table)}) t ${whereSql} ORDER BY ${order} LIMIT ${pageSize} OFFSET ${offset}`
+          : `SELECT * FROM (${baseQuery(config.table)}) t ${whereSql} ORDER BY ${order}`;
+
+        const rows = await sql.query(query);
+        const mapped = rows.map((row) => mapRow(row, config));
+        return { data: mapped, total };
       })
     );
-    const flattened = results.flat();
-    res.json(flattened);
+
+    const flattened = results.flatMap((r) => r.data);
+    const totalSum = results.reduce((acc, r) => acc + r.total, 0);
+    const paged = singleCargo ? flattened : flattened.slice(offset, offset + pageSize);
+
+    res.json({ data: paged, total: totalSum });
   } catch (err) {
     console.error(err);
     res.status(500).json({ message: 'Erro ao carregar candidatos.', detail: err.message });
@@ -372,7 +494,7 @@ const host = process.env.HOST || '127.0.0.1';
 app.listen(port, host, () => {
   console.log(`API server running on http://${host}:${port}`);
   if (!connectionString) {
-    console.log('NEON_DATABASE_URL/DATABASE_URL não definida - /api/candidates responderá 500.');
+    console.log('NEON_DATABASE_URL/DATABASE_URL não definida - /api/candidates responderá 500 até configurar.');
   } else {
     console.log('Neon conectado? env presente - /api/candidates habilitado.');
   }
