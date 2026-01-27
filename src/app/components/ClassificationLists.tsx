@@ -98,6 +98,12 @@ interface ListCardProps {
 }
 
 function ListCard({ title, subtitle, candidates, classificationType, color }: ListCardProps) {
+  const areaNumber = (area: string | null | undefined) => {
+    const n = Number((area || '').toString().replace(/\D/g, ''));
+    return Number.isFinite(n) && n > 0 ? n : null;
+  };
+  const isApproved = (c: Candidate) => (c.situacaoFinal || c.situacao || 'Reprovado') === 'Aprovado';
+
   const colorClasses = {
     yellow: {
       border: 'border-yellow-600',
@@ -130,7 +136,7 @@ function ListCard({ title, subtitle, candidates, classificationType, color }: Li
   const getClassification = (candidate: Candidate): number => {
     switch (classificationType) {
       case 'geral':
-        return candidate.classificacaoGeral;
+        return candidate.classificacaoGeral ?? 0;
       case 'ampla':
         return candidate.classificacaoAmpla || 0;
       case 'ppp':
@@ -139,6 +145,25 @@ function ListCard({ title, subtitle, candidates, classificationType, color }: Li
         return candidate.classificacaoPCD || 0;
     }
   };
+
+  // Ordena peritos por área e, dentro da área, pela classificação específica
+  const sortedCandidates = [...candidates].sort((a, b) => {
+    const aprovA = isApproved(a);
+    const aprovB = isApproved(b);
+    if (aprovA && !aprovB) return -1;
+    if (!aprovA && aprovB) return 1;
+    const isPeritoA = (a.cargo || '').toLowerCase().includes('perito');
+    const isPeritoB = (b.cargo || '').toLowerCase().includes('perito');
+    if (isPeritoA && isPeritoB) {
+      const areaA = areaNumber(a.area) ?? Number.MAX_SAFE_INTEGER;
+      const areaB = areaNumber(b.area) ?? Number.MAX_SAFE_INTEGER;
+      if (areaA !== areaB) return areaA - areaB;
+    }
+    const classA = getClassification(a);
+    const classB = getClassification(b);
+    if (classA === classB) return (a.nome || '').localeCompare(b.nome || '');
+    return classA - classB;
+  });
 
   return (
     <div className={`bg-zinc-950 border ${colors.border} rounded-lg p-6`}>
@@ -154,12 +179,12 @@ function ListCard({ title, subtitle, candidates, classificationType, color }: Li
       </div>
 
       <div className="space-y-2 max-h-[500px] overflow-y-auto">
-        {candidates.length === 0 ? (
+        {sortedCandidates.length === 0 ? (
           <div className="text-center py-8 text-yellow-500/60">
             Nenhum candidato aprovado
           </div>
         ) : (
-          candidates.map((candidate, idx) => {
+          sortedCandidates.map((candidate, idx) => {
             const classification = getClassification(candidate);
             return (
               <div 
@@ -183,19 +208,28 @@ function ListCard({ title, subtitle, candidates, classificationType, color }: Li
                     </div>
                     <div className="flex flex-wrap items-center gap-2 mt-1 text-xs text-yellow-500/60">
                       <span>{candidate.inscricao}</span>
-                      <span className={`px-2 py-0.5 rounded ${
-                        candidate.modalidade === 'Ampla' 
-                          ? 'bg-blue-500/20 text-blue-400'
-                          : candidate.modalidade === 'PPP'
-                          ? 'bg-purple-500/20 text-purple-400'
-                          : candidate.modalidade === 'Indigena'
-                          ? 'bg-amber-500/20 text-amber-400'
-                          : candidate.modalidade === 'PCD'
-                          ? 'bg-green-500/20 text-green-400'
-                          : 'bg-orange-500/20 text-orange-400'
-                      }`}>
-                        {candidate.modalidade}
-                      </span>
+                      {(() => {
+                        const raw = (candidate as any).modalidadeOriginal ?? candidate.modalidade ?? 'Ampla';
+                        const upper = raw.toString().toUpperCase();
+                        const combo = upper.includes('+') || upper.includes(' / ');
+                        const badgeClass =
+                          combo
+                            ? 'bg-orange-500/20 text-orange-300 border border-orange-500/30'
+                            : upper.includes('PCD')
+                            ? 'bg-green-500/20 text-green-400 border border-green-500/30'
+                            : upper.includes('PPP')
+                            ? 'bg-purple-500/20 text-purple-400 border border-purple-500/30'
+                            : upper.includes('AMPLA')
+                            ? 'bg-blue-500/20 text-blue-400 border border-blue-500/30'
+                            : upper.includes('INDIG')
+                            ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
+                            : 'bg-orange-500/20 text-orange-400 border border-orange-500/30';
+                        return (
+                          <span className={`px-2 py-0.5 rounded ${badgeClass}`}>
+                            {raw}
+                          </span>
+                        );
+                      })()}
                       {classificationType !== 'geral' && (
                         <span>Geral: {candidate.classificacaoGeral}º</span>
                       )}

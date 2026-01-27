@@ -140,6 +140,8 @@ const baseQuery = (table) => `
       (to_jsonb(src) ->> 'nota_objetiva')::numeric AS nota_objetiva_raw,
       (to_jsonb(src) ->> 'nota_discursiva_provisoria')::numeric AS nota_discursiva_provisoria_raw,
       (to_jsonb(src) ->> 'nota_discursiva_final')::numeric AS nota_discursiva_final_raw,
+      (to_jsonb(src) ->> 'nota_cb')::numeric AS nota_cb,
+      (to_jsonb(src) ->> 'nota_espe')::numeric AS nota_espe,
       COALESCE(
         (to_jsonb(src) ->> 'nota_discursiva_final')::numeric,
         (to_jsonb(src) ->> 'nota_discursiva_provisoria')::numeric,
@@ -196,6 +198,18 @@ const normalizeModalidade = (value) => {
   return 'Ampla';
 };
 
+// Retorna flags de modalidade (considera combinações tipo "PPP+Ampla")
+const parseModalidade = (value) => {
+  const normalized = (value || 'Ampla').toString().toUpperCase();
+  const parts = normalized.split(/[+/]/).map((p) => p.trim()).filter(Boolean);
+  const set = new Set(parts);
+  return {
+    hasAmpla: set.has('AMPLA'),
+    hasPPP: set.has('PPP'),
+    hasPCD: set.has('PCD'),
+  };
+};
+
 const normalizeStatus = (value) => {
   // Regra específica: 1 = Aprovado; 0 ou null = Reprovado
   if (value === null || value === undefined) return 'Reprovado';
@@ -211,12 +225,95 @@ const mapCargo = (table, area) => {
   return peritoAreaToCargo[area?.trim?.() || ''] || `Perito Criminal Federal – ${area || 'Área'}`;
 };
 
+const hasAmpla = (mod) => /ampla/i.test(mod || '');
+const hasPPP = (mod) => /ppp/i.test(mod || '');
+const hasPCD = (mod) => /pcd/i.test(mod || '');
+
 // Normaliza nome de área de Perito para padrão "Área X"
 const normalizeArea = (area) => {
   if (!area) return area;
   const cleaned = area.toString().normalize('NFD').replace(/\p{Diacritic}/gu, '');
   const match = cleaned.match(/area\s*([0-9]+)/i);
   return match ? `Área ${match[1]}` : area;
+};
+
+const recalcPeritoRanks = (rows) => {
+  const isPerito = (c) => (c.cargo || '').toLowerCase().includes('perito');
+  const peritos = rows.filter(isPerito);
+  const others = rows.filter((c) => !isPerito(c));
+
+  // Zera classificações de modalidade para recalcular do zero
+  peritos.forEach((p) => {
+    p.classificacaoAmpla = null;
+    p.classificacaoPPP = null;
+    p.classificacaoPCD = null;
+    p.classificacaoIndigena = null;
+    // mantém classificacaoGeral original
+  });
+
+  const areaGroups = new Map();
+  peritos.forEach((p) => {
+    const key = p.area || 'Sem área';
+    if (!areaGroups.has(key)) areaGroups.set(key, []);
+    areaGroups.get(key).push(p);
+  });
+
+  const sortFn = (a, b) => {
+    if (b.notaTotal !== a.notaTotal) return b.notaTotal - a.notaTotal;
+    if ((b.notaEsp ?? 0) !== (a.notaEsp ?? 0)) return (b.notaEsp ?? 0) - (a.notaEsp ?? 0);
+    if ((b.notaCB ?? 0) !== (a.notaCB ?? 0)) return (b.notaCB ?? 0) - (a.notaCB ?? 0);
+    if ((b.notaObjetiva ?? 0) !== (a.notaObjetiva ?? 0)) return (b.notaObjetiva ?? 0) - (a.notaObjetiva ?? 0);
+    return (a.nome || '').localeCompare(b.nome || '');
+  };
+
+  areaGroups.forEach((list) => {
+    const aprovados = list.filter((p) => (p.situacaoFinal || p.situacao) === 'Aprovado');
+    // Recalcula listas de modalidade; mantém classificacaoGeral original
+    // Ampla somente modalidade pura (sem PPP/PCD)
+    const amplaList = aprovados
+      .filter((p) => {
+        const { hasAmpla, hasPPP, hasPCD } = parseModalidade((p.modalidadeOriginal ?? p.modalidade) || '');
+        return hasAmpla && !hasPPP && !hasPCD;
+      })
+      .sort(sortFn);
+    amplaList.forEach((p, idx) => {
+      p.classificacaoAmpla = idx + 1;
+    });
+
+    // PPP inclui puros e combos, desde que tenha PPP
+    const pppList = aprovados
+      .filter((p) => {
+        const { hasPPP } = parseModalidade((p.modalidadeOriginal ?? p.modalidade) || '');
+        return hasPPP;
+      })
+      .sort(sortFn);
+    pppList.forEach((p, idx) => {
+      p.classificacaoPPP = idx + 1;
+    });
+
+    // PCD inclui puros e combos com PCD
+    const pcdList = aprovados
+      .filter((p) => {
+        const { hasPCD } = parseModalidade((p.modalidadeOriginal ?? p.modalidade) || '');
+        return hasPCD;
+      })
+      .sort(sortFn);
+    pcdList.forEach((p, idx) => {
+      p.classificacaoPCD = idx + 1;
+    });
+
+    // Reprovados: zera classificações de modalidade (mantém geral original, que o front esconde)
+    list
+      .filter((p) => (p.situacaoFinal || p.situacao) !== 'Aprovado')
+      .forEach((p) => {
+        p.classificacaoAmpla = null;
+        p.classificacaoPPP = null;
+        p.classificacaoPCD = null;
+        p.classificacaoIndigena = null;
+      });
+  });
+
+  return [...others, ...peritos];
 };
 
 // Nota mínima na discursiva final por cargo
@@ -250,12 +347,17 @@ const orderClause = (field, dir) => {
 const mapRow = (row, config) => {
   const modalidadeBase = normalizeModalidade(row.modalidade);
   const areaNormalized = config.table === 'perito_pf' ? normalizeArea(row.area) : row.area;
+  const rawModalidade = row.modalidade || '';
+  const hasAmpla = /ampla/i.test(rawModalidade);
+  const hasPPP = /ppp/i.test(rawModalidade);
+  const hasPCD = /pcd/i.test(rawModalidade);
+
   const classificacaoModalidade =
-    modalidadeBase === 'Ampla'
-      ? row.classificacao_ampla
-      : modalidadeBase === 'PPP'
+    hasAmpla
+      ? (row.classificacao_ampla ?? row.classificacao_geral)
+      : hasPPP
       ? row.classificacao_ppp
-      : modalidadeBase === 'PCD'
+      : hasPCD
       ? row.classificacao_pcd
       : row.classificacao_indigena;
 
@@ -288,10 +390,14 @@ const mapRow = (row, config) => {
   const situacaoCalc = !falhaTaf && !falhaExame ? 'Aprovado' : 'Reprovado';
 
   // Se reprovado, remove posições de classificação para não ranquear
-  const classificacaoGeralVal = situacaoCalc === 'Aprovado' ? row.classificacao_geral : null;
-  const classificacaoAmplaVal = situacaoCalc === 'Aprovado' ? row.classificacao_ampla : null;
-  const classificacaoPPPVal = situacaoCalc === 'Aprovado' ? row.classificacao_ppp : null;
-  const classificacaoPCDVal = situacaoCalc === 'Aprovado' ? row.classificacao_pcd : null;
+  // Mantém classificação geral original mesmo para reprovados (para não comprimir a numeração)
+  const classificacaoGeralVal = row.classificacao_geral;
+  const classificacaoAmplaVal =
+    situacaoCalc === 'Aprovado' && hasAmpla
+      ? (row.classificacao_ampla ?? row.classificacao_geral)
+      : null;
+  const classificacaoPPPVal = situacaoCalc === 'Aprovado' && hasPPP ? row.classificacao_ppp : null;
+  const classificacaoPCDVal = situacaoCalc === 'Aprovado' && hasPCD ? row.classificacao_pcd : null;
   const classificacaoIndigenaVal = situacaoCalc === 'Aprovado' ? row.classificacao_indigena : null;
 
   return {
@@ -314,6 +420,8 @@ const mapRow = (row, config) => {
     // Nota final só presente se realmente existe valor final; não usar fallback para provisória/base
     notaDiscursivaFinal: notaDiscursivaFinalVal,
     notaTotal: Number(row.nota_total ?? 0),
+    notaCB: row.nota_cb !== null && row.nota_cb !== undefined ? Number(row.nota_cb) : null,
+    notaEsp: row.nota_espe !== null && row.nota_espe !== undefined ? Number(row.nota_espe) : null,
     provaTitulos: row.prova_titulos !== null && row.prova_titulos !== undefined ? Number(row.prova_titulos) : null,
     situacao: situacaoCalc,
     situacaoFinal: situacaoCalc,
@@ -340,7 +448,15 @@ app.get('/api/candidates', async (_req, res) => {
       return res.status(500).json({ message: 'NEON_DATABASE_URL/DATABASE_URL não configurada.' });
     }
 
-    const cargoQuery = _req.query.cargo?.toString().toLowerCase();
+    const normalize = (txt) =>
+      (txt || '')
+        .toString()
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/\p{Diacritic}/gu, '');
+
+    const cargoQueryRaw = _req.query.cargo?.toString() || '';
+    const cargoQuery = normalize(cargoQueryRaw);
     const sortField = _req.query.sortField?.toString() || 'geral';
     const sortDir = _req.query.sortDir?.toString() === 'desc' ? 'desc' : 'asc';
     const order = orderClause(sortField, sortDir);
@@ -349,12 +465,11 @@ app.get('/api/candidates', async (_req, res) => {
     const situacaoFilter = _req.query.situacao?.toString();
 
     const selectedConfigs = cargoQuery
-      ? tableConfigs.filter(
-          (c) =>
-            c.cargo.toLowerCase() === cargoQuery ||
-            c.table.toLowerCase() === cargoQuery ||
-            c.cargo.toLowerCase().includes(cargoQuery)
-        )
+      ? tableConfigs.filter((c) => {
+          const cargoNorm = normalize(c.cargo);
+          const tableNorm = normalize(c.table);
+          return cargoNorm === cargoQuery || tableNorm === cargoQuery || cargoNorm.includes(cargoQuery);
+        })
       : tableConfigs;
 
     if (selectedConfigs.length === 0) {
@@ -402,8 +517,9 @@ app.get('/api/candidates', async (_req, res) => {
     const flattened = results.flatMap((r) => r.data);
     const totalSum = results.reduce((acc, r) => acc + r.total, 0);
     const paged = singleCargo ? flattened : flattened.slice(offset, offset + pageSize);
+    const finalData = recalcPeritoRanks(paged);
 
-    res.json({ data: paged, total: totalSum });
+    res.json({ data: finalData, total: totalSum });
   } catch (err) {
     console.error(err);
     res.status(500).json({ message: 'Erro ao carregar candidatos.', detail: err.message });

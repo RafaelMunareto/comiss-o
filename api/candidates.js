@@ -63,6 +63,8 @@ const baseQuery = (table) => `
       (to_jsonb(src) ->> 'nota_objetiva')::numeric AS nota_objetiva_raw,
       (to_jsonb(src) ->> 'nota_discursiva_provisoria')::numeric AS nota_discursiva_provisoria_raw,
       (to_jsonb(src) ->> 'nota_discursiva_final')::numeric AS nota_discursiva_final_raw,
+      (to_jsonb(src) ->> 'nota_cb')::numeric AS nota_cb,
+      (to_jsonb(src) ->> 'nota_esp')::numeric AS nota_esp,
       COALESCE(
         (to_jsonb(src) ->> 'nota_discursiva_final')::numeric,
         (to_jsonb(src) ->> 'nota_discursiva_provisoria')::numeric,
@@ -143,6 +145,78 @@ const normalizeArea = (area) => {
   return match ? `Área ${match[1]}` : area;
 };
 
+const recalcPeritoRanks = (rows) => {
+  const isPerito = (c) => (c.cargo || '').toLowerCase().includes('perito');
+  const peritos = rows.filter(isPerito);
+  const others = rows.filter((c) => !isPerito(c));
+
+  // Zera classificações de modalidade para recalcular do zero
+  peritos.forEach((p) => {
+    p.classificacaoAmpla = null;
+    p.classificacaoPPP = null;
+    p.classificacaoPCD = null;
+    p.classificacaoIndigena = null;
+  });
+
+  const areaGroups = new Map();
+  peritos.forEach((p) => {
+    const key = p.area || 'Sem área';
+    if (!areaGroups.has(key)) areaGroups.set(key, []);
+    areaGroups.get(key).push(p);
+  });
+
+  const sortFn = (a, b) => {
+    if (b.notaTotal !== a.notaTotal) return b.notaTotal - a.notaTotal;
+    if ((b.notaObjetiva ?? 0) !== (a.notaObjetiva ?? 0)) return (b.notaObjetiva ?? 0) - (a.notaObjetiva ?? 0);
+    return (a.nome || '').localeCompare(b.nome || '');
+  };
+
+  areaGroups.forEach((list) => {
+    const aprovados = list.filter((p) => (p.situacaoFinal || p.situacao) === 'Aprovado');
+
+    const amplaList = aprovados
+      .filter((p) => {
+        const { hasAmpla, hasPPP, hasPCD } = parseModalidade((p.modalidadeOriginal ?? p.modalidade) || '');
+        return hasAmpla && !hasPPP && !hasPCD; // apenas Ampla pura
+      })
+      .sort(sortFn);
+    amplaList.forEach((p, idx) => {
+      p.classificacaoAmpla = idx + 1;
+    });
+
+    const pppList = aprovados
+      .filter((p) => {
+        const { hasPPP } = parseModalidade((p.modalidadeOriginal ?? p.modalidade) || '');
+        return hasPPP;
+      })
+      .sort(sortFn);
+    pppList.forEach((p, idx) => {
+      p.classificacaoPPP = idx + 1;
+    });
+
+    const pcdList = aprovados
+      .filter((p) => {
+        const { hasPCD } = parseModalidade((p.modalidadeOriginal ?? p.modalidade) || '');
+        return hasPCD;
+      })
+      .sort(sortFn);
+    pcdList.forEach((p, idx) => {
+      p.classificacaoPCD = idx + 1;
+    });
+
+    list
+      .filter((p) => (p.situacaoFinal || p.situacao) !== 'Aprovado')
+      .forEach((p) => {
+        p.classificacaoAmpla = null;
+        p.classificacaoPPP = null;
+        p.classificacaoPCD = null;
+        p.classificacaoIndigena = null;
+      });
+  });
+
+  return [...others, ...peritos];
+};
+
 // Nota mínima na discursiva final por cargo
 const minDiscursivaFinal = (cargo) => {
   const c = (cargo || '').toLowerCase();
@@ -171,11 +245,8 @@ const mapRow = (row, config) => {
     modalidade: modalidadeBase,
     modalidadeOriginal: row.modalidade,
     // Remove posições de reprovados (não ranquear)
-    classificacaoGeral: (() => {
-      const min = minDiscursivaFinal(mapCargo(config.table, areaNormalized));
-      const finalVal = row.nota_discursiva_final_raw !== null && row.nota_discursiva_final_raw !== undefined ? Number(row.nota_discursiva_final_raw) : null;
-      return finalVal !== null && finalVal >= min ? row.classificacao_geral : null;
-    })(),
+    // Mantém classificação geral original (não comprime ao filtrar reprovados)
+    classificacaoGeral: row.classificacao_geral,
     classificacaoModalidade: (() => {
       const min = minDiscursivaFinal(mapCargo(config.table, areaNormalized));
       const finalVal = row.nota_discursiva_final_raw !== null && row.nota_discursiva_final_raw !== undefined ? Number(row.nota_discursiva_final_raw) : null;
@@ -184,17 +255,20 @@ const mapRow = (row, config) => {
     classificacaoAmpla: (() => {
       const min = minDiscursivaFinal(mapCargo(config.table, areaNormalized));
       const finalVal = row.nota_discursiva_final_raw !== null && row.nota_discursiva_final_raw !== undefined ? Number(row.nota_discursiva_final_raw) : null;
-      return finalVal !== null && finalVal >= min ? row.classificacao_ampla : null;
+      if (finalVal === null || finalVal < min) return null;
+      return hasAmpla ? (row.classificacao_ampla ?? row.classificacao_geral) : null;
     })(),
     classificacaoPPP: (() => {
       const min = minDiscursivaFinal(mapCargo(config.table, areaNormalized));
       const finalVal = row.nota_discursiva_final_raw !== null && row.nota_discursiva_final_raw !== undefined ? Number(row.nota_discursiva_final_raw) : null;
-      return finalVal !== null && finalVal >= min ? row.classificacao_ppp : null;
+      if (finalVal === null || finalVal < min) return null;
+      return hasPPP ? row.classificacao_ppp : null;
     })(),
     classificacaoPCD: (() => {
       const min = minDiscursivaFinal(mapCargo(config.table, areaNormalized));
       const finalVal = row.nota_discursiva_final_raw !== null && row.nota_discursiva_final_raw !== undefined ? Number(row.nota_discursiva_final_raw) : null;
-      return finalVal !== null && finalVal >= min ? row.classificacao_pcd : null;
+      if (finalVal === null || finalVal < min) return null;
+      return hasPCD ? row.classificacao_pcd : null;
     })(),
     classificacaoIndigena: (() => {
       const min = minDiscursivaFinal(mapCargo(config.table, areaNormalized));
@@ -206,6 +280,8 @@ const mapRow = (row, config) => {
     notaDiscursivaProvisoria: row.nota_discursiva_provisoria_raw !== null && row.nota_discursiva_provisoria_raw !== undefined ? Number(row.nota_discursiva_provisoria_raw) : null,
     // Nota final só presente se realmente existe valor final; mantemos o campo mas usaremos a provisória como fallback para status
     notaDiscursivaFinal: row.nota_discursiva_final_raw !== null && row.nota_discursiva_final_raw !== undefined ? Number(row.nota_discursiva_final_raw) : null,
+    notaCB: row.nota_cb !== null && row.nota_cb !== undefined ? Number(row.nota_cb) : null,
+    notaEsp: row.nota_esp !== null && row.nota_esp !== undefined ? Number(row.nota_esp) : null,
     notaTotal: Number(row.nota_total ?? 0),
     provaTitulos: row.prova_titulos !== null && row.prova_titulos !== undefined ? Number(row.prova_titulos) : null,
     situacao: (() => {
@@ -250,18 +326,24 @@ export default async function handler(req, res) {
     return res.status(405).end('Method Not Allowed');
   }
 
+  const normalize = (txt) =>
+    (txt || '')
+      .toString()
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/\p{Diacritic}/gu, '');
+
   try {
     const normalized = connectionString.replace(/^postgresql:\/\//i, 'postgres://');
     const sql = neon(normalized);
-    const cargoQuery = req.query.cargo?.toString().toLowerCase();
+    const cargoQuery = normalize(req.query.cargo?.toString());
 
     const selectedConfigs = cargoQuery
-      ? tableConfigs.filter(
-          (c) =>
-            c.cargo.toLowerCase() === cargoQuery ||
-            c.table.toLowerCase() === cargoQuery ||
-            c.cargo.toLowerCase().includes(cargoQuery)
-        )
+      ? tableConfigs.filter((c) => {
+          const cargoNorm = normalize(c.cargo);
+          const tableNorm = normalize(c.table);
+          return cargoNorm === cargoQuery || tableNorm === cargoQuery || cargoNorm.includes(cargoQuery);
+        })
       : tableConfigs;
 
     if (selectedConfigs.length === 0) {
@@ -276,7 +358,8 @@ export default async function handler(req, res) {
     );
 
     const flattened = results.flat();
-    return res.status(200).json(flattened);
+    const ranked = recalcPeritoRanks(flattened);
+    return res.status(200).json(ranked);
   } catch (err) {
     console.error(err);
     return res.status(500).json({ message: 'Erro ao carregar candidatos.', detail: err.message });

@@ -41,6 +41,7 @@ const parseModalidade = (value: string | null | undefined) => {
     hasAmpla: set.has('AMPLA'),
     hasPPP: set.has('PPP'),
     hasPCD: set.has('PCD'),
+    isCombo: set.size > 1,
   };
 };
 
@@ -56,6 +57,11 @@ const minDiscursivaFinal = (cargo: string | undefined | null) => {
   if (c.includes('delegado')) return 12; // prova valendo 24
   // Agente, Escrivão, Papiloscopista, Perito: prova valendo 20, mínimo 10
   return 10;
+};
+
+const areaNumber = (area: string | null | undefined) => {
+  const n = Number((area || '').toString().replace(/\D/g, ''));
+  return Number.isFinite(n) && n > 0 ? n : null;
 };
 
 const phaseApproved = (v: any): boolean => {
@@ -90,13 +96,13 @@ export function CandidateTable({
   onPageSizeChange,
 }: Props) {
   const [searchTerm, setSearchTerm] = useState('');
-  const [cargoFilter, setCargoFilter] = useState<'Todos' | 'Agente' | 'Escrivão' | 'Papiloscopista' | 'Delegado' | 'Perito'>('Delegado');
+  const [cargoFilter, setCargoFilter] = useState<'Todos' | 'Agente' | 'Escrivão' | 'Papiloscopista' | 'Delegado' | 'Perito'>('Perito');
   const [modalidadeFilter, setModalidadeFilter] = useState<Modalidade | 'Todos'>('Todos');
-  const [situacaoFilter, setSituacaoFilter] = useState<'Todos' | 'Aprovado' | 'Reprovado'>('Todos');
-  const [areaFilter, setAreaFilter] = useState<string | 'Todas'>('Todas');
+  const [situacaoFilter, setSituacaoFilter] = useState<'Todos' | 'Aprovado' | 'Reprovado'>('Aprovado');
+  const [areaFilter, setAreaFilter] = useState<string | 'Todas'>('3');
   const [showPeritoAreas, setShowPeritoAreas] = useState(false);
-  const [sortField, setSortField] = useState<'inscricao' | 'nome' | 'area' | 'modalidade' | 'geral' | 'ampla' | 'ppp' | 'pcd' | 'notaTotal' | 'notaObj' | 'notaDiscProv' | 'notaDiscFinal' | 'situacao'>('geral');
-  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('asc');
+  const [sortField, setSortField] = useState<'inscricao' | 'nome' | 'area' | 'modalidade' | 'geral' | 'ampla' | 'ppp' | 'pcd' | 'notaTotal' | 'notaObj' | 'notaDiscProv' | 'notaDiscFinal' | 'notaCB' | 'notaEsp' | 'taf' | 'exame' | 'situacao'>('notaTotal');
+  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
 
   const filteredCandidates = useMemo(() => {
     return candidates.filter(candidate => {
@@ -120,10 +126,10 @@ export function CandidateTable({
           ? cargoLower.startsWith('delegado')
           : false;
 
-      const { hasAmpla, hasPPP, hasPCD } = parseModalidade(candidate.modalidade as string);
+  const { hasAmpla, hasPPP, hasPCD, isCombo } = parseModalidade((candidate as any).modalidadeOriginal ?? candidate.modalidade as string);
       const matchesModalidade =
         modalidadeFilter === 'Todos' ||
-        (modalidadeFilter === 'Ampla' && hasAmpla) ||
+        (modalidadeFilter === 'Ampla' && hasAmpla && !hasPPP && !hasPCD) ||
         (modalidadeFilter === 'PPP' && hasPPP) ||
         (modalidadeFilter === 'PCD' && hasPCD);
 
@@ -135,22 +141,39 @@ export function CandidateTable({
     });
   }, [candidates, searchTerm, cargoFilter, modalidadeFilter, situacaoFilter, areaFilter]);
 
+  // Quais colunas de classificação mostrar conforme filtro de modalidade
+  const showGeralCol = modalidadeFilter === 'Todos';
+  const showAmplaCol = modalidadeFilter === 'Todos' || modalidadeFilter === 'Ampla';
+  const showPPPCol = modalidadeFilter === 'Todos' || modalidadeFilter === 'PPP';
+  const showPCDCol = modalidadeFilter === 'Todos' || modalidadeFilter === 'PCD';
+
   // Ordenação
   const sortedCandidates = useMemo(() => {
     const getValue = (c: any) => {
+      const areaNum = areaNumber(c.area);
+      const isPerito = (c.cargo || '').toLowerCase().includes('perito');
+      // Só aplica offset de área quando estamos vendo todas as áreas de perito.
+      const areaOffset =
+        isPerito && areaNum !== null && areaFilter === 'Todas'
+          ? areaNum * 10000
+          : 0;
       switch (sortField) {
         case 'inscricao': return c.inscricao;
         case 'nome': return c.nome;
         case 'area': return c.area ?? '';
         case 'modalidade': return c.modalidade ?? '';
-        case 'geral': return c.classificacaoGeral ?? Number.MAX_SAFE_INTEGER;
-        case 'ampla': return c.classificacaoAmpla ?? Number.MAX_SAFE_INTEGER;
-        case 'ppp': return c.classificacaoPPP ?? Number.MAX_SAFE_INTEGER;
-        case 'pcd': return c.classificacaoPCD ?? Number.MAX_SAFE_INTEGER;
+        case 'geral': return (c.classificacaoGeral ?? Number.MAX_SAFE_INTEGER) + areaOffset;
+        case 'ampla': return (c.classificacaoAmpla ?? Number.MAX_SAFE_INTEGER) + areaOffset;
+        case 'ppp': return (c.classificacaoPPP ?? Number.MAX_SAFE_INTEGER) + areaOffset;
+        case 'pcd': return (c.classificacaoPCD ?? Number.MAX_SAFE_INTEGER) + areaOffset;
         case 'notaTotal': return toNumberOrNull(c.notaTotal) ?? -Infinity;
         case 'notaObj': return toNumberOrNull(c.notaObjetiva ?? (c as any).nota_objetiva) ?? -Infinity;
         case 'notaDiscProv': return toNumberOrNull(c.notaDiscursivaProvisoria ?? (c as any).nota_discursiva_provisoria) ?? -Infinity;
         case 'notaDiscFinal': return toNumberOrNull(c.notaDiscursivaFinal ?? (c as any).nota_discursiva_final) ?? -Infinity;
+        case 'notaCB': return toNumberOrNull((c as any).notaCB) ?? -Infinity;
+        case 'notaEsp': return toNumberOrNull((c as any).notaEsp) ?? -Infinity;
+        case 'taf': return phaseApproved(c.fases?.taf?.status ?? (c as any).taf) ? 1 : 0;
+        case 'exame': return phaseApproved(c.fases?.examesMedicos?.status ?? (c as any).exame_medico) ? 1 : 0;
         case 'situacao': return c.situacao ?? '';
         default: return c.classificacaoGeral ?? Number.MAX_SAFE_INTEGER;
       }
@@ -184,9 +207,41 @@ export function CandidateTable({
     (currentPage - 1) * pageSize + pageSize
   );
 
+  // Rank perito por área (apenas aprovados, por notaTotal desc, depois notaObjetiva, depois nome)
+  const peritoRankMap = useMemo(() => {
+    if (currentCargo !== 'perito') return new Map<number, number>();
+    const map = new Map<number, number>();
+    const groups = new Map<string, Candidate[]>();
+    filteredCandidates.forEach((c) => {
+      const key = c.area ? String(c.area) : 'Sem área';
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key)!.push(c);
+    });
+    groups.forEach((list) => {
+      const aprovados = list
+        .filter((c) => getDerivedStatus(c) === 'Aprovado')
+        .sort((a, b) => {
+          if (b.notaTotal !== a.notaTotal) return b.notaTotal - a.notaTotal;
+          const notaObjA = (a as any).notaObjetiva ?? (a as any).nota_objetiva ?? 0;
+          const notaObjB = (b as any).notaObjetiva ?? (b as any).nota_objetiva ?? 0;
+          if (notaObjB !== notaObjA) return notaObjB - notaObjA;
+          return (a.nome || '').localeCompare(b.nome || '');
+        });
+      aprovados.forEach((c, idx) => {
+        map.set(c.id, idx + 1);
+      });
+    });
+    return map;
+  }, [currentCargo, filteredCandidates, getDerivedStatus]);
+
   const areas = useMemo(() => {
     const uniqueAreas = new Set(candidates.map(c => c.area).filter(Boolean));
-    return Array.from(uniqueAreas).sort((a, b) => a.localeCompare(b));
+    return Array.from(uniqueAreas).sort((a, b) => {
+      const numA = Number((a || '').toString().replace(/\\D/g, '')) || 0;
+      const numB = Number((b || '').toString().replace(/\\D/g, '')) || 0;
+      if (numA !== numB) return numA - numB;
+      return a.localeCompare(b);
+    });
   }, [candidates]);
 
   // Sincronizar dropdown com cargo atual vindo do servidor
@@ -506,8 +561,8 @@ export function CandidateTable({
               </button>
             </div>
             {showPeritoAreas && (
-              <div className="mt-2 overflow-x-auto">
-                <div className="grid grid-flow-col auto-cols-[minmax(140px,1fr)] gap-2 min-w-full">
+              <div className="mt-2">
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-8 gap-2 w-full">
                   {Object.entries(stats.peritoAreas).map(([area, count]) => (
                     <div key={area} className="p-3 bg-yellow-400/5 border border-yellow-600/30 rounded flex flex-col items-center">
                       <p className="text-xs text-yellow-500">Área {area}</p>
@@ -562,19 +617,21 @@ export function CandidateTable({
                   ['Nome', 'nome', 'left'],
                   ['Área', 'area', 'center'],
                   ['Modalidade', 'modalidade', 'left'],
-                  ['Class. Geral', 'geral', 'center'],
-                  ['Class. Ampla', 'ampla', 'center'],
-                  ['Class. PPP', 'ppp', 'center'],
-                  ['Class. PCD', 'pcd', 'center'],
+                  showGeralCol ? ['Class. Geral', 'geral', 'center'] : null,
+                  showAmplaCol ? ['Class. Ampla', 'ampla', 'center'] : null,
+                  showPPPCol ? ['Class. PPP', 'ppp', 'center'] : null,
+                  showPCDCol ? ['Class. PCD', 'pcd', 'center'] : null,
                   ['Nota Total', 'notaTotal', 'center'],
                   ['Objetiva', 'notaObj', 'center'],
+                  ['Nota CB', 'notaCB', 'center'],
+                  ['Nota Esp.', 'notaEsp', 'center'],
                   ['Disc. Prov.', 'notaDiscProv', 'center'],
                   ['Disc. Final', 'notaDiscFinal', 'center'],
-                  ['TAF', '', 'center'],
-                  ['Exame Médico', '', 'center'],
+                  ['TAF', 'taf', 'center'],
+                  ['Exame Médico', 'exame', 'center'],
                   ['Psicotécnico', '', 'center'],
                   ['Situação', 'situacao', 'left'],
-                ].map(([label, field, align]) => {
+                ].filter(Boolean).map(([label, field, align]) => {
                   const isSortable = field !== '';
                   const active = sortField === field;
                   const dirIcon = active ? (sortDir === 'asc' ? '▲' : '▼') : '';
@@ -603,7 +660,15 @@ export function CandidateTable({
               </tr>
             </thead>
             <tbody className="divide-y divide-yellow-600/30">
-              {paginatedCandidates.map((candidate) => (
+              {paginatedCandidates.map((candidate) => {
+                const isAprovado = getDerivedStatus(candidate) === 'Aprovado';
+                const displayClassGeral =
+                  isAprovado && currentCargo === 'perito'
+                    ? peritoRankMap.get(candidate.id) ?? null
+                    : isAprovado
+                    ? candidate.classificacaoGeral
+                    : null;
+                return (
                 <tr 
                   key={candidate.id}
                   className="hover:bg-yellow-400/5 transition-colors"
@@ -616,28 +681,46 @@ export function CandidateTable({
                     </span>
                   </td>
                   <td className="px-3 py-2">
-                    <span className={`inline-flex px-2 py-0.5 rounded text-[11px] font-medium ${
-                      candidate.modalidade === 'Ampla' 
-                        ? 'bg-blue-500/20 text-blue-400 border border-blue-500/30'
-                        : candidate.modalidade === 'PPP'
-                        ? 'bg-purple-500/20 text-purple-400 border border-purple-500/30'
-                        : candidate.modalidade === 'PCD'
-                        ? 'bg-green-500/20 text-green-400 border border-green-500/30'
-                        : 'bg-orange-500/20 text-orange-400 border border-orange-500/30'
-                    }`}>
-                      {candidate.modalidade}
-                    </span>
+                    {(() => {
+                      const raw = (candidate as any).modalidadeOriginal ?? candidate.modalidade ?? 'Ampla';
+                      const upper = raw.toString().toUpperCase();
+                      const hasCombo = upper.includes('+') || upper.includes(' / ');
+                      const badgeClass =
+                        upper.includes('PCD')
+                          ? 'bg-green-500/20 text-green-400 border border-green-500/30'
+                          : upper.includes('PPP')
+                          ? 'bg-purple-500/20 text-purple-400 border border-purple-500/30'
+                          : upper.includes('AMPLA')
+                          ? 'bg-blue-500/20 text-blue-400 border border-blue-500/30'
+                          : 'bg-orange-500/20 text-orange-400 border border-orange-500/30';
+                      const comboClass = hasCombo ? 'bg-orange-500/20 text-orange-300 border border-orange-500/30' : badgeClass;
+                      return (
+                        <span className={`inline-flex px-2 py-0.5 rounded text-[11px] font-medium ${comboClass}`}>
+                          {raw}
+                        </span>
+                      );
+                    })()}
                   </td>
-                  <td className="px-3 py-2 text-center text-yellow-400 font-semibold text-sm">{candidate.classificacaoGeral}º</td>
-                  <td className="px-3 py-2 text-center text-yellow-400 text-sm">
-                    {candidate.classificacaoAmpla ? `${candidate.classificacaoAmpla}º` : '-'}
-                  </td>
-                  <td className="px-3 py-2 text-center text-yellow-400 text-sm">
-                    {candidate.classificacaoPPP ? `${candidate.classificacaoPPP}º` : '-'}
-                  </td>
-                  <td className="px-3 py-2 text-center text-yellow-400 text-sm">
-                    {candidate.classificacaoPCD ? `${candidate.classificacaoPCD}º` : '-'}
-                  </td>
+                  {showGeralCol && (
+                    <td className="px-3 py-2 text-center text-yellow-400 font-semibold text-sm">
+                      {displayClassGeral ? `${displayClassGeral}º` : '-'}
+                    </td>
+                  )}
+                  {showAmplaCol && (
+                    <td className="px-3 py-2 text-center text-yellow-400 text-sm">
+                      {isAprovado && candidate.classificacaoAmpla ? `${candidate.classificacaoAmpla}º` : '-'}
+                    </td>
+                  )}
+                  {showPPPCol && (
+                    <td className="px-3 py-2 text-center text-yellow-400 text-sm">
+                      {isAprovado && candidate.classificacaoPPP ? `${candidate.classificacaoPPP}º` : '-'}
+                    </td>
+                  )}
+                  {showPCDCol && (
+                    <td className="px-3 py-2 text-center text-yellow-400 text-sm">
+                      {isAprovado && candidate.classificacaoPCD ? `${candidate.classificacaoPCD}º` : '-'}
+                    </td>
+                  )}
                   <td className="px-3 py-2 text-center">
                     <span className="text-yellow-400 font-semibold text-sm">
                       {Number.isFinite(candidate.notaTotal) ? candidate.notaTotal.toFixed(2) : '0.00'}
@@ -647,6 +730,22 @@ export function CandidateTable({
                     <span className="text-yellow-300 font-semibold text-sm">
                       {(() => {
                         const val = (candidate as any).notaObjetiva ?? (candidate as any).nota_objetiva;
+                        return val !== undefined && val !== null ? Number(val).toFixed(2) : '-';
+                      })()}
+                    </span>
+                  </td>
+                  <td className="px-3 py-2 text-center">
+                    <span className="text-yellow-300 font-semibold text-sm">
+                      {(() => {
+                        const val = (candidate as any).notaCB;
+                        return val !== undefined && val !== null ? Number(val).toFixed(2) : '-';
+                      })()}
+                    </span>
+                  </td>
+                  <td className="px-3 py-2 text-center">
+                    <span className="text-yellow-300 font-semibold text-sm">
+                      {(() => {
+                        const val = (candidate as any).notaEsp;
                         return val !== undefined && val !== null ? Number(val).toFixed(2) : '-';
                       })()}
                     </span>
@@ -706,7 +805,8 @@ export function CandidateTable({
                     })()}
                   </td>
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </table>
         </div>
