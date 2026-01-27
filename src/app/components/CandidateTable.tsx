@@ -90,9 +90,11 @@ const phaseApproved = (v: any): boolean => {
 const getDerivedStatus = (c: any) => {
   const tafOk = phaseApproved(c.fases?.taf?.status ?? (c as any).taf);
   const exameOk = phaseApproved(c.fases?.examesMedicos?.status ?? (c as any).exame_medico);
+  const { hasPCD } = parseModalidade((c as any).modalidadeOriginal ?? c.modalidade as string);
+  const biopsicoOk = !hasPCD || intFlagToBool((c as any).biopisico) === true;
 
   // Nova regra: só depende de TAF e exame médico
-  if (tafOk && exameOk) return 'Aprovado';
+  if (tafOk && exameOk && biopsicoOk) return 'Aprovado';
   return 'Reprovado';
 };
 
@@ -142,7 +144,8 @@ export function CandidateTable({
         modalidadeFilter === 'Todos' ||
         (modalidadeFilter === 'Ampla' && hasAmpla && !hasPPP && !hasPCD) ||
         (modalidadeFilter === 'PPP' && hasPPP) ||
-        (modalidadeFilter === 'PCD' && hasPCD);
+        (modalidadeFilter === 'PCD' && hasPCD) ||
+        (modalidadeFilter === 'Subjudice' && intFlagToBool((candidate as any).subjudice) === true);
 
       const derivedStatus = getDerivedStatus(candidate);
       const matchesSituacao = situacaoFilter === 'Todos' || derivedStatus === situacaoFilter;
@@ -448,6 +451,7 @@ export function CandidateTable({
               <option value="Ampla">Ampla</option>
               <option value="PPP">PPP</option>
               <option value="PCD">PCD</option>
+              <option value="Subjudice">Subjudice</option>
             </select>
           </div>
 

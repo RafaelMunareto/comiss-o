@@ -146,7 +146,7 @@ const baseQuery = (table) => `
       (to_jsonb(src) ->> 'sub_judice')::int AS sub_judice,
       (to_jsonb(src) ->> 'biopsico')::int AS biopsico,
       (to_jsonb(src) ->> 'biopisico')::int AS biopisico,
-      (to_jsonb(src) ->> 'gestante')::int AS gestante,
+      COALESCE((to_jsonb(src) ->> 'gestante')::int, src.gestante::int) AS gestante,
       COALESCE(
         (to_jsonb(src) ->> 'nota_discursiva_final')::numeric,
         (to_jsonb(src) ->> 'nota_discursiva_provisoria')::numeric,
@@ -415,8 +415,11 @@ const mapRow = (row, config) => {
   const exameVal = exameValRaw === undefined || exameValRaw === null ? null : Number(exameValRaw);
   const falhaTaf = !Number.isFinite(tafVal) || tafVal === 0;
   const falhaExame = !Number.isFinite(exameVal) || exameVal === 0;
+  // PCD precisa de biopsico = 1; caso contrário reprova
+  const falhaBiopsico =
+    hasPCD && (biopisicoVal === null || biopisicoVal === undefined || Number(biopisicoVal) !== 1);
   // Situação agora depende apenas de TAF e exame (sem filtro de nota discursiva)
-  const situacaoCalc = !falhaTaf && !falhaExame ? 'Aprovado' : 'Reprovado';
+  const situacaoCalc = !falhaTaf && !falhaExame && !falhaBiopsico ? 'Aprovado' : 'Reprovado';
 
   // Se reprovado, remove posições de classificação para não ranquear
   // Mantém classificação geral original mesmo para reprovados (para não comprimir a numeração)

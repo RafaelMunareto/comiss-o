@@ -72,7 +72,7 @@ const baseQuery = (table) => `
       (to_jsonb(src) ->> 'sub_judice')::int AS sub_judice,
       (to_jsonb(src) ->> 'biopsico')::int AS biopsico,
       (to_jsonb(src) ->> 'biopisico')::int AS biopisico,
-      (to_jsonb(src) ->> 'gestante')::int AS gestante,
+      COALESCE((to_jsonb(src) ->> 'gestante')::int, src.gestante::int) AS gestante,
       (to_jsonb(src) ->> 'subjudice')::int AS subjudice,
       (to_jsonb(src) ->> 'biopisico')::int AS biopisico,
       COALESCE(
@@ -341,8 +341,8 @@ const mapRow = (row, config) => {
       const exameVal = exameValRaw === undefined || exameValRaw === null ? null : Number(exameValRaw);
       const falhaTaf = !Number.isFinite(tafVal) || tafVal === 0;
       const falhaExame = !Number.isFinite(exameVal) || exameVal === 0;
-      // Situação agora depende apenas de TAF e exame (sem filtro de nota discursiva)
-      return !falhaTaf && !falhaExame ? 'Aprovado' : 'Reprovado';
+      const falhaBiopsico = hasPCD && (biopisicoVal === null || biopisicoVal === undefined || Number(biopisicoVal) !== 1);
+      return !falhaTaf && !falhaExame && !falhaBiopsico ? 'Aprovado' : 'Reprovado';
     })(),
     situacaoFinal: (() => {
       const tafValRaw = row.taf;
@@ -351,7 +351,8 @@ const mapRow = (row, config) => {
       const exameVal = exameValRaw === undefined || exameValRaw === null ? null : Number(exameValRaw);
       const falhaTaf = !Number.isFinite(tafVal) || tafVal === 0;
       const falhaExame = !Number.isFinite(exameVal) || exameVal === 0;
-      return !falhaTaf && !falhaExame ? 'Aprovado' : 'Reprovado';
+      const falhaBiopsico = hasPCD && (biopisicoVal === null || biopisicoVal === undefined || Number(biopisicoVal) !== 1);
+      return !falhaTaf && !falhaExame && !falhaBiopsico ? 'Aprovado' : 'Reprovado';
     })(),
     fases: {
       objetiva: { status: 'Aprovado', nota: Number(row.nota_objetiva ?? 0) },
