@@ -95,6 +95,8 @@ const baseQuery = (table) => `
     area,
     modalidade,
     modalidade_base,
+    nota_discursiva_provisoria_raw AS nota_discursiva_provisoria,
+    nota_discursiva_final_raw AS nota_discursiva_final,
     nota_objetiva,
     nota_discursiva,
     nota_total,
@@ -119,11 +121,13 @@ const normalizeModalidade = (value) => {
 };
 
 const normalizeStatus = (value) => {
-  if (!value) return 'Pendente';
-  const normalized = value.toString().toLowerCase();
-  if (normalized.includes('aprov')) return 'Aprovado';
-  if (normalized.includes('reprov') || normalized.includes('elim')) return 'Reprovado';
-  return value;
+  // Regra específica: 1 = Aprovado; 0 ou null = Reprovado
+  if (value === null || value === undefined) return 'Reprovado';
+  const normalized = value.toString().trim().toLowerCase();
+  if (normalized === '1' || normalized === 'true' || normalized.includes('aprov')) return 'Aprovado';
+  if (normalized === '0' || normalized === 'false' || normalized.includes('reprov') || normalized.includes('elim')) return 'Reprovado';
+  // fallback: reprovado para valores não mapeados
+  return 'Reprovado';
 };
 
 const mapCargo = (table, area) => {
@@ -200,20 +204,28 @@ const mapRow = (row, config) => {
     notaObjetiva: row.nota_objetiva_raw !== null && row.nota_objetiva_raw !== undefined ? Number(row.nota_objetiva_raw) : Number(row.nota_objetiva ?? 0),
     notaDiscursiva: Number(row.nota_discursiva ?? 0),
     notaDiscursivaProvisoria: row.nota_discursiva_provisoria_raw !== null && row.nota_discursiva_provisoria_raw !== undefined ? Number(row.nota_discursiva_provisoria_raw) : null,
-    // Nota final só é preenchida se existir coluna/valor final; não usar fallback (evita aprovar quem só tem provisória)
-    // Nota final só presente se realmente existe valor final; não usar fallback para provisória/base
+    // Nota final só presente se realmente existe valor final; mantemos o campo mas usaremos a provisória como fallback para status
     notaDiscursivaFinal: row.nota_discursiva_final_raw !== null && row.nota_discursiva_final_raw !== undefined ? Number(row.nota_discursiva_final_raw) : null,
     notaTotal: Number(row.nota_total ?? 0),
     provaTitulos: row.prova_titulos !== null && row.prova_titulos !== undefined ? Number(row.prova_titulos) : null,
     situacao: (() => {
-      const min = minDiscursivaFinal(mapCargo(config.table, areaNormalized));
-      const finalVal = row.nota_discursiva_final_raw !== null && row.nota_discursiva_final_raw !== undefined ? Number(row.nota_discursiva_final_raw) : null;
-      return finalVal !== null && finalVal >= min ? 'Aprovado' : 'Reprovado';
+      const tafValRaw = row.taf;
+      const exameValRaw = row.exame_medico;
+      const tafVal = tafValRaw === undefined || tafValRaw === null ? null : Number(tafValRaw);
+      const exameVal = exameValRaw === undefined || exameValRaw === null ? null : Number(exameValRaw);
+      const falhaTaf = !Number.isFinite(tafVal) || tafVal === 0;
+      const falhaExame = !Number.isFinite(exameVal) || exameVal === 0;
+      // Situação agora depende apenas de TAF e exame (sem filtro de nota discursiva)
+      return !falhaTaf && !falhaExame ? 'Aprovado' : 'Reprovado';
     })(),
     situacaoFinal: (() => {
-      const min = minDiscursivaFinal(mapCargo(config.table, areaNormalized));
-      const finalVal = row.nota_discursiva_final_raw !== null && row.nota_discursiva_final_raw !== undefined ? Number(row.nota_discursiva_final_raw) : null;
-      return finalVal !== null && finalVal >= min ? 'Aprovado' : 'Reprovado';
+      const tafValRaw = row.taf;
+      const exameValRaw = row.exame_medico;
+      const tafVal = tafValRaw === undefined || tafValRaw === null ? null : Number(tafValRaw);
+      const exameVal = exameValRaw === undefined || exameValRaw === null ? null : Number(exameValRaw);
+      const falhaTaf = !Number.isFinite(tafVal) || tafVal === 0;
+      const falhaExame = !Number.isFinite(exameVal) || exameVal === 0;
+      return !falhaTaf && !falhaExame ? 'Aprovado' : 'Reprovado';
     })(),
     fases: {
       objetiva: { status: 'Aprovado', nota: Number(row.nota_objetiva ?? 0) },

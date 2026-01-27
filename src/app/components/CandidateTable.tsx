@@ -16,12 +16,19 @@ interface Props {
 }
 
 const StatusIcon = ({ status }: { status: boolean | null }) => {
-  if (status === true) {
-    return <CheckCircle2 className="w-4 h-4 text-green-500" />;
-  } else if (status === null) {
-    return <XCircle className="w-4 h-4 text-red-500" />;
-  }
+  if (status === true) return <CheckCircle2 className="w-4 h-4 text-green-500" />;
+  if (status === null) return <XCircle className="w-4 h-4 text-red-500" />;
   return <Minus className="w-4 h-4 text-zinc-600" />;
+};
+
+// Converte valores (string/number) para status booleano do TAF/Exame: 1/aprovado => true, 0/null/reprovado => null
+const phaseToBool = (value: any): boolean | null => {
+  if (value === null || value === undefined) return null;
+  const normalized = value.toString().trim().toLowerCase();
+  if (normalized === '1' || normalized === 'true' || normalized.includes('aprov')) return true;
+  if (normalized === '0' || normalized === 'false' || normalized.includes('reprov') || normalized.includes('elim')) return null;
+  // valores não mapeados: considerar reprovado para ser conservador
+  return null;
 };
 
 const fmt = (n: number) => Number(n || 0).toLocaleString('pt-BR');
@@ -51,11 +58,24 @@ const minDiscursivaFinal = (cargo: string | undefined | null) => {
   return 10;
 };
 
+const phaseApproved = (v: any): boolean => {
+  if (v === undefined || v === null) return false;
+  if (typeof v === 'boolean') return v;
+  const normalized = v.toString().trim().toLowerCase();
+  if (normalized === '1' || normalized === 'true') return true;
+  if (normalized.includes('aprov')) return true;
+  const num = Number(normalized);
+  if (Number.isFinite(num) && num !== 0) return true;
+  return false;
+};
+
 const getDerivedStatus = (c: any) => {
-  const finalVal = toNumberOrNull(c.notaDiscursivaFinal ?? (c as any).nota_discursiva_final);
-  const min = minDiscursivaFinal(c.cargo);
-  // Aprovado somente se houver nota final e ela atingir o mínimo exigido
-  return finalVal !== null && finalVal >= min ? 'Aprovado' : 'Reprovado';
+  const tafOk = phaseApproved(c.fases?.taf?.status ?? (c as any).taf);
+  const exameOk = phaseApproved(c.fases?.examesMedicos?.status ?? (c as any).exame_medico);
+
+  // Nova regra: só depende de TAF e exame médico
+  if (tafOk && exameOk) return 'Aprovado';
+  return 'Reprovado';
 };
 
 export function CandidateTable({
@@ -657,23 +677,22 @@ export function CandidateTable({
                   </td>
                   <td className="px-3 py-2">
                     <div className="flex justify-center">
-                      <StatusIcon status={candidate.fases?.taf?.status || (candidate as any).taf || 'Pendente'} />
+                      <StatusIcon status={phaseToBool(candidate.fases?.taf?.status ?? (candidate as any).taf)} />
                     </div>
                   </td>
                   <td className="px-3 py-2">
                     <div className="flex justify-center">
-                      <StatusIcon status={candidate.fases?.examesMedicos?.status || (candidate as any).exame_medico || 'Pendente'} />
+                      <StatusIcon status={phaseToBool(candidate.fases?.examesMedicos?.status ?? (candidate as any).exame_medico)} />
                     </div>
                   </td>
                   <td className="px-3 py-2">
                     <div className="flex justify-center">
-                      <StatusIcon status={candidate.fases?.psicotecnico?.status || (candidate as any).psicotecnico || 'Pendente'} />
+                      <StatusIcon status={phaseToBool(candidate.fases?.psicotecnico?.status ?? (candidate as any).psicotecnico)} />
                     </div>
                   </td>
                   <td className="px-3 py-2">
                     {(() => {
-                      const discFinal = (candidate as any).notaDiscursivaFinal ?? (candidate as any).nota_discursiva_final;
-                      const statusLabel = discFinal === null ? 'Reprovado' : (candidate.situacao || 'Aprovado');
+                      const statusLabel = getDerivedStatus(candidate);
                       const isAprov = statusLabel === 'Aprovado';
                       return (
                         <span className={`inline-flex px-2 py-0.5 rounded text-[11px] font-medium ${

@@ -197,11 +197,13 @@ const normalizeModalidade = (value) => {
 };
 
 const normalizeStatus = (value) => {
-  if (!value) return 'Pendente';
-  const normalized = value.toString().toLowerCase();
-  if (normalized.includes('aprov')) return 'Aprovado';
-  if (normalized.includes('reprov') || normalized.includes('elim')) return 'Reprovado';
-  return value;
+  // Regra específica: 1 = Aprovado; 0 ou null = Reprovado
+  if (value === null || value === undefined) return 'Reprovado';
+  const normalized = value.toString().trim().toLowerCase();
+  if (normalized === '1' || normalized === 'true' || normalized.includes('aprov')) return 'Aprovado';
+  if (normalized === '0' || normalized === 'false' || normalized.includes('reprov') || normalized.includes('elim')) return 'Reprovado';
+  // fallback: se não reconheceu, considera reprovado para ser conservador
+  return 'Reprovado';
 };
 
 const mapCargo = (table, area) => {
@@ -272,8 +274,18 @@ const mapRow = (row, config) => {
     return val !== null && val !== undefined ? Number(val) : null;
   })();
 
-  const minFinal = minDiscursivaFinal(mapCargo(config.table, areaNormalized));
-  const situacaoCalc = notaDiscursivaFinalVal !== null && notaDiscursivaFinalVal >= minFinal ? 'Aprovado' : 'Reprovado';
+  // Usa nota final quando existe, senão provisória, para decidir aprovação
+  const notaDiscursivaParaStatus = notaDiscursivaFinalVal ?? notaDiscursivaProvisoriaVal;
+
+  // Aprova TAF/exame se valor é numérico finito e diferente de 0; caso contrário reprova
+  const tafValRaw = row.taf;
+  const exameValRaw = row.exame_medico;
+  const tafVal = tafValRaw === undefined || tafValRaw === null ? null : Number(tafValRaw);
+  const exameVal = exameValRaw === undefined || exameValRaw === null ? null : Number(exameValRaw);
+  const falhaTaf = !Number.isFinite(tafVal) || tafVal === 0;
+  const falhaExame = !Number.isFinite(exameVal) || exameVal === 0;
+  // Situação agora depende apenas de TAF e exame (sem filtro de nota discursiva)
+  const situacaoCalc = !falhaTaf && !falhaExame ? 'Aprovado' : 'Reprovado';
 
   // Se reprovado, remove posições de classificação para não ranquear
   const classificacaoGeralVal = situacaoCalc === 'Aprovado' ? row.classificacao_geral : null;
