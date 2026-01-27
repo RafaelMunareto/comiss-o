@@ -207,12 +207,12 @@ export function CandidateTable({
     (currentPage - 1) * pageSize + pageSize
   );
 
-  // Rank perito por área (apenas aprovados, por notaTotal desc, depois notaObjetiva, depois nome)
+  // Rank perito por área (apenas aprovados) usando o conjunto completo para não mudar com a busca
   const peritoRankMap = useMemo(() => {
     if (currentCargo !== 'perito') return new Map<number, number>();
     const map = new Map<number, number>();
     const groups = new Map<string, Candidate[]>();
-    filteredCandidates.forEach((c) => {
+    candidates.forEach((c) => {
       const key = c.area ? String(c.area) : 'Sem área';
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key)!.push(c);
@@ -232,7 +232,7 @@ export function CandidateTable({
       });
     });
     return map;
-  }, [currentCargo, filteredCandidates, getDerivedStatus]);
+  }, [currentCargo, candidates, getDerivedStatus]);
 
   const areas = useMemo(() => {
     const uniqueAreas = new Set(candidates.map(c => c.area).filter(Boolean));
