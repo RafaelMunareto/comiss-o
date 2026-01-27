@@ -65,6 +65,9 @@ const baseQuery = (table) => `
       (to_jsonb(src) ->> 'nota_discursiva_final')::numeric AS nota_discursiva_final_raw,
       (to_jsonb(src) ->> 'nota_cb')::numeric AS nota_cb,
       (to_jsonb(src) ->> 'nota_esp')::numeric AS nota_esp,
+      (to_jsonb(src) ->> 'nota_espe')::numeric AS nota_espe,
+      (to_jsonb(src) ->> 'nu_cb')::numeric AS nu_cb,
+      (to_jsonb(src) ->> 'nu_esp')::numeric AS nu_esp,
       COALESCE(
         (to_jsonb(src) ->> 'nota_discursiva_final')::numeric,
         (to_jsonb(src) ->> 'nota_discursiva_provisoria')::numeric,
@@ -97,6 +100,8 @@ const baseQuery = (table) => `
     area,
     modalidade,
     modalidade_base,
+    nota_cb,
+    nota_esp,
     nota_discursiva_provisoria_raw AS nota_discursiva_provisoria,
     nota_discursiva_final_raw AS nota_discursiva_final,
     nota_objetiva,
@@ -120,6 +125,18 @@ const normalizeModalidade = (value) => {
   if (normalized.includes('ppp')) return 'PPP';
   if (normalized.includes('pcd')) return 'PCD';
   return 'Ampla';
+};
+
+// Retorna flags de modalidade (suporta combinações tipo "PPP+Ampla")
+const parseModalidade = (value) => {
+  const normalized = (value || 'Ampla').toString().toUpperCase();
+  const parts = normalized.split(/[+/]/).map((p) => p.trim()).filter(Boolean);
+  const set = new Set(parts);
+  return {
+    hasAmpla: set.has('AMPLA'),
+    hasPPP: set.has('PPP'),
+    hasPCD: set.has('PCD'),
+  };
 };
 
 const normalizeStatus = (value) => {
@@ -167,6 +184,8 @@ const recalcPeritoRanks = (rows) => {
 
   const sortFn = (a, b) => {
     if (b.notaTotal !== a.notaTotal) return b.notaTotal - a.notaTotal;
+    if ((b.notaEsp ?? 0) !== (a.notaEsp ?? 0)) return (b.notaEsp ?? 0) - (a.notaEsp ?? 0);
+    if ((b.notaCB ?? 0) !== (a.notaCB ?? 0)) return (b.notaCB ?? 0) - (a.notaCB ?? 0);
     if ((b.notaObjetiva ?? 0) !== (a.notaObjetiva ?? 0)) return (b.notaObjetiva ?? 0) - (a.notaObjetiva ?? 0);
     return (a.nome || '').localeCompare(b.nome || '');
   };
@@ -226,7 +245,16 @@ const minDiscursivaFinal = (cargo) => {
 
 const mapRow = (row, config) => {
   const modalidadeBase = normalizeModalidade(row.modalidade);
-  const areaNormalized = config.table === 'perito_pf' ? normalizeArea(row.area) : row.area;
+ const areaNormalized = config.table === 'perito_pf' ? normalizeArea(row.area) : row.area;
+  const { hasAmpla, hasPPP, hasPCD } = parseModalidade(row.modalidade);
+  const notaCBVal = (() => {
+    const val = row.nota_cb;
+    return val !== null && val !== undefined ? Number(val) : null;
+  })();
+  const notaEspVal = (() => {
+    const val = row.nota_esp;
+    return val !== null && val !== undefined ? Number(val) : null;
+  })();
   const classificacaoModalidade =
     modalidadeBase === 'Ampla'
       ? row.classificacao_ampla
@@ -280,8 +308,8 @@ const mapRow = (row, config) => {
     notaDiscursivaProvisoria: row.nota_discursiva_provisoria_raw !== null && row.nota_discursiva_provisoria_raw !== undefined ? Number(row.nota_discursiva_provisoria_raw) : null,
     // Nota final só presente se realmente existe valor final; mantemos o campo mas usaremos a provisória como fallback para status
     notaDiscursivaFinal: row.nota_discursiva_final_raw !== null && row.nota_discursiva_final_raw !== undefined ? Number(row.nota_discursiva_final_raw) : null,
-    notaCB: row.nota_cb !== null && row.nota_cb !== undefined ? Number(row.nota_cb) : null,
-    notaEsp: row.nota_esp !== null && row.nota_esp !== undefined ? Number(row.nota_esp) : null,
+    notaCB: notaCBVal,
+    notaEsp: notaEspVal,
     notaTotal: Number(row.nota_total ?? 0),
     provaTitulos: row.prova_titulos !== null && row.prova_titulos !== undefined ? Number(row.prova_titulos) : null,
     situacao: (() => {

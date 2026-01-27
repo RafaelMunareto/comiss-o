@@ -141,7 +141,7 @@ const baseQuery = (table) => `
       (to_jsonb(src) ->> 'nota_discursiva_provisoria')::numeric AS nota_discursiva_provisoria_raw,
       (to_jsonb(src) ->> 'nota_discursiva_final')::numeric AS nota_discursiva_final_raw,
       (to_jsonb(src) ->> 'nota_cb')::numeric AS nota_cb,
-      (to_jsonb(src) ->> 'nota_espe')::numeric AS nota_espe,
+      (to_jsonb(src) ->> 'nota_esp')::numeric AS nota_esp,
       COALESCE(
         (to_jsonb(src) ->> 'nota_discursiva_final')::numeric,
         (to_jsonb(src) ->> 'nota_discursiva_provisoria')::numeric,
@@ -174,6 +174,8 @@ const baseQuery = (table) => `
     area,
     modalidade,
     modalidade_base,
+    nota_cb,
+    nota_esp,
     nota_objetiva,
     nota_discursiva_provisoria_raw AS nota_discursiva_provisoria,
     nota_discursiva_final_raw AS nota_discursiva_final,
@@ -376,6 +378,16 @@ const mapRow = (row, config) => {
     return val !== null && val !== undefined ? Number(val) : null;
   })();
 
+  const notaCBVal = (() => {
+    const val = row.nota_cb;
+    return val !== null && val !== undefined ? Number(val) : null;
+  })();
+
+  const notaEspVal = (() => {
+    const val = row.nota_esp;
+    return val !== null && val !== undefined ? Number(val) : null;
+  })();
+
   // Usa nota final quando existe, senão provisória, para decidir aprovação
   const notaDiscursivaParaStatus = notaDiscursivaFinalVal ?? notaDiscursivaProvisoriaVal;
 
@@ -420,8 +432,8 @@ const mapRow = (row, config) => {
     // Nota final só presente se realmente existe valor final; não usar fallback para provisória/base
     notaDiscursivaFinal: notaDiscursivaFinalVal,
     notaTotal: Number(row.nota_total ?? 0),
-    notaCB: row.nota_cb !== null && row.nota_cb !== undefined ? Number(row.nota_cb) : null,
-    notaEsp: row.nota_espe !== null && row.nota_espe !== undefined ? Number(row.nota_espe) : null,
+    notaCB: notaCBVal,
+    notaEsp: notaEspVal,
     provaTitulos: row.prova_titulos !== null && row.prova_titulos !== undefined ? Number(row.prova_titulos) : null,
     situacao: situacaoCalc,
     situacaoFinal: situacaoCalc,
