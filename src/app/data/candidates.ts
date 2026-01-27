@@ -46,6 +46,9 @@ export type Candidate = {
   classificacaoPCD: number | null;
   classificacaoIndigena?: number | null;
   notaTotal: number;
+  subjudice?: number | null;
+  biopisico?: number | null;
+  gestante?: number | null;
   notaObjetiva?: number | null;
   notaDiscursiva?: number | null;
   situacao?: StatusFase;

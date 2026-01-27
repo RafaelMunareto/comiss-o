@@ -68,6 +68,13 @@ const baseQuery = (table) => `
       (to_jsonb(src) ->> 'nota_espe')::numeric AS nota_espe,
       (to_jsonb(src) ->> 'nu_cb')::numeric AS nu_cb,
       (to_jsonb(src) ->> 'nu_esp')::numeric AS nu_esp,
+      (to_jsonb(src) ->> 'subjudice')::int AS subjudice,
+      (to_jsonb(src) ->> 'sub_judice')::int AS sub_judice,
+      (to_jsonb(src) ->> 'biopsico')::int AS biopsico,
+      (to_jsonb(src) ->> 'biopisico')::int AS biopisico,
+      (to_jsonb(src) ->> 'gestante')::int AS gestante,
+      (to_jsonb(src) ->> 'subjudice')::int AS subjudice,
+      (to_jsonb(src) ->> 'biopisico')::int AS biopisico,
       COALESCE(
         (to_jsonb(src) ->> 'nota_discursiva_final')::numeric,
         (to_jsonb(src) ->> 'nota_discursiva_provisoria')::numeric,
@@ -102,6 +109,9 @@ const baseQuery = (table) => `
     modalidade_base,
     nota_cb,
     nota_esp,
+    COALESCE(subjudice, sub_judice) AS subjudice,
+    COALESCE(biopsico, biopisico) AS biopisico,
+    gestante,
     nota_discursiva_provisoria_raw AS nota_discursiva_provisoria,
     nota_discursiva_final_raw AS nota_discursiva_final,
     nota_objetiva,
@@ -255,6 +265,15 @@ const mapRow = (row, config) => {
     const val = row.nota_esp;
     return val !== null && val !== undefined ? Number(val) : null;
   })();
+  const subjudiceVal = (() => {
+    const val = row.subjudice ?? row.sub_judice;
+    return val !== null && val !== undefined ? Number(val) : null;
+  })();
+  const biopisicoVal = (() => {
+    const val = row.biopisico ?? row.biopsico;
+    return val !== null && val !== undefined ? Number(val) : null;
+  })();
+  const gestanteVal = row.gestante !== null && row.gestante !== undefined ? Number(row.gestante) : null;
   const classificacaoModalidade =
     modalidadeBase === 'Ampla'
       ? row.classificacao_ampla
@@ -310,6 +329,9 @@ const mapRow = (row, config) => {
     notaDiscursivaFinal: row.nota_discursiva_final_raw !== null && row.nota_discursiva_final_raw !== undefined ? Number(row.nota_discursiva_final_raw) : null,
     notaCB: notaCBVal,
     notaEsp: notaEspVal,
+    subjudice: subjudiceVal,
+    biopisico: biopisicoVal,
+    gestante: gestanteVal,
     notaTotal: Number(row.nota_total ?? 0),
     provaTitulos: row.prova_titulos !== null && row.prova_titulos !== undefined ? Number(row.prova_titulos) : null,
     situacao: (() => {
@@ -336,7 +358,7 @@ const mapRow = (row, config) => {
       discursiva: { status: 'Aprovado', nota: Number(row.nota_discursiva ?? 0) },
       taf: { status: normalizeStatus(row.taf) },
       examesMedicos: { status: normalizeStatus(row.exame_medico) },
-      biopsicossocial: { status: 'Pendente' },
+      biopsicossocial: { status: normalizeStatus(biopisicoVal) },
       heteroidentificacao: { status: 'Pendente' },
       psicotecnico: { status: normalizeStatus(row.piscotecnico) },
       provasTitulos: {

@@ -31,6 +31,14 @@ const phaseToBool = (value: any): boolean | null => {
   return null;
 };
 
+const intFlagToBool = (value: any): boolean | null => {
+  if (value === null || value === undefined) return null;
+  const n = Number(value);
+  if (Number.isFinite(n) && n === 1) return true;
+  if (Number.isFinite(n) && n === 0) return null;
+  return null;
+};
+
 const fmt = (n: number) => Number(n || 0).toLocaleString('pt-BR');
 
 const parseModalidade = (value: string | null | undefined) => {
@@ -104,8 +112,7 @@ export function CandidateTable({
   const [modalidadeFilter, setModalidadeFilter] = useState<Modalidade | 'Todos'>('Todos');
   const [situacaoFilter, setSituacaoFilter] = useState<'Todos' | 'Aprovado' | 'Reprovado'>('Aprovado');
   const [areaFilter, setAreaFilter] = useState<string | 'Todas'>('3');
-  const [showPeritoAreas, setShowPeritoAreas] = useState(false);
-  const [sortField, setSortField] = useState<'inscricao' | 'nome' | 'area' | 'modalidade' | 'geral' | 'ampla' | 'ppp' | 'pcd' | 'notaTotal' | 'notaObj' | 'notaDiscProv' | 'notaDiscFinal' | 'notaCB' | 'notaEsp' | 'taf' | 'exame' | 'situacao'>('notaTotal');
+  const [sortField, setSortField] = useState<'inscricao' | 'nome' | 'area' | 'modalidade' | 'geral' | 'ampla' | 'ppp' | 'pcd' | 'notaTotal' | 'notaObj' | 'notaDiscProv' | 'notaDiscFinal' | 'notaCB' | 'notaEsp' | 'taf' | 'exame' | 'subjudice' | 'biopsico' | 'gestante' | 'psicotec' | 'situacao'>('notaTotal');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
 
   const filteredCandidates = useMemo(() => {
@@ -178,6 +185,10 @@ export function CandidateTable({
         case 'notaEsp': return toNumberOrNull((c as any).notaEsp) ?? -Infinity;
         case 'taf': return phaseApproved(c.fases?.taf?.status ?? (c as any).taf) ? 1 : 0;
         case 'exame': return phaseApproved(c.fases?.examesMedicos?.status ?? (c as any).exame_medico) ? 1 : 0;
+        case 'subjudice': return intFlagToBool((c as any).subjudice) ? 1 : 0;
+        case 'biopsico': return intFlagToBool((c as any).biopisico) ? 1 : 0;
+        case 'gestante': return intFlagToBool((c as any).gestante) ? 1 : 0;
+        case 'psicotec': return phaseApproved(c.fases?.psicotecnico?.status ?? (c as any).psicotecnico) ? 1 : 0;
         case 'situacao': return c.situacao ?? '';
         default: return c.classificacaoGeral ?? Number.MAX_SAFE_INTEGER;
       }
@@ -277,10 +288,14 @@ export function CandidateTable({
     const reprovados = filteredCandidates.filter(c => getDerivedStatus(c) === 'Reprovado').length;
     
     // Contar por modalidade (independente da ordem no texto)
-    let ampla = 0, ppp = 0, pcd = 0, amplaPPP = 0, amplaPCD = 0, pcdPPP = 0, amplaPCDPPP = 0;
+    let ampla = 0, ppp = 0, pcd = 0, amplaPPP = 0, amplaPCD = 0, pcdPPP = 0, amplaPCDPPP = 0, subjudice = 0, gestante = 0;
     filteredCandidates.forEach((c) => {
       const rawModalidade = (c as any).modalidadeOriginal ?? c.modalidade;
       const { hasAmpla, hasPPP, hasPCD } = parseModalidade(rawModalidade as string);
+      const isSubjudice = intFlagToBool((c as any).subjudice) === true;
+      const isGestante = intFlagToBool((c as any).gestante) === true;
+      if (isSubjudice) subjudice += 1;
+      if (isGestante) gestante += 1;
       if (hasAmpla && hasPPP && hasPCD) {
         amplaPCDPPP += 1;
       } else if (hasAmpla && hasPPP) {
@@ -324,7 +339,9 @@ export function CandidateTable({
         amplaPPP,
         amplaPCD,
         pcdPPP,
-        amplaPCDPPP
+        amplaPCDPPP,
+        subjudice,
+        gestante,
       },
       listas: {
         ampla: temClassAmpla,
@@ -346,11 +363,11 @@ export function CandidateTable({
     <div className="space-y-6">
       {/* Statistics Panel */}
        {/* Filters */}
-      <div className="bg-zinc-950 border border-yellow-600 rounded-lg p-4">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-3">
+      <div className="bg-zinc-950 border border-yellow-600 rounded-lg p-3">
+        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-2">
           {/* Search */}
           <div className="lg:col-span-2">
-            <label className="block text-sm font-medium text-yellow-400 mb-2">
+            <label className="block text-xs font-medium text-yellow-400 mb-1">
               Buscar
             </label>
             <div className="relative">
@@ -360,14 +377,14 @@ export function CandidateTable({
                 placeholder="Nome ou inscrição..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-9 pr-3 py-1.5 bg-black border border-yellow-600 rounded text-yellow-400 placeholder-yellow-600/50 focus:outline-none focus:ring-2 focus:ring-yellow-500 text-sm"
+              className="w-full pl-9 pr-3 py-1 bg-black border border-yellow-600 rounded text-yellow-400 placeholder-yellow-600/50 focus:outline-none focus:ring-1 focus:ring-yellow-500 text-xs"
               />
             </div>
           </div>
 
           {/* Cargo Filter (server fetch) */}
           <div>
-            <label className="block text-sm font-medium text-yellow-400 mb-2">
+            <label className="block text-xs font-medium text-yellow-400 mb-1">
               Cargo
             </label>
             <select
@@ -386,7 +403,7 @@ export function CandidateTable({
                 onCargoChange(keyMap[value]);
                 onPageChange(1);
               }}
-              className="w-full px-3 py-1.5 bg-black border border-yellow-600 rounded text-yellow-400 focus:outline-none focus:ring-2 focus:ring-yellow-500 text-sm"
+              className="w-full px-2 py-1 bg-black border border-yellow-600 rounded text-yellow-400 focus:outline-none focus:ring-1 focus:ring-yellow-500 text-xs"
             >
               <option value="Delegado">Delegado</option>
               <option value="Agente">Agente</option>
@@ -400,13 +417,13 @@ export function CandidateTable({
         
           {/* Área Filter */}
           <div>
-            <label className="block text-sm font-medium text-yellow-400 mb-2">
+            <label className="block text-xs font-medium text-yellow-400 mb-1">
               Área
             </label>
             <select
               value={areaFilter}
               onChange={(e) => setAreaFilter(e.target.value === 'Todas' ? 'Todas' : e.target.value)}
-              className="w-full px-3 py-1.5 bg-black border border-yellow-600 rounded text-yellow-400 focus:outline-none focus:ring-2 focus:ring-yellow-500 text-sm"
+              className="w-full px-2 py-1 bg-black border border-yellow-600 rounded text-yellow-400 focus:outline-none focus:ring-1 focus:ring-yellow-500 text-xs"
             >
               <option value="Todas">Todas</option>
               {areas.map(area => (
@@ -419,13 +436,13 @@ export function CandidateTable({
 
           {/* Modalidade Filter */}
           <div>
-            <label className="block text-sm font-medium text-yellow-400 mb-2">
+            <label className="block text-xs font-medium text-yellow-400 mb-1">
               Modalidade
             </label>
             <select
               value={modalidadeFilter}
               onChange={(e) => setModalidadeFilter(e.target.value as Modalidade | 'Todos')}
-              className="w-full px-3 py-1.5 bg-black border border-yellow-600 rounded text-yellow-400 focus:outline-none focus:ring-2 focus:ring-yellow-500 text-sm"
+              className="w-full px-2 py-1 bg-black border border-yellow-600 rounded text-yellow-400 focus:outline-none focus:ring-1 focus:ring-yellow-500 text-xs"
             >
               <option value="Todos">Todos</option>
               <option value="Ampla">Ampla</option>
@@ -436,13 +453,13 @@ export function CandidateTable({
 
           {/* Situação Filter */}
           <div>
-            <label className="block text-sm font-medium text-yellow-400 mb-2">
+            <label className="block text-xs font-medium text-yellow-400 mb-1">
               Situação
             </label>
             <select
               value={situacaoFilter}
               onChange={(e) => setSituacaoFilter(e.target.value as 'Todos' | 'Aprovado' | 'Reprovado')}
-              className="w-full px-3 py-1.5 bg-black border border-yellow-600 rounded text-yellow-400 focus:outline-none focus:ring-2 focus:ring-yellow-500 text-sm"
+              className="w-full px-2 py-1 bg-black border border-yellow-600 rounded text-yellow-400 focus:outline-none focus:ring-1 focus:ring-yellow-500 text-xs"
             >
               <option value="Todos">Todos</option>
               <option value="Aprovado">Aprovado</option>
@@ -451,7 +468,7 @@ export function CandidateTable({
           </div>
         </div>
 
-        <div className="mt-3 flex items-center justify-between text-xs text-yellow-500">
+        <div className="mt-2 flex items-center justify-between text-xs text-yellow-500">
           <Filter className="w-4 h-4" />
           <span>{fmt(filteredCandidates.length)} candidato(s) encontrado(s)</span>
           <div className="flex items-center gap-2 text-yellow-400">
@@ -459,7 +476,7 @@ export function CandidateTable({
             <select
               value={pageSize}
               onChange={(e) => onPageSizeChange(Number(e.target.value))}
-              className="bg-black border border-yellow-600 rounded px-2 py-1 text-yellow-400 text-xs focus:outline-none focus:ring-1 focus:ring-yellow-500"
+              className="bg-black border border-yellow-600 rounded px-2 py-1 text-yellow-400 text-[11px] focus:outline-none focus:ring-1 focus:ring-yellow-500"
             >
               {[25, 50, 100, 200].map((n) => (
                 <option key={n} value={n}>{n}</option>
@@ -468,19 +485,21 @@ export function CandidateTable({
           </div>
         </div>
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-sm">
-        {/* Total Geral */}
-        <div className="bg-zinc-950 border border-yellow-600 rounded-lg p-4">
-          <div className="flex items-center gap-3">
-            <div className="p-3 bg-yellow-400/10 rounded-lg">
-              <Users className="w-6 h-6 text-yellow-400" />
-            </div>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 text-sm">
+        {/* Bloco Total + Modalidades em uma linha */}
+        <div className="lg:col-span-3 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+          {/* Total Geral */}
+          <div className="bg-zinc-950 border border-yellow-600 rounded-lg p-4">
+            <div className="flex items-center gap-3">
+              <div className="p-3 bg-yellow-400/10 rounded-lg">
+                <Users className="w-6 h-6 text-yellow-400" />
+              </div>
               <div className="flex-1">
                 <p className="text-sm text-yellow-500/80">Total de Candidatos</p>
-                <p className="text-2xl font-bold text-yellow-400">
+                <p className="text-xl font-bold text-yellow-400">
                   {renderNumber(fmt(stats.total))}
                 </p>
-                <div className="flex gap-3 mt-1 text-xs">
+                <div className="flex gap-3 mt-1 text-[11px]">
                   <span className="text-green-400">
                     ✓ {renderNumber(fmt(stats.aprovados), 'text-green-400')} aprovados
                   </span>
@@ -492,88 +511,73 @@ export function CandidateTable({
             </div>
           </div>
 
-        {/* Modalidades Simples */}
-        <div className="bg-zinc-950 border border-blue-600 rounded-lg p-4">
-          <div className="flex items-center gap-3">
-            <div className="p-3 bg-blue-400/10 rounded-lg">
-              <Award className="w-6 h-6 text-blue-400" />
-            </div>
-            <div className="flex-1">
-              <p className="text-sm text-yellow-500/80">Modalidades Simples</p>
-              <div className="grid grid-cols-3 gap-2 mt-2">
-                <div>
-                  <p className="text-xs text-blue-400">Ampla</p>
-                  <p className="text-lg font-bold text-blue-400">{renderNumber(stats.modalidades.ampla, 'text-blue-400')}</p>
-                </div>
-                <div>
-                  <p className="text-xs text-purple-400">PPP</p>
-                  <p className="text-lg font-bold text-purple-400">{renderNumber(stats.modalidades.ppp, 'text-purple-400')}</p>
-                </div>
-                <div>
-                  <p className="text-xs text-green-400">PCD</p>
-                  <p className="text-lg font-bold text-green-400">{renderNumber(stats.modalidades.pcd, 'text-green-400')}</p>
+          {/* Modalidades (Simples + Combinadas) */}
+          <div className="md:col-span-1 lg:col-span-2 bg-zinc-950 border border-blue-600 rounded-lg p-4">
+            <div className="flex items-center gap-3">
+              <div className="p-3 bg-blue-400/10 rounded-lg">
+                <Award className="w-6 h-6 text-blue-400" />
+              </div>
+              <div className="flex-1">
+                <p className="text-sm text-yellow-500/80">Modalidades</p>
+                <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2 mt-2">
+                  <div>
+                    <p className="text-xs text-blue-400">Ampla</p>
+                    <p className="text-base font-bold text-blue-400">{renderNumber(stats.modalidades.ampla, 'text-blue-400')}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-purple-400">PPP</p>
+                    <p className="text-base font-bold text-purple-400">{renderNumber(stats.modalidades.ppp, 'text-purple-400')}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-green-400">PCD</p>
+                    <p className="text-base font-bold text-green-400">{renderNumber(stats.modalidades.pcd, 'text-green-400')}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-yellow-400">Subjudice</p>
+                    <p className="text-base font-bold text-yellow-400">{renderNumber(stats.modalidades.subjudice, 'text-yellow-400')}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-rose-300">Gestante</p>
+                    <p className="text-base font-bold text-rose-300">{renderNumber(stats.modalidades.gestante, 'text-rose-300')}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-orange-400">Ampla+PPP</p>
+                    <p className="text-base font-bold text-orange-400">{renderNumber(fmt(stats.modalidades.amplaPPP), 'text-orange-400')}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-orange-400">Ampla+PCD</p>
+                    <p className="text-base font-bold text-orange-400">{renderNumber(fmt(stats.modalidades.amplaPCD), 'text-orange-400')}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-orange-400">PCD+PPP</p>
+                    <p className="text-base font-bold text-orange-400">{renderNumber(fmt(stats.modalidades.pcdPPP), 'text-orange-400')}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-orange-400">Ampla+PCD+PPP</p>
+                    <p className="text-base font-bold text-orange-400">{renderNumber(fmt(stats.modalidades.amplaPCDPPP), 'text-orange-400')}</p>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
 
-        {/* Modalidades Combinadas */}
-        <div className="bg-zinc-950 border border-orange-600 rounded-lg p-4">
-          <div className="flex items-center gap-3">
-            <div className="p-3 bg-orange-400/10 rounded-lg">
-              <TrendingUp className="w-6 h-6 text-orange-400" />
-            </div>
-            <div className="flex-1">
-              <p className="text-sm text-yellow-500/80">Modalidades Combinadas</p>
-              <div className="grid grid-cols-2 gap-2 mt-2">
-                <div>
-                  <p className="text-xs text-orange-400">Ampla+PPP</p>
-                  <p className="text-lg font-bold text-orange-400">{renderNumber(fmt(stats.modalidades.amplaPPP), 'text-orange-400')}</p>
-                </div>
-                <div>
-                  <p className="text-xs text-orange-400">Ampla+PCD</p>
-                  <p className="text-lg font-bold text-orange-400">{renderNumber(fmt(stats.modalidades.amplaPCD), 'text-orange-400')}</p>
-                </div>
-                <div>
-                  <p className="text-xs text-orange-400">PCD+PPP</p>
-                  <p className="text-lg font-bold text-orange-400">{renderNumber(fmt(stats.modalidades.pcdPPP), 'text-orange-400')}</p>
-                </div>
-                <div>
-                  <p className="text-xs text-orange-400">Ampla+PCD+PPP</p>
-                  <p className="text-lg font-bold text-orange-400">{renderNumber(fmt(stats.modalidades.amplaPCDPPP), 'text-orange-400')}</p>
-                </div>
+          {/* Áreas (Perito) dentro do mesmo bloco */}
+          {cargoFilter === 'Perito' && (
+            <div className="lg:col-span-3 bg-zinc-950 border border-yellow-600 rounded-lg p-4 overflow-x-auto">
+              <div className="flex items-center justify-between mb-2">
+                <h3 className="text-sm text-yellow-400 font-semibold">Áreas (Perito)</h3>
+              </div>
+              <div className="flex gap-2 w-max">
+                {Object.entries(stats.peritoAreas).map(([area, count]) => (
+                  <div key={area} className="p-3 bg-yellow-400/5 border border-yellow-600/30 rounded flex flex-col items-center min-w-[90px]">
+                    <p className="text-xs text-yellow-500">Área {area}</p>
+                    {renderNumber(fmt(count), 'text-yellow-300 text-base font-bold')}
+                  </div>
+                ))}
               </div>
             </div>
-          </div>
+          )}
         </div>
-
-        {cargoFilter === 'Perito' && (
-          <div className="bg-zinc-950 border border-yellow-600 rounded-lg p-4 w-full">
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="text-sm text-yellow-400 font-semibold">Área</h3>
-              <button
-                type="button"
-                onClick={() => setShowPeritoAreas((v) => !v)}
-                className="text-xs text-yellow-300 hover:text-yellow-200 underline"
-              >
-                {showPeritoAreas ? 'Ocultar' : 'Mostrar'}
-              </button>
-            </div>
-            {showPeritoAreas && (
-              <div className="mt-2">
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-8 gap-2 w-full">
-                  {Object.entries(stats.peritoAreas).map(([area, count]) => (
-                    <div key={area} className="p-3 bg-yellow-400/5 border border-yellow-600/30 rounded flex flex-col items-center">
-                      <p className="text-xs text-yellow-500">Área {area}</p>
-                      {renderNumber(fmt(count), 'text-yellow-300 text-lg font-bold')}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-        )}
       </div>
 
       {/* Listas de Classificação */}
@@ -581,25 +585,25 @@ export function CandidateTable({
         <h3 className="text-sm font-semibold text-yellow-400 mb-3">Total por Lista de Classificação</h3>
         <div className="grid grid-cols-3 gap-4">
           <div className="flex items-center justify-between p-3 bg-blue-400/5 border border-blue-600/30 rounded">
-            <span className="text-sm text-yellow-400">Lista Ampla</span>
-            <span className="text-xl font-bold text-blue-400">
+            <span className="text-xs text-yellow-400">Lista Ampla</span>
+            <span className="text-lg font-bold text-blue-400">
               {renderNumber(fmt(stats.listas.ampla), 'text-blue-400')}
             </span>
           </div>
           <div className="flex items-center justify-between p-3 bg-purple-400/5 border border-purple-600/30 rounded">
-            <span className="text-sm text-yellow-400">Lista PPP</span>
-            <span className="text-xl font-bold text-purple-400">
+            <span className="text-xs text-yellow-400">Lista PPP</span>
+            <span className="text-lg font-bold text-purple-400">
               {renderNumber(fmt(stats.listas.ppp), 'text-purple-400')}
             </span>
           </div>
           <div className="flex items-center justify-between p-3 bg-green-400/5 border border-green-600/30 rounded">
-            <span className="text-sm text-yellow-400">Lista PCD</span>
-            <span className="text-xl font-bold text-green-400">
+            <span className="text-xs text-yellow-400">Lista PCD</span>
+            <span className="text-lg font-bold text-green-400">
               {renderNumber(fmt(stats.listas.pcd), 'text-green-400')}
             </span>
           </div>
         </div>
-        <p className="text-xs text-yellow-500/60 mt-2">
+        <p className="text-[11px] text-yellow-500/60 mt-2">
           * Candidatos podem aparecer em múltiplas listas de classificação
         </p>
       </div>
@@ -629,7 +633,10 @@ export function CandidateTable({
                   ['Disc. Final', 'notaDiscFinal', 'center'],
                   ['TAF', 'taf', 'center'],
                   ['Exame Médico', 'exame', 'center'],
-                  ['Psicotécnico', '', 'center'],
+                  ['Biopsico', 'biopsico', 'center'],
+                  ['Subjudice', 'subjudice', 'center'],
+                  ['Gestante', 'gestante', 'center'],
+                  ['Psicotécnico', 'psicotec', 'center'],
                   ['Situação', 'situacao', 'left'],
                 ].filter(Boolean).map(([label, field, align]) => {
                   const isSortable = field !== '';
@@ -782,6 +789,46 @@ export function CandidateTable({
                   <td className="px-3 py-2">
                     <div className="flex justify-center">
                       <StatusIcon status={phaseToBool(candidate.fases?.examesMedicos?.status ?? (candidate as any).exame_medico)} />
+                    </div>
+                  </td>
+                  <td className="px-3 py-2">
+                    <div className="flex justify-center">
+                      {(() => {
+                        const { hasPCD } = parseModalidade((candidate as any).modalidadeOriginal ?? candidate.modalidade as string);
+                        return hasPCD
+                          ? <StatusIcon status={intFlagToBool((candidate as any).biopisico)} />
+                          : <span className="text-yellow-700">-</span>;
+                      })()}
+                    </div>
+                  </td>
+                  <td className="px-3 py-2">
+                    <div className="flex justify-center">
+                      {(() => {
+                        const flag = intFlagToBool((candidate as any).subjudice);
+                        if (flag) {
+                          return (
+                            <span className="px-2 py-0.5 rounded bg-green-500/20 text-green-400 border border-green-500/30 text-[11px] font-medium">
+                              SIM
+                            </span>
+                          );
+                        }
+                        return <span className="text-yellow-700">-</span>;
+                      })()}
+                    </div>
+                  </td>
+                  <td className="px-3 py-2">
+                    <div className="flex justify-center">
+                      {(() => {
+                        const flag = intFlagToBool((candidate as any).gestante);
+                        if (flag) {
+                          return (
+                            <span className="px-2 py-0.5 rounded bg-green-500/20 text-green-400 border border-green-500/30 text-[11px] font-medium">
+                              SIM
+                            </span>
+                          );
+                        }
+                        return <span className="text-yellow-700">-</span>;
+                      })()}
                     </div>
                   </td>
                   <td className="px-3 py-2">
