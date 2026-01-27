@@ -35,7 +35,11 @@ const fmt = (n: number) => Number(n || 0).toLocaleString('pt-BR');
 
 const parseModalidade = (value: string | null | undefined) => {
   const normalized = (value || 'Ampla').toString().toUpperCase();
-  const parts = normalized.split('+').map((p) => p.trim()).filter(Boolean);
+  // Suporta separadores "+" ou "/" entre modalidades combinadas
+  const parts = normalized
+    .split(/[+/]/)
+    .map((p) => p.trim())
+    .filter(Boolean);
   const set = new Set(parts);
   return {
     hasAmpla: set.has('AMPLA'),
@@ -427,10 +431,6 @@ export function CandidateTable({
               <option value="Ampla">Ampla</option>
               <option value="PPP">PPP</option>
               <option value="PCD">PCD</option>
-              <option value="Ampla+PPP">Ampla+PPP</option>
-              <option value="Ampla+PCD">Ampla+PCD</option>
-              <option value="PCD+PPP">PCD+PPP</option>
-              <option value="Ampla+PCD+PPP">Ampla+PCD+PPP</option>
             </select>
           </div>
 
