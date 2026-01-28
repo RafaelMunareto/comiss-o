@@ -273,6 +273,7 @@ export function CandidateTable({
     };
     setCargoFilter(mapBack[currentCargo] ?? 'Delegado');
     if (mapBack[currentCargo] !== 'Perito') {
+      setShowPeritoAreas(false);
       setAreaFilter('Todas');
     }
     onPageChange(1);
