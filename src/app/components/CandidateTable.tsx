@@ -273,7 +273,6 @@ export function CandidateTable({
     };
     setCargoFilter(mapBack[currentCargo] ?? 'Delegado');
     if (mapBack[currentCargo] !== 'Perito') {
-      setShowPeritoAreas(false);
       setAreaFilter('Todas');
     }
     onPageChange(1);
@@ -357,7 +356,7 @@ export function CandidateTable({
 
   const renderNumber = (value: number | string, colorClass = 'text-yellow-400') =>
     loading ? (
-      <span className={`inline-block h-4 w-16 rounded bg-yellow-500/20 animate-pulse ${colorClass === 'text-yellow-400' ? '' : ''}`} />
+      <span className={`inline-block h-5 w-20 rounded bg-yellow-500/20 animate-pulse ${colorClass === 'text-yellow-400' ? '' : ''}`} />
     ) : (
       <span className={colorClass}>{value}</span>
     );
