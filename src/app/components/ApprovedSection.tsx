@@ -136,7 +136,7 @@ export function ApprovedSection() {
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-yellow-400 mb-1 uppercase tracking-wide font-bold">Vagas a serem criados</p>
+                  <p className="text-sm text-yellow-400 mb-1 uppercase tracking-wide font-bold">Vagas a serem criadas</p>
                   <p className="text-4xl font-black text-white">{totalAguardando.toLocaleString('pt-BR')}</p>
                 </div>
                 <Users className="w-14 h-14 text-yellow-500" strokeWidth={2} />
@@ -179,7 +179,7 @@ export function ApprovedSection() {
                         </div>
                         
                         <div className="flex justify-between items-center">
-                          <span className="text-gray-400 font-bold uppercase text-sm tracking-wide">Vagas a serem criados:</span>
+                          <span className="text-gray-400 font-bold uppercase text-sm tracking-wide">Vagas a serem criadas:</span>
                           <span className="font-black text-xl text-yellow-500">
                             {aguardando.toLocaleString('pt-BR')}
                           </span>
