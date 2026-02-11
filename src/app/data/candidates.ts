@@ -48,6 +48,7 @@ export type Candidate = {
   notaTotal: number;
   subjudice?: number | null;
   biopisico?: number | null;
+  hetero?: number | null;
   gestante?: number | null;
   notaObjetiva?: number | null;
   notaDiscursiva?: number | null;

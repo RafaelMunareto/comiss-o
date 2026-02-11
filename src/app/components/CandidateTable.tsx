@@ -90,11 +90,12 @@ const phaseApproved = (v: any): boolean => {
 const getDerivedStatus = (c: any) => {
   const tafOk = phaseApproved(c.fases?.taf?.status ?? (c as any).taf);
   const exameOk = phaseApproved(c.fases?.examesMedicos?.status ?? (c as any).exame_medico);
-  const { hasPCD } = parseModalidade((c as any).modalidadeOriginal ?? c.modalidade as string);
+  const { hasPCD, hasPPP } = parseModalidade((c as any).modalidadeOriginal ?? c.modalidade as string);
   const biopsicoOk = !hasPCD || intFlagToBool((c as any).biopisico) === true;
+  const heteroOk = !hasPPP || intFlagToBool((c as any).hetero) === true;
 
-  // Nova regra: só depende de TAF e exame médico
-  if (tafOk && exameOk && biopsicoOk) return 'Aprovado';
+  // Regra: TAF + exame médico + biopsico (PCD) + hetero (PPP)
+  if (tafOk && exameOk && biopsicoOk && heteroOk) return 'Aprovado';
   return 'Reprovado';
 };
 
@@ -114,7 +115,7 @@ export function CandidateTable({
   const [modalidadeFilter, setModalidadeFilter] = useState<Modalidade | 'Todos'>('Todos');
   const [situacaoFilter, setSituacaoFilter] = useState<'Todos' | 'Aprovado' | 'Reprovado'>('Aprovado');
   const [areaFilter, setAreaFilter] = useState<string | 'Todas'>('3');
-  const [sortField, setSortField] = useState<'inscricao' | 'nome' | 'area' | 'modalidade' | 'geral' | 'ampla' | 'ppp' | 'pcd' | 'notaTotal' | 'notaObj' | 'notaDiscProv' | 'notaDiscFinal' | 'notaCB' | 'notaEsp' | 'taf' | 'exame' | 'subjudice' | 'biopsico' | 'gestante' | 'psicotec' | 'situacao'>('notaTotal');
+  const [sortField, setSortField] = useState<'inscricao' | 'nome' | 'area' | 'modalidade' | 'geral' | 'ampla' | 'ppp' | 'pcd' | 'notaTotal' | 'notaObj' | 'notaDiscProv' | 'notaDiscFinal' | 'notaCB' | 'notaEsp' | 'taf' | 'exame' | 'subjudice' | 'biopsico' | 'hetero' | 'gestante' | 'psicotec' | 'situacao'>('notaTotal');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
 
   const filteredCandidates = useMemo(() => {
@@ -190,6 +191,7 @@ export function CandidateTable({
         case 'exame': return phaseApproved(c.fases?.examesMedicos?.status ?? (c as any).exame_medico) ? 1 : 0;
         case 'subjudice': return intFlagToBool((c as any).subjudice) ? 1 : 0;
         case 'biopsico': return intFlagToBool((c as any).biopisico) ? 1 : 0;
+        case 'hetero': return intFlagToBool((c as any).hetero) ? 1 : 0;
         case 'gestante': return intFlagToBool((c as any).gestante) ? 1 : 0;
         case 'psicotec': return phaseApproved(c.fases?.psicotecnico?.status ?? (c as any).psicotecnico) ? 1 : 0;
         case 'situacao': return c.situacao ?? '';
@@ -638,6 +640,7 @@ export function CandidateTable({
                   ['TAF', 'taf', 'center'],
                   ['Exame Médico', 'exame', 'center'],
                   ['Biopsico', 'biopsico', 'center'],
+                  ['Hetero', 'hetero', 'center'],
                   ['Subjudice', 'subjudice', 'center'],
                   ['Gestante', 'gestante', 'center'],
                   ['Psicotécnico', 'psicotec', 'center'],
@@ -801,6 +804,16 @@ export function CandidateTable({
                         const { hasPCD } = parseModalidade((candidate as any).modalidadeOriginal ?? candidate.modalidade as string);
                         return hasPCD
                           ? <StatusIcon status={intFlagToBool((candidate as any).biopisico)} />
+                          : <span className="text-yellow-700">-</span>;
+                      })()}
+                    </div>
+                  </td>
+                  <td className="px-3 py-2">
+                    <div className="flex justify-center">
+                      {(() => {
+                        const { hasPPP } = parseModalidade((candidate as any).modalidadeOriginal ?? candidate.modalidade as string);
+                        return hasPPP
+                          ? <StatusIcon status={intFlagToBool((candidate as any).hetero)} />
                           : <span className="text-yellow-700">-</span>;
                       })()}
                     </div>

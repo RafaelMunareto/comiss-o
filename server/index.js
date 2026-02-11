@@ -146,6 +146,7 @@ const baseQuery = (table) => `
       (to_jsonb(src) ->> 'sub_judice')::int AS sub_judice_raw,
       (to_jsonb(src) ->> 'biopsico')::int AS biopsico_raw,
       (to_jsonb(src) ->> 'biopisico')::int AS biopisico_raw,
+      (to_jsonb(src) ->> 'hetero')::int AS hetero_raw,
       COALESCE((to_jsonb(src) ->> 'gestante')::int, src.gestante::int) AS gestante_raw,
       COALESCE(
         (to_jsonb(src) ->> 'nota_discursiva_final')::numeric,
@@ -183,6 +184,7 @@ const baseQuery = (table) => `
     nota_esp,
     COALESCE(subjudice_raw, sub_judice_raw) AS subjudice,
     COALESCE(biopsico_raw, biopisico_raw) AS biopisico,
+    hetero_raw AS hetero,
     gestante_raw AS gestante,
     nota_objetiva,
     nota_discursiva_provisoria_raw AS nota_discursiva_provisoria,
@@ -347,6 +349,7 @@ const orderClause = (field, dir) => {
     case 'notaobj': return `nota_objetiva ${d} NULLS LAST`;
     case 'notadiscprov': return `nota_discursiva_provisoria ${d} NULLS LAST`;
     case 'notadiscfinal': return `nota_discursiva_final ${d} NULLS LAST`;
+    case 'hetero': return `hetero ${d} NULLS LAST`;
     case 'situacao': return `situacao ${d}`;
     case 'geral':
     default:
@@ -403,6 +406,7 @@ const mapRow = (row, config) => {
     const val = row.biopisico ?? row.biopsico;
     return val !== null && val !== undefined ? Number(val) : null;
   })();
+  const heteroVal = row.hetero !== null && row.hetero !== undefined ? Number(row.hetero) : null;
   const gestanteVal = row.gestante !== null && row.gestante !== undefined ? Number(row.gestante) : null;
 
   // Usa nota final quando existe, senão provisória, para decidir aprovação
@@ -418,8 +422,11 @@ const mapRow = (row, config) => {
   // PCD precisa de biopsico = 1; caso contrário reprova
   const falhaBiopsico =
     hasPCD && (biopisicoVal === null || biopisicoVal === undefined || Number(biopisicoVal) !== 1);
-  // Situação agora depende apenas de TAF e exame (sem filtro de nota discursiva)
-  const situacaoCalc = !falhaTaf && !falhaExame && !falhaBiopsico ? 'Aprovado' : 'Reprovado';
+  // PPP precisa de hetero = 1; caso contrário reprova
+  const falhaHetero =
+    hasPPP && (heteroVal === null || heteroVal === undefined || Number(heteroVal) !== 1);
+  // Situação agora depende de TAF, exame, biopsico (PCD) e hetero (PPP)
+  const situacaoCalc = !falhaTaf && !falhaExame && !falhaBiopsico && !falhaHetero ? 'Aprovado' : 'Reprovado';
 
   // Se reprovado, remove posições de classificação para não ranquear
   // Mantém classificação geral original mesmo para reprovados (para não comprimir a numeração)
@@ -456,6 +463,7 @@ const mapRow = (row, config) => {
     notaEsp: notaEspVal,
     subjudice: subjudiceVal,
     biopisico: biopisicoVal,
+    hetero: heteroVal,
     gestante: gestanteVal,
     provaTitulos: row.prova_titulos !== null && row.prova_titulos !== undefined ? Number(row.prova_titulos) : null,
     situacao: situacaoCalc,
@@ -466,7 +474,7 @@ const mapRow = (row, config) => {
       taf: { status: normalizeStatus(row.taf) },
       examesMedicos: { status: normalizeStatus(row.exame_medico) },
       biopsicossocial: { status: normalizeStatus(biopisicoVal) },
-      heteroidentificacao: { status: 'Pendente' },
+      heteroidentificacao: { status: normalizeStatus(heteroVal) },
       psicotecnico: { status: normalizeStatus(row.piscotecnico) },
       provasTitulos: {
         status: row.prova_titulos ? 'Aprovado' : 'Pendente',
