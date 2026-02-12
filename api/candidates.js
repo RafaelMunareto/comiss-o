@@ -91,7 +91,7 @@ const baseQuery = (table) => `
       ) + COALESCE((to_jsonb(src) ->> 'nota_objetiva')::numeric, 0) AS nota_total,
       to_jsonb(src) ->> 'taf' AS taf,
       to_jsonb(src) ->> 'exame_medico' AS exame_medico,
-      to_jsonb(src) ->> 'piscotecnico' AS piscotecnico,
+      to_jsonb(src) ->> 'psicotecnico' AS psicotecnico,
       ${table === 'perito_pf' ? "(to_jsonb(src) ->> 'prova_titulos')::numeric AS prova_titulos" : 'NULL::numeric AS prova_titulos'},
       CASE
         WHEN LOWER(COALESCE(to_jsonb(src) ->> 'modalidade', '')) LIKE '%indig%' THEN 'Indigena'
@@ -276,6 +276,7 @@ const mapRow = (row, config) => {
     return val !== null && val !== undefined ? Number(val) : null;
   })();
   const heteroVal = row.hetero !== null && row.hetero !== undefined ? Number(row.hetero) : null;
+  const psicoVal = row.psicotecnico !== null && row.psicotecnico !== undefined ? Number(row.psicotecnico) : null;
   const gestanteVal = row.gestante !== null && row.gestante !== undefined ? Number(row.gestante) : null;
   const isSubjudice = Number(subjudiceVal) === 1;
   const classificacaoModalidade =
@@ -336,6 +337,7 @@ const mapRow = (row, config) => {
     subjudice: subjudiceVal,
     biopisico: biopisicoVal,
     hetero: heteroVal,
+    psicotecnico: psicoVal,
     gestante: gestanteVal,
     notaTotal: Number(row.nota_total ?? 0),
     provaTitulos: row.prova_titulos !== null && row.prova_titulos !== undefined ? Number(row.prova_titulos) : null,
@@ -348,7 +350,8 @@ const mapRow = (row, config) => {
       const falhaExame = !Number.isFinite(exameVal) || exameVal === 0;
       const falhaBiopsico = hasPCD && (biopisicoVal === null || biopisicoVal === undefined || Number(biopisicoVal) !== 1);
       const falhaHetero = hasPPP && (heteroVal === null || heteroVal === undefined || Number(heteroVal) !== 1);
-      return isSubjudice || (!falhaTaf && !falhaExame && !falhaBiopsico && !falhaHetero) ? 'Aprovado' : 'Reprovado';
+      const falhaPsico = !Number.isFinite(psicoVal) || psicoVal === 0;
+      return isSubjudice || (!falhaTaf && !falhaExame && !falhaBiopsico && !falhaHetero && !falhaPsico) ? 'Aprovado' : 'Reprovado';
     })(),
     situacaoFinal: (() => {
       const tafValRaw = row.taf;
@@ -359,7 +362,8 @@ const mapRow = (row, config) => {
       const falhaExame = !Number.isFinite(exameVal) || exameVal === 0;
       const falhaBiopsico = hasPCD && (biopisicoVal === null || biopisicoVal === undefined || Number(biopisicoVal) !== 1);
       const falhaHetero = hasPPP && (heteroVal === null || heteroVal === undefined || Number(heteroVal) !== 1);
-      return isSubjudice || (!falhaTaf && !falhaExame && !falhaBiopsico && !falhaHetero) ? 'Aprovado' : 'Reprovado';
+      const falhaPsico = !Number.isFinite(psicoVal) || psicoVal === 0;
+      return isSubjudice || (!falhaTaf && !falhaExame && !falhaBiopsico && !falhaHetero && !falhaPsico) ? 'Aprovado' : 'Reprovado';
     })(),
     fases: {
       objetiva: { status: 'Aprovado', nota: Number(row.nota_objetiva ?? 0) },
@@ -368,7 +372,7 @@ const mapRow = (row, config) => {
       examesMedicos: { status: normalizeStatus(row.exame_medico) },
       biopsicossocial: { status: normalizeStatus(biopisicoVal) },
       heteroidentificacao: { status: normalizeStatus(heteroVal) },
-      psicotecnico: { status: normalizeStatus(row.piscotecnico) },
+      psicotecnico: { status: normalizeStatus(row.psicotecnico) },
       provasTitulos: {
         status: row.prova_titulos ? 'Aprovado' : 'Pendente',
         pontos: row.prova_titulos ? Number(row.prova_titulos) : undefined,
