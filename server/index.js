@@ -193,7 +193,7 @@ const baseQuery = (table) => `
     nota_total,
     taf,
     exame_medico,
-    piscotecnico,
+    psicotecnico,
     ROW_NUMBER() OVER (${table === 'perito_pf' ? 'PARTITION BY area' : ''} ORDER BY nota_total DESC, nota_objetiva DESC, nome ASC) AS classificacao_geral,
     CASE WHEN modalidade_base = 'Ampla' THEN ROW_NUMBER() OVER (${table === 'perito_pf' ? 'PARTITION BY area, modalidade_base' : 'PARTITION BY modalidade_base'} ORDER BY nota_total DESC, nota_objetiva DESC, nome ASC) END AS classificacao_ampla,
     CASE WHEN modalidade_base = 'PPP' THEN ROW_NUMBER() OVER (${table === 'perito_pf' ? 'PARTITION BY area, modalidade_base' : 'PARTITION BY modalidade_base'} ORDER BY nota_total DESC, nota_objetiva DESC, nome ASC) END AS classificacao_ppp,
