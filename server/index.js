@@ -424,11 +424,14 @@ const mapRow = (row, config) => {
   // PCD precisa de biopsico = 1; caso contrário reprova
   const falhaBiopsico =
     hasPCD && (biopisicoVal === null || biopisicoVal === undefined || Number(biopisicoVal) !== 1);
+  // PPP exige hetero = 1
+  const falhaHetero =
+    hasPPP && (heteroVal === null || heteroVal === undefined || Number(heteroVal) !== 1);
   const falhaPsico = !Number.isFinite(psicoVal) || psicoVal === 0;
   const isSubjudice = Number(subjudiceVal) === 1;
-  // Situação: subjudice sempre aprovado; senão depende de TAF, exame, biopsico (PCD) e psicotécnico
+  // Situação: subjudice sempre aprovado; senão depende de TAF, exame, biopsico (PCD), hetero (PPP) e psicotécnico
   const situacaoCalc =
-    isSubjudice || (!falhaTaf && !falhaExame && !falhaBiopsico && !falhaPsico)
+    isSubjudice || (!falhaTaf && !falhaExame && !falhaBiopsico && !falhaHetero && !falhaPsico)
       ? 'Aprovado'
       : 'Reprovado';
 

@@ -350,8 +350,9 @@ const mapRow = (row, config) => {
       const falhaTaf = !Number.isFinite(tafVal) || tafVal === 0;
       const falhaExame = !Number.isFinite(exameVal) || exameVal === 0;
       const falhaBiopsico = hasPCD && (biopisicoVal === null || biopisicoVal === undefined || Number(biopisicoVal) !== 1);
+      const falhaHetero = hasPPP && (heteroVal === null || heteroVal === undefined || Number(heteroVal) !== 1);
       const falhaPsico = !Number.isFinite(psicoVal) || psicoVal === 0;
-      return isSubjudice || (!falhaTaf && !falhaExame && !falhaBiopsico && !falhaPsico) ? 'Aprovado' : 'Reprovado';
+      return isSubjudice || (!falhaTaf && !falhaExame && !falhaBiopsico && !falhaHetero && !falhaPsico) ? 'Aprovado' : 'Reprovado';
     })(),
     situacaoFinal: (() => {
       const tafValRaw = row.taf;
@@ -361,8 +362,9 @@ const mapRow = (row, config) => {
       const falhaTaf = !Number.isFinite(tafVal) || tafVal === 0;
       const falhaExame = !Number.isFinite(exameVal) || exameVal === 0;
       const falhaBiopsico = hasPCD && (biopisicoVal === null || biopisicoVal === undefined || Number(biopisicoVal) !== 1);
+      const falhaHetero = hasPPP && (heteroVal === null || heteroVal === undefined || Number(heteroVal) !== 1);
       const falhaPsico = !Number.isFinite(psicoVal) || psicoVal === 0;
-      return isSubjudice || (!falhaTaf && !falhaExame && !falhaBiopsico && !falhaPsico) ? 'Aprovado' : 'Reprovado';
+      return isSubjudice || (!falhaTaf && !falhaExame && !falhaBiopsico && !falhaHetero && !falhaPsico) ? 'Aprovado' : 'Reprovado';
     })(),
     fases: {
       objetiva: { status: 'Aprovado', nota: Number(row.nota_objetiva ?? 0) },
