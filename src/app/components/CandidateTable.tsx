@@ -305,7 +305,7 @@ export function CandidateTable({
       if (isGestante) gestante += 1;
       // Contagens inclusivas (Ampla/PPP/PCD contam combos); combos detalhados abaixo
       if (hasAmpla) ampla += 1;
-      if (hasPPP) ppp += 1;
+      if (hasPPP && !hasAmpla && !hasPCD) ppp += 1; // PPP puro
       if (hasPCD) pcd += 1;
       // Combinações
       if (hasAmpla && hasPPP && hasPCD) amplaPCDPPP += 1;
@@ -541,19 +541,19 @@ export function CandidateTable({
                     <p className="text-base font-bold text-rose-300">{renderNumber(stats.modalidades.gestante, 'text-rose-300')}</p>
                   </div>
                   <div>
-                    <p className="text-xs text-orange-400">Ampla+PPP</p>
+                    <p className="text-xs text-orange-400">PPP+Ampla</p>
                     <p className="text-base font-bold text-orange-400">{renderNumber(fmt(stats.modalidades.amplaPPP), 'text-orange-400')}</p>
                   </div>
                   <div>
-                    <p className="text-xs text-orange-400">Ampla+PCD</p>
+                    <p className="text-xs text-orange-400">PCD+Ampla</p>
                     <p className="text-base font-bold text-orange-400">{renderNumber(fmt(stats.modalidades.amplaPCD), 'text-orange-400')}</p>
                   </div>
                   <div>
-                    <p className="text-xs text-orange-400">PCD+PPP</p>
+                    <p className="text-xs text-orange-400">PPP+PCD</p>
                     <p className="text-base font-bold text-orange-400">{renderNumber(fmt(stats.modalidades.pcdPPP), 'text-orange-400')}</p>
                   </div>
                   <div>
-                    <p className="text-xs text-orange-400">Ampla+PCD+PPP</p>
+                    <p className="text-xs text-orange-400">PPP+PCD+Ampla</p>
                     <p className="text-base font-bold text-orange-400">{renderNumber(fmt(stats.modalidades.amplaPCDPPP), 'text-orange-400')}</p>
                   </div>
                 </div>
