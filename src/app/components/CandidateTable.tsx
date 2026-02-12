@@ -93,9 +93,10 @@ const getDerivedStatus = (c: any) => {
   const { hasPCD, hasPPP } = parseModalidade((c as any).modalidadeOriginal ?? c.modalidade as string);
   const biopsicoOk = !hasPCD || intFlagToBool((c as any).biopisico) === true;
   const heteroOk = !hasPPP || intFlagToBool((c as any).hetero) === true;
+  const subjudiceOk = intFlagToBool((c as any).subjudice) === true;
 
-  // Regra: TAF + exame médico + biopsico (PCD) + hetero (PPP)
-  if (tafOk && exameOk && biopsicoOk && heteroOk) return 'Aprovado';
+  // Regra: subjudice sempre aprovado; senão TAF + exame + biopsico (PCD) + hetero (PPP)
+  if (subjudiceOk || (tafOk && exameOk && biopsicoOk && heteroOk)) return 'Aprovado';
   return 'Reprovado';
 };
 

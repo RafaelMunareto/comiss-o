@@ -425,8 +425,12 @@ const mapRow = (row, config) => {
   // PPP precisa de hetero = 1; caso contrário reprova
   const falhaHetero =
     hasPPP && (heteroVal === null || heteroVal === undefined || Number(heteroVal) !== 1);
-  // Situação agora depende de TAF, exame, biopsico (PCD) e hetero (PPP)
-  const situacaoCalc = !falhaTaf && !falhaExame && !falhaBiopsico && !falhaHetero ? 'Aprovado' : 'Reprovado';
+  const isSubjudice = Number(subjudiceVal) === 1;
+  // Situação: subjudice sempre aprovado; senão depende de TAF, exame, biopsico (PCD) e hetero (PPP)
+  const situacaoCalc =
+    isSubjudice || (!falhaTaf && !falhaExame && !falhaBiopsico && !falhaHetero)
+      ? 'Aprovado'
+      : 'Reprovado';
 
   // Se reprovado, remove posições de classificação para não ranquear
   // Mantém classificação geral original mesmo para reprovados (para não comprimir a numeração)
