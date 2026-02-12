@@ -92,12 +92,12 @@ const getDerivedStatus = (c: any) => {
   const exameOk = phaseApproved(c.fases?.examesMedicos?.status ?? (c as any).exame_medico);
   const { hasPCD, hasPPP } = parseModalidade((c as any).modalidadeOriginal ?? c.modalidade as string);
   const biopsicoOk = !hasPCD || intFlagToBool((c as any).biopisico) === true;
-  const heteroOk = !hasPPP || intFlagToBool((c as any).hetero) === true;
+  // hetero faltante/0 não reprova; PPP sem hetero roda na geral
   const psicoOk = phaseApproved(c.fases?.psicotecnico?.status ?? (c as any).psicotecnico);
   const subjudiceOk = intFlagToBool((c as any).subjudice) === true;
 
-  // Regra: subjudice sempre aprovado; senão TAF + exame + biopsico (PCD) + hetero (PPP) + psico
-  if (subjudiceOk || (tafOk && exameOk && biopsicoOk && heteroOk && psicoOk)) return 'Aprovado';
+  // Regra: subjudice sempre aprovado; senão TAF + exame + biopsico (PCD) + psico
+  if (subjudiceOk || (tafOk && exameOk && biopsicoOk && psicoOk)) return 'Aprovado';
   return 'Reprovado';
 };
 

@@ -364,11 +364,13 @@ const mapRow = (row, config) => {
   const hasAmpla = /ampla/i.test(rawModalidade);
   const hasPPP = /ppp/i.test(rawModalidade);
   const hasPCD = /pcd/i.test(rawModalidade);
+  const heteroVal = row.hetero !== null && row.hetero !== undefined ? Number(row.hetero) : null;
+  const hasPPPComHetero = hasPPP && Number(heteroVal) === 1;
 
   const classificacaoModalidade =
     hasAmpla
       ? (row.classificacao_ampla ?? row.classificacao_geral)
-      : hasPPP
+      : hasPPPComHetero
       ? row.classificacao_ppp
       : hasPCD
       ? row.classificacao_pcd
@@ -406,7 +408,6 @@ const mapRow = (row, config) => {
     const val = row.biopisico ?? row.biopsico;
     return val !== null && val !== undefined ? Number(val) : null;
   })();
-  const heteroVal = row.hetero !== null && row.hetero !== undefined ? Number(row.hetero) : null;
   const psicoVal = row.psicotecnico !== null && row.psicotecnico !== undefined ? Number(row.psicotecnico) : null;
   const gestanteVal = row.gestante !== null && row.gestante !== undefined ? Number(row.gestante) : null;
 
@@ -423,14 +424,11 @@ const mapRow = (row, config) => {
   // PCD precisa de biopsico = 1; caso contrário reprova
   const falhaBiopsico =
     hasPCD && (biopisicoVal === null || biopisicoVal === undefined || Number(biopisicoVal) !== 1);
-  // PPP precisa de hetero = 1; caso contrário reprova
-  const falhaHetero =
-    hasPPP && (heteroVal === null || heteroVal === undefined || Number(heteroVal) !== 1);
   const falhaPsico = !Number.isFinite(psicoVal) || psicoVal === 0;
   const isSubjudice = Number(subjudiceVal) === 1;
-  // Situação: subjudice sempre aprovado; senão depende de TAF, exame, biopsico (PCD), hetero (PPP) e psicotécnico
+  // Situação: subjudice sempre aprovado; senão depende de TAF, exame, biopsico (PCD) e psicotécnico
   const situacaoCalc =
-    isSubjudice || (!falhaTaf && !falhaExame && !falhaBiopsico && !falhaHetero && !falhaPsico)
+    isSubjudice || (!falhaTaf && !falhaExame && !falhaBiopsico && !falhaPsico)
       ? 'Aprovado'
       : 'Reprovado';
 
@@ -441,7 +439,7 @@ const mapRow = (row, config) => {
     situacaoCalc === 'Aprovado' && hasAmpla
       ? (row.classificacao_ampla ?? row.classificacao_geral)
       : null;
-  const classificacaoPPPVal = situacaoCalc === 'Aprovado' && hasPPP ? row.classificacao_ppp : null;
+  const classificacaoPPPVal = situacaoCalc === 'Aprovado' && hasPPPComHetero ? row.classificacao_ppp : null;
   const classificacaoPCDVal = situacaoCalc === 'Aprovado' && hasPCD ? row.classificacao_pcd : null;
   const classificacaoIndigenaVal = situacaoCalc === 'Aprovado' ? row.classificacao_indigena : null;
 
