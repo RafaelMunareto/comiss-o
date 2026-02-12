@@ -303,23 +303,15 @@ export function CandidateTable({
       const isGestante = intFlagToBool((c as any).gestante) === true;
       if (isSubjudice) subjudice += 1;
       if (isGestante) gestante += 1;
-      // Contagem base inclui combos
-      if (hasAmpla) ampla += 1;
-      if (hasPPP) ppp += 1;
-      if (hasPCD) pcd += 1;
-      // Contagens específicas de combinações
-      if (hasAmpla && hasPPP && hasPCD) {
-        amplaPCDPPP += 1;
-      }
-      if (hasAmpla && hasPPP && !hasPCD) {
-        amplaPPP += 1;
-      }
-      if (hasAmpla && hasPCD && !hasPPP) {
-        amplaPCD += 1;
-      }
-      if (hasPPP && hasPCD && !hasAmpla) {
-        pcdPPP += 1;
-      }
+      // Contagens exclusivas (não duplicam entre Ampla/PPP/PCD)
+      if (hasAmpla && !hasPPP && !hasPCD) ampla += 1;
+      if (hasPPP && !hasPCD && !hasAmpla) ppp += 1;
+      if (hasPCD && !hasPPP && !hasAmpla) pcd += 1;
+      // Combinações
+      if (hasAmpla && hasPPP && hasPCD) amplaPCDPPP += 1;
+      else if (hasAmpla && hasPPP) amplaPPP += 1;
+      else if (hasAmpla && hasPCD) amplaPCD += 1;
+      else if (hasPPP && hasPCD) pcdPPP += 1;
     });
     
     // Contar candidatos em cada lista de classificação
