@@ -422,9 +422,9 @@ const mapRow = (row, config) => {
   const isSubjudice = Number(subjudiceVal) === 1;
 
   // Modalidades combinadas: basta uma trilha (Ampla, PPP ou PCD) estar válida.
-  const trilhaPPP = hasPPPComHetero && !falhaTaf && !falhaExame && !falhaPsico;
-  const trilhaPCD = hasPCD && !falhaTaf && !falhaExame && !falhaBiopsico && !falhaPsico;
-  const trilhaAmpla = hasAmpla && !falhaTaf && !falhaExame && !falhaPsico;
+  const trilhaPPP = (hasPPPComHetero && !falhaTaf && !falhaExame && !falhaPsico) || isSubjudice;
+  const trilhaPCD = (hasPCD && !falhaTaf && !falhaExame && !falhaBiopsico && !falhaPsico) || isSubjudice;
+  const trilhaAmpla = (hasAmpla && !falhaTaf && !falhaExame && !falhaPsico) || isSubjudice;
   const situacaoCalc = isSubjudice || trilhaPPP || trilhaPCD || trilhaAmpla ? 'Aprovado' : 'Reprovado';
 
   // Escolhe classificação conforme a trilha válida.

@@ -290,9 +290,9 @@ const mapRow = (row, config) => {
   const falhaBiopsico = hasPCD && (biopisicoVal === null || biopisicoVal === undefined || Number(biopisicoVal) !== 1);
   const falhaHetero = hasPPP && (heteroVal === null || heteroVal === undefined || Number(heteroVal) !== 1);
   const falhaPsico = !Number.isFinite(psicoVal) || psicoVal === 0;
-  const trilhaPPP = hasPPPComHetero && !falhaTaf && !falhaExame && !falhaPsico;
-  const trilhaPCD = hasPCD && !falhaTaf && !falhaExame && !falhaBiopsico && !falhaPsico;
-  const trilhaAmpla = hasAmpla && !falhaTaf && !falhaExame && !falhaPsico;
+  const trilhaPPP = (hasPPPComHetero && !falhaTaf && !falhaExame && !falhaPsico) || isSubjudice;
+  const trilhaPCD = (hasPCD && !falhaTaf && !falhaExame && !falhaBiopsico && !falhaPsico) || isSubjudice;
+  const trilhaAmpla = (hasAmpla && !falhaTaf && !falhaExame && !falhaPsico) || isSubjudice;
 
   const classificacaoModalidade =
     (trilhaPPP && row.classificacao_ppp) ||
