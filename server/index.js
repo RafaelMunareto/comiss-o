@@ -211,6 +211,18 @@ const normalizeModalidade = (value) => {
   return 'Ampla';
 };
 
+// Converte flags variados para 1/0/null (aceita 'sim', 'true', 'yes')
+const flagVal = (v) => {
+  if (v === null || v === undefined) return null;
+  if (typeof v === 'boolean') return v ? 1 : 0;
+  const n = Number(v);
+  if (Number.isFinite(n)) return n;
+  const norm = v.toString().trim().toLowerCase();
+  if (['sim', 's', 'yes', 'y', 'true', '1'].includes(norm)) return 1;
+  if (['nao', 'não', 'n', 'no', 'false', '0'].includes(norm)) return 0;
+  return null;
+};
+
 // Retorna flags de modalidade (considera combinações tipo "PPP+Ampla")
 const parseModalidade = (value) => {
   const normalized = (value || 'Ampla').toString().toUpperCase();
@@ -255,13 +267,13 @@ const recalcPeritoRanks = (rows) => {
   const peritos = rows.filter(isPerito);
   const others = rows.filter((c) => !isPerito(c));
 
-  // Zera classificações de modalidade para recalcular do zero
+  // Zera classificações para recalcular do zero (inclusive geral, pois vamos excluir subjudice do ranking)
   peritos.forEach((p) => {
+    p.classificacaoGeral = null;
     p.classificacaoAmpla = null;
     p.classificacaoPPP = null;
     p.classificacaoPCD = null;
     p.classificacaoIndigena = null;
-    // mantém classificacaoGeral original
   });
 
   const areaGroups = new Map();
@@ -281,9 +293,16 @@ const recalcPeritoRanks = (rows) => {
 
   areaGroups.forEach((list) => {
     const aprovados = list.filter((p) => (p.situacaoFinal || p.situacao) === 'Aprovado');
-    // Recalcula listas de modalidade; mantém classificacaoGeral original
+    const aprovadosSemSub = aprovados.filter((p) => Number(p.subjudice ?? 0) !== 1);
+
+    // Classificação geral excluindo subjudice
+    aprovadosSemSub.sort(sortFn).forEach((p, idx) => {
+      p.classificacaoGeral = idx + 1;
+    });
+
+    // Recalcula listas de modalidade (sem subjudice)
     // Ampla somente modalidade pura (sem PPP/PCD)
-    const amplaList = aprovados
+    const amplaList = aprovadosSemSub
       .filter((p) => {
         const { hasAmpla, hasPPP, hasPCD } = parseModalidade((p.modalidadeOriginal ?? p.modalidade) || '');
         return hasAmpla && !hasPPP && !hasPCD;
@@ -294,7 +313,7 @@ const recalcPeritoRanks = (rows) => {
     });
 
     // PPP inclui puros e combos, desde que tenha PPP
-    const pppList = aprovados
+    const pppList = aprovadosSemSub
       .filter((p) => {
         const { hasPPP } = parseModalidade((p.modalidadeOriginal ?? p.modalidade) || '');
         return hasPPP;
@@ -305,7 +324,7 @@ const recalcPeritoRanks = (rows) => {
     });
 
     // PCD inclui puros e combos com PCD
-    const pcdList = aprovados
+    const pcdList = aprovadosSemSub
       .filter((p) => {
         const { hasPCD } = parseModalidade((p.modalidadeOriginal ?? p.modalidade) || '');
         return hasPCD;
@@ -315,10 +334,12 @@ const recalcPeritoRanks = (rows) => {
       p.classificacaoPCD = idx + 1;
     });
 
-    // Reprovados: zera classificações de modalidade (mantém geral original, que o front esconde)
+    // Reprovados ou subjudice: zera classificações de modalidade
     list
-      .filter((p) => (p.situacaoFinal || p.situacao) !== 'Aprovado')
+      .filter((p) => (p.situacaoFinal || p.situacao) !== 'Aprovado' || Number(p.subjudice ?? 0) === 1)
       .forEach((p) => {
+        p.classificacaoGeral = null;
+        p.classificacaoModalidade = null;
         p.classificacaoAmpla = null;
         p.classificacaoPPP = null;
         p.classificacaoPCD = null;
@@ -365,7 +386,7 @@ const mapRow = (row, config) => {
   const hasAmpla = /ampla/i.test(rawModalidade);
   const hasPPP = /ppp/i.test(rawModalidade);
   const hasPCD = /pcd/i.test(rawModalidade);
-  const heteroVal = row.hetero !== null && row.hetero !== undefined ? Number(row.hetero) : null;
+  const heteroVal = flagVal(row.hetero);
   const hasPPPComHetero = hasPPP && Number(heteroVal) === 1;
 
   const notaDiscursivaProvisoriaVal = (() => {
@@ -393,12 +414,10 @@ const mapRow = (row, config) => {
     return val !== null && val !== undefined ? Number(val) : null;
   })();
   const subjudiceVal = (() => {
-    const val = row.subjudice ?? row.sub_judice;
-    return val !== null && val !== undefined ? Number(val) : null;
+    return flagVal(row.subjudice ?? row.sub_judice);
   })();
   const biopisicoVal = (() => {
-    const val = row.biopisico ?? row.biopsico;
-    return val !== null && val !== undefined ? Number(val) : null;
+    return flagVal(row.biopisico ?? row.biopsico);
   })();
   const psicoVal = row.psicotecnico !== null && row.psicotecnico !== undefined ? Number(row.psicotecnico) : null;
   const gestanteVal = row.gestante !== null && row.gestante !== undefined ? Number(row.gestante) : null;
@@ -437,14 +456,18 @@ const mapRow = (row, config) => {
 
   // Se reprovado, remove posições de classificação para não ranquear
   // Mantém classificação geral original mesmo para reprovados (para não comprimir a numeração)
-  const classificacaoGeralVal = row.classificacao_geral;
-  const classificacaoAmplaVal =
+  const isSubjudiceFlag = Number(subjudiceVal) === 1;
+  const classificacaoGeralVal = isSubjudiceFlag ? null : row.classificacao_geral;
+  const classificacaoModalidadeVal =
+    isSubjudiceFlag ? null : (classificacaoModalidade && situacaoCalc === 'Aprovado' ? classificacaoModalidade : classificacaoGeralVal);
+  const classificacaoAmplaVal = isSubjudiceFlag ? null : (
     situacaoCalc === 'Aprovado' && trilhaAmpla
       ? (row.classificacao_ampla ?? row.classificacao_geral)
-      : null;
-  const classificacaoPPPVal = situacaoCalc === 'Aprovado' && trilhaPPP ? row.classificacao_ppp : null;
-  const classificacaoPCDVal = situacaoCalc === 'Aprovado' && trilhaPCD ? row.classificacao_pcd : null;
-  const classificacaoIndigenaVal = situacaoCalc === 'Aprovado' ? row.classificacao_indigena : null;
+      : null
+  );
+  const classificacaoPPPVal = isSubjudiceFlag ? null : (situacaoCalc === 'Aprovado' && trilhaPPP ? row.classificacao_ppp : null);
+  const classificacaoPCDVal = isSubjudiceFlag ? null : (situacaoCalc === 'Aprovado' && trilhaPCD ? row.classificacao_pcd : null);
+  const classificacaoIndigenaVal = isSubjudiceFlag ? null : (situacaoCalc === 'Aprovado' ? row.classificacao_indigena : null);
 
   return {
     id: Number(config.offset) + Number(row.id),
@@ -455,7 +478,7 @@ const mapRow = (row, config) => {
     modalidade: modalidadeBase,
     modalidadeOriginal: row.modalidade,
     classificacaoGeral: classificacaoGeralVal,
-    classificacaoModalidade: classificacaoModalidade && situacaoCalc === 'Aprovado' ? classificacaoModalidade : classificacaoGeralVal,
+    classificacaoModalidade: classificacaoModalidadeVal,
     classificacaoAmpla: classificacaoAmplaVal,
     classificacaoPPP: classificacaoPPPVal,
     classificacaoPCD: classificacaoPCDVal,

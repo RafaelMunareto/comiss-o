@@ -139,6 +139,18 @@ const normalizeModalidade = (value) => {
   return 'Ampla';
 };
 
+// Converte flags variados para 1/0/null (aceita 'sim', 'true', 'yes')
+const flagVal = (v) => {
+  if (v === null || v === undefined) return null;
+  if (typeof v === 'boolean') return v ? 1 : 0;
+  const n = Number(v);
+  if (Number.isFinite(n)) return n;
+  const norm = v.toString().trim().toLowerCase();
+  if (['sim', 's', 'yes', 'y', 'true', '1'].includes(norm)) return 1;
+  if (['nao', 'não', 'n', 'no', 'false', '0'].includes(norm)) return 0;
+  return null;
+};
+
 // Retorna flags de modalidade (suporta combinações tipo "PPP+Ampla")
 const parseModalidade = (value) => {
   const normalized = (value || 'Ampla').toString().toUpperCase();
@@ -179,8 +191,9 @@ const recalcPeritoRanks = (rows) => {
   const peritos = rows.filter(isPerito);
   const others = rows.filter((c) => !isPerito(c));
 
-  // Zera classificações de modalidade para recalcular do zero
+  // Zera classificações para recalcular do zero (excluindo subjudice do ranking)
   peritos.forEach((p) => {
+    p.classificacaoGeral = null;
     p.classificacaoAmpla = null;
     p.classificacaoPPP = null;
     p.classificacaoPCD = null;
@@ -204,8 +217,14 @@ const recalcPeritoRanks = (rows) => {
 
   areaGroups.forEach((list) => {
     const aprovados = list.filter((p) => (p.situacaoFinal || p.situacao) === 'Aprovado');
+    const aprovadosSemSub = aprovados.filter((p) => Number(p.subjudice ?? 0) !== 1);
 
-    const amplaList = aprovados
+    // Classificação geral excluindo subjudice
+    aprovadosSemSub.sort(sortFn).forEach((p, idx) => {
+      p.classificacaoGeral = idx + 1;
+    });
+
+    const amplaList = aprovadosSemSub
       .filter((p) => {
         const { hasAmpla, hasPPP, hasPCD } = parseModalidade((p.modalidadeOriginal ?? p.modalidade) || '');
         return hasAmpla && !hasPPP && !hasPCD; // apenas Ampla pura
@@ -215,7 +234,7 @@ const recalcPeritoRanks = (rows) => {
       p.classificacaoAmpla = idx + 1;
     });
 
-    const pppList = aprovados
+    const pppList = aprovadosSemSub
       .filter((p) => {
         const { hasPPP } = parseModalidade((p.modalidadeOriginal ?? p.modalidade) || '');
         return hasPPP;
@@ -225,7 +244,7 @@ const recalcPeritoRanks = (rows) => {
       p.classificacaoPPP = idx + 1;
     });
 
-    const pcdList = aprovados
+    const pcdList = aprovadosSemSub
       .filter((p) => {
         const { hasPCD } = parseModalidade((p.modalidadeOriginal ?? p.modalidade) || '');
         return hasPCD;
@@ -236,8 +255,10 @@ const recalcPeritoRanks = (rows) => {
     });
 
     list
-      .filter((p) => (p.situacaoFinal || p.situacao) !== 'Aprovado')
+      .filter((p) => (p.situacaoFinal || p.situacao) !== 'Aprovado' || Number(p.subjudice ?? 0) === 1)
       .forEach((p) => {
+        p.classificacaoGeral = null;
+        p.classificacaoModalidade = null;
         p.classificacaoAmpla = null;
         p.classificacaoPPP = null;
         p.classificacaoPCD = null;
@@ -259,7 +280,7 @@ const mapRow = (row, config) => {
   const modalidadeBase = normalizeModalidade(row.modalidade);
  const areaNormalized = config.table === 'perito_pf' ? normalizeArea(row.area) : row.area;
   const { hasAmpla, hasPPP, hasPCD } = parseModalidade(row.modalidade);
-  const heteroVal = row.hetero !== null && row.hetero !== undefined ? Number(row.hetero) : null;
+  const heteroVal = flagVal(row.hetero);
   const hasPPPComHetero = hasPPP && Number(heteroVal) === 1;
   const notaCBVal = (() => {
     const val = row.nota_cb;
@@ -269,14 +290,8 @@ const mapRow = (row, config) => {
     const val = row.nota_esp;
     return val !== null && val !== undefined ? Number(val) : null;
   })();
-  const subjudiceVal = (() => {
-    const val = row.subjudice ?? row.sub_judice;
-    return val !== null && val !== undefined ? Number(val) : null;
-  })();
-  const biopisicoVal = (() => {
-    const val = row.biopisico ?? row.biopsico;
-    return val !== null && val !== undefined ? Number(val) : null;
-  })();
+  const subjudiceVal = (() => flagVal(row.subjudice ?? row.sub_judice))();
+  const biopisicoVal = (() => flagVal(row.biopisico ?? row.biopsico))();
   const psicoVal = row.psicotecnico !== null && row.psicotecnico !== undefined ? Number(row.psicotecnico) : null;
   const gestanteVal = row.gestante !== null && row.gestante !== undefined ? Number(row.gestante) : null;
   const isSubjudice = Number(subjudiceVal) === 1;
@@ -311,34 +326,34 @@ const mapRow = (row, config) => {
     modalidadeOriginal: row.modalidade,
     // Remove posições de reprovados (não ranquear)
     // Mantém classificação geral original (não comprime ao filtrar reprovados)
-    classificacaoGeral: row.classificacao_geral,
+    classificacaoGeral: isSubjudice ? null : row.classificacao_geral,
     classificacaoModalidade: (() => {
       const min = minDiscursivaFinal(mapCargo(config.table, areaNormalized));
       const finalVal = row.nota_discursiva_final_raw !== null && row.nota_discursiva_final_raw !== undefined ? Number(row.nota_discursiva_final_raw) : null;
-      return finalVal !== null && finalVal >= min ? (classificacaoModalidade || row.classificacao_geral) : null;
+      return isSubjudice ? null : (finalVal !== null && finalVal >= min ? (classificacaoModalidade || row.classificacao_geral) : null);
     })(),
     classificacaoAmpla: (() => {
       const min = minDiscursivaFinal(mapCargo(config.table, areaNormalized));
       const finalVal = row.nota_discursiva_final_raw !== null && row.nota_discursiva_final_raw !== undefined ? Number(row.nota_discursiva_final_raw) : null;
       if (finalVal === null || finalVal < min) return null;
-      return trilhaAmpla ? (row.classificacao_ampla ?? row.classificacao_geral) : null;
+      return isSubjudice ? null : (trilhaAmpla ? (row.classificacao_ampla ?? row.classificacao_geral) : null);
     })(),
     classificacaoPPP: (() => {
       const min = minDiscursivaFinal(mapCargo(config.table, areaNormalized));
       const finalVal = row.nota_discursiva_final_raw !== null && row.nota_discursiva_final_raw !== undefined ? Number(row.nota_discursiva_final_raw) : null;
       if (finalVal === null || finalVal < min) return null;
-      return trilhaPPP ? row.classificacao_ppp : null;
+      return isSubjudice ? null : (trilhaPPP ? row.classificacao_ppp : null);
     })(),
     classificacaoPCD: (() => {
       const min = minDiscursivaFinal(mapCargo(config.table, areaNormalized));
       const finalVal = row.nota_discursiva_final_raw !== null && row.nota_discursiva_final_raw !== undefined ? Number(row.nota_discursiva_final_raw) : null;
       if (finalVal === null || finalVal < min) return null;
-      return trilhaPCD ? row.classificacao_pcd : null;
+      return isSubjudice ? null : (trilhaPCD ? row.classificacao_pcd : null);
     })(),
     classificacaoIndigena: (() => {
       const min = minDiscursivaFinal(mapCargo(config.table, areaNormalized));
       const finalVal = row.nota_discursiva_final_raw !== null && row.nota_discursiva_final_raw !== undefined ? Number(row.nota_discursiva_final_raw) : null;
-      return finalVal !== null && finalVal >= min ? row.classificacao_indigena : null;
+      return isSubjudice ? null : (finalVal !== null && finalVal >= min ? row.classificacao_indigena : null);
     })(),
     notaObjetiva: row.nota_objetiva_raw !== null && row.nota_objetiva_raw !== undefined ? Number(row.nota_objetiva_raw) : Number(row.nota_objetiva ?? 0),
     notaDiscursiva: Number(row.nota_discursiva ?? 0),

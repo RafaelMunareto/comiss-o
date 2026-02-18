@@ -36,6 +36,9 @@ const intFlagToBool = (value: any): boolean | null => {
   const n = Number(value);
   if (Number.isFinite(n) && n === 1) return true;
   if (Number.isFinite(n) && n === 0) return null;
+  const norm = value.toString().trim().toLowerCase();
+  if (['sim', 's', 'yes', 'y', 'true', '1'].includes(norm)) return true;
+  if (['nao', 'não', 'n', 'no', 'false', '0'].includes(norm)) return null;
   return null;
 };
 
@@ -238,6 +241,8 @@ export function CandidateTable({
     const map = new Map<number, number>();
     const groups = new Map<string, Candidate[]>();
     candidates.forEach((c) => {
+      const isSub = intFlagToBool((c as any).subjudice) === true;
+      if (isSub) return; // não ranqueia subjudice
       const key = c.area ? String(c.area) : 'Sem área';
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key)!.push(c);
@@ -673,10 +678,11 @@ export function CandidateTable({
             <tbody className="divide-y divide-yellow-600/30">
               {paginatedCandidates.map((candidate) => {
                 const isAprovado = getDerivedStatus(candidate) === 'Aprovado';
+                const isSubjudice = intFlagToBool((candidate as any).subjudice) === true;
                 const displayClassGeral =
-                  isAprovado && currentCargo === 'perito'
+                  isAprovado && !isSubjudice && currentCargo === 'perito'
                     ? peritoRankMap.get(candidate.id) ?? null
-                    : isAprovado
+                    : isAprovado && !isSubjudice
                     ? candidate.classificacaoGeral
                     : null;
                 return (
@@ -719,17 +725,17 @@ export function CandidateTable({
                   )}
                   {showAmplaCol && (
                     <td className="px-3 py-2 text-center text-yellow-400 text-sm">
-                      {isAprovado && candidate.classificacaoAmpla ? `${candidate.classificacaoAmpla}º` : '-'}
+                      {isAprovado && !isSubjudice && candidate.classificacaoAmpla ? `${candidate.classificacaoAmpla}º` : '-'}
                     </td>
                   )}
                   {showPPPCol && (
                     <td className="px-3 py-2 text-center text-yellow-400 text-sm">
-                      {isAprovado && candidate.classificacaoPPP ? `${candidate.classificacaoPPP}º` : '-'}
+                      {isAprovado && !isSubjudice && candidate.classificacaoPPP ? `${candidate.classificacaoPPP}º` : '-'}
                     </td>
                   )}
                   {showPCDCol && (
                     <td className="px-3 py-2 text-center text-yellow-400 text-sm">
-                      {isAprovado && candidate.classificacaoPCD ? `${candidate.classificacaoPCD}º` : '-'}
+                      {isAprovado && !isSubjudice && candidate.classificacaoPCD ? `${candidate.classificacaoPCD}º` : '-'}
                     </td>
                   )}
                   <td className="px-3 py-2 text-center">
