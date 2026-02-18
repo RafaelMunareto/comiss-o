@@ -90,16 +90,17 @@ const phaseApproved = (v: any): boolean => {
 const getDerivedStatus = (c: any) => {
   const tafOk = phaseApproved(c.fases?.taf?.status ?? (c as any).taf);
   const exameOk = phaseApproved(c.fases?.examesMedicos?.status ?? (c as any).exame_medico);
-  const { hasPCD, hasPPP } = parseModalidade((c as any).modalidadeOriginal ?? c.modalidade as string);
+  const { hasAmpla, hasPCD, hasPPP } = parseModalidade((c as any).modalidadeOriginal ?? c.modalidade as string);
   const biopsicoOk = !hasPCD || intFlagToBool((c as any).biopisico) === true;
   const heteroOk = !hasPPP || intFlagToBool((c as any).hetero) === true;
   const psicoOk = phaseApproved(c.fases?.psicotecnico?.status ?? (c as any).psicotecnico);
   const subjudiceOk = intFlagToBool((c as any).subjudice) === true;
 
-  // PPP sem hetero=1 reprova independentemente das demais fases
-  if (hasPPP && !heteroOk) return 'Reprovado';
-  // Regra: subjudice sempre aprovado; senão TAF + exame + biopsico (PCD) + hetero (PPP) + psico
-  if (subjudiceOk || (tafOk && exameOk && biopsicoOk && heteroOk && psicoOk)) return 'Aprovado';
+  const trilhaPPP = hasPPP && heteroOk && tafOk && exameOk && psicoOk;
+  const trilhaPCD = hasPCD && biopsicoOk && tafOk && exameOk && psicoOk;
+  const trilhaAmpla = hasAmpla && tafOk && exameOk && psicoOk;
+
+  if (subjudiceOk || trilhaPPP || trilhaPCD || trilhaAmpla) return 'Aprovado';
   return 'Reprovado';
 };
 

@@ -280,11 +280,24 @@ const mapRow = (row, config) => {
   const psicoVal = row.psicotecnico !== null && row.psicotecnico !== undefined ? Number(row.psicotecnico) : null;
   const gestanteVal = row.gestante !== null && row.gestante !== undefined ? Number(row.gestante) : null;
   const isSubjudice = Number(subjudiceVal) === 1;
-  // Modalidade combinada: prioriza PPP (com hetero), depois PCD, depois Ampla, depois indígena.
+
+  const tafValRaw = row.taf;
+  const exameValRaw = row.exame_medico;
+  const tafVal = tafValRaw === undefined || tafValRaw === null ? null : Number(tafValRaw);
+  const exameVal = exameValRaw === undefined || exameValRaw === null ? null : Number(exameValRaw);
+  const falhaTaf = !Number.isFinite(tafVal) || tafVal === 0;
+  const falhaExame = !Number.isFinite(exameVal) || exameVal === 0;
+  const falhaBiopsico = hasPCD && (biopisicoVal === null || biopisicoVal === undefined || Number(biopisicoVal) !== 1);
+  const falhaHetero = hasPPP && (heteroVal === null || heteroVal === undefined || Number(heteroVal) !== 1);
+  const falhaPsico = !Number.isFinite(psicoVal) || psicoVal === 0;
+  const trilhaPPP = hasPPPComHetero && !falhaTaf && !falhaExame && !falhaPsico;
+  const trilhaPCD = hasPCD && !falhaTaf && !falhaExame && !falhaBiopsico && !falhaPsico;
+  const trilhaAmpla = hasAmpla && !falhaTaf && !falhaExame && !falhaPsico;
+
   const classificacaoModalidade =
-    (hasPPPComHetero && row.classificacao_ppp) ||
-    (hasPCD && row.classificacao_pcd) ||
-    (hasAmpla && row.classificacao_ampla) ||
+    (trilhaPPP && row.classificacao_ppp) ||
+    (trilhaPCD && row.classificacao_pcd) ||
+    (trilhaAmpla && (row.classificacao_ampla ?? row.classificacao_geral)) ||
     row.classificacao_indigena ||
     row.classificacao_geral;
 
@@ -308,19 +321,19 @@ const mapRow = (row, config) => {
       const min = minDiscursivaFinal(mapCargo(config.table, areaNormalized));
       const finalVal = row.nota_discursiva_final_raw !== null && row.nota_discursiva_final_raw !== undefined ? Number(row.nota_discursiva_final_raw) : null;
       if (finalVal === null || finalVal < min) return null;
-      return hasAmpla ? (row.classificacao_ampla ?? row.classificacao_geral) : null;
+      return trilhaAmpla ? (row.classificacao_ampla ?? row.classificacao_geral) : null;
     })(),
     classificacaoPPP: (() => {
       const min = minDiscursivaFinal(mapCargo(config.table, areaNormalized));
       const finalVal = row.nota_discursiva_final_raw !== null && row.nota_discursiva_final_raw !== undefined ? Number(row.nota_discursiva_final_raw) : null;
       if (finalVal === null || finalVal < min) return null;
-      return hasPPPComHetero ? row.classificacao_ppp : null;
+      return trilhaPPP ? row.classificacao_ppp : null;
     })(),
     classificacaoPCD: (() => {
       const min = minDiscursivaFinal(mapCargo(config.table, areaNormalized));
       const finalVal = row.nota_discursiva_final_raw !== null && row.nota_discursiva_final_raw !== undefined ? Number(row.nota_discursiva_final_raw) : null;
       if (finalVal === null || finalVal < min) return null;
-      return hasPCD ? row.classificacao_pcd : null;
+      return trilhaPCD ? row.classificacao_pcd : null;
     })(),
     classificacaoIndigena: (() => {
       const min = minDiscursivaFinal(mapCargo(config.table, areaNormalized));
@@ -351,7 +364,10 @@ const mapRow = (row, config) => {
       const falhaBiopsico = hasPCD && (biopisicoVal === null || biopisicoVal === undefined || Number(biopisicoVal) !== 1);
       const falhaHetero = hasPPP && (heteroVal === null || heteroVal === undefined || Number(heteroVal) !== 1);
       const falhaPsico = !Number.isFinite(psicoVal) || psicoVal === 0;
-      return isSubjudice || (!falhaTaf && !falhaExame && !falhaBiopsico && !falhaHetero && !falhaPsico) ? 'Aprovado' : 'Reprovado';
+      const trilhaPPP = hasPPPComHetero && !falhaTaf && !falhaExame && !falhaPsico;
+      const trilhaPCD = hasPCD && !falhaTaf && !falhaExame && !falhaBiopsico && !falhaPsico;
+      const trilhaAmpla = hasAmpla && !falhaTaf && !falhaExame && !falhaPsico;
+      return isSubjudice || trilhaPPP || trilhaPCD || trilhaAmpla ? 'Aprovado' : 'Reprovado';
     })(),
     situacaoFinal: (() => {
       const tafValRaw = row.taf;
@@ -363,7 +379,10 @@ const mapRow = (row, config) => {
       const falhaBiopsico = hasPCD && (biopisicoVal === null || biopisicoVal === undefined || Number(biopisicoVal) !== 1);
       const falhaHetero = hasPPP && (heteroVal === null || heteroVal === undefined || Number(heteroVal) !== 1);
       const falhaPsico = !Number.isFinite(psicoVal) || psicoVal === 0;
-      return isSubjudice || (!falhaTaf && !falhaExame && !falhaBiopsico && !falhaHetero && !falhaPsico) ? 'Aprovado' : 'Reprovado';
+      const trilhaPPP = hasPPPComHetero && !falhaTaf && !falhaExame && !falhaPsico;
+      const trilhaPCD = hasPCD && !falhaTaf && !falhaExame && !falhaBiopsico && !falhaPsico;
+      const trilhaAmpla = hasAmpla && !falhaTaf && !falhaExame && !falhaPsico;
+      return isSubjudice || trilhaPPP || trilhaPCD || trilhaAmpla ? 'Aprovado' : 'Reprovado';
     })(),
     fases: {
       objetiva: { status: 'Aprovado', nota: Number(row.nota_objetiva ?? 0) },

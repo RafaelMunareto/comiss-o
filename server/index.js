@@ -368,14 +368,6 @@ const mapRow = (row, config) => {
   const heteroVal = row.hetero !== null && row.hetero !== undefined ? Number(row.hetero) : null;
   const hasPPPComHetero = hasPPP && Number(heteroVal) === 1;
 
-  // Escolhe a classificação da modalidade dando prioridade a PPP (se hetero ok), depois PCD, depois Ampla, depois indígena.
-  const classificacaoModalidade =
-    (hasPPPComHetero && row.classificacao_ppp) ||
-    (hasPCD && row.classificacao_pcd) ||
-    (hasAmpla && (row.classificacao_ampla ?? row.classificacao_geral)) ||
-    row.classificacao_indigena ||
-    row.classificacao_geral;
-
   const notaDiscursivaProvisoriaVal = (() => {
     const val =
       row.nota_discursiva_provisoria_raw ??
@@ -421,29 +413,37 @@ const mapRow = (row, config) => {
   const exameVal = exameValRaw === undefined || exameValRaw === null ? null : Number(exameValRaw);
   const falhaTaf = !Number.isFinite(tafVal) || tafVal === 0;
   const falhaExame = !Number.isFinite(exameVal) || exameVal === 0;
-  // PCD precisa de biopsico = 1; caso contrário reprova
+  // PCD precisa de biopsico = 1; PPP exige hetero = 1
   const falhaBiopsico =
     hasPCD && (biopisicoVal === null || biopisicoVal === undefined || Number(biopisicoVal) !== 1);
-  // PPP exige hetero = 1
   const falhaHetero =
     hasPPP && (heteroVal === null || heteroVal === undefined || Number(heteroVal) !== 1);
   const falhaPsico = !Number.isFinite(psicoVal) || psicoVal === 0;
   const isSubjudice = Number(subjudiceVal) === 1;
-  // Situação: subjudice sempre aprovado; senão depende de TAF, exame, biopsico (PCD), hetero (PPP) e psicotécnico
-  const situacaoCalc =
-    isSubjudice || (!falhaTaf && !falhaExame && !falhaBiopsico && !falhaHetero && !falhaPsico)
-      ? 'Aprovado'
-      : 'Reprovado';
+
+  // Modalidades combinadas: basta uma trilha (Ampla, PPP ou PCD) estar válida.
+  const trilhaPPP = hasPPPComHetero && !falhaTaf && !falhaExame && !falhaPsico;
+  const trilhaPCD = hasPCD && !falhaTaf && !falhaExame && !falhaBiopsico && !falhaPsico;
+  const trilhaAmpla = hasAmpla && !falhaTaf && !falhaExame && !falhaPsico;
+  const situacaoCalc = isSubjudice || trilhaPPP || trilhaPCD || trilhaAmpla ? 'Aprovado' : 'Reprovado';
+
+  // Escolhe classificação conforme a trilha válida.
+  const classificacaoModalidade =
+    (trilhaPPP && row.classificacao_ppp) ||
+    (trilhaPCD && row.classificacao_pcd) ||
+    (trilhaAmpla && (row.classificacao_ampla ?? row.classificacao_geral)) ||
+    row.classificacao_indigena ||
+    row.classificacao_geral;
 
   // Se reprovado, remove posições de classificação para não ranquear
   // Mantém classificação geral original mesmo para reprovados (para não comprimir a numeração)
   const classificacaoGeralVal = row.classificacao_geral;
   const classificacaoAmplaVal =
-    situacaoCalc === 'Aprovado' && hasAmpla
+    situacaoCalc === 'Aprovado' && trilhaAmpla
       ? (row.classificacao_ampla ?? row.classificacao_geral)
       : null;
-  const classificacaoPPPVal = situacaoCalc === 'Aprovado' && hasPPPComHetero ? row.classificacao_ppp : null;
-  const classificacaoPCDVal = situacaoCalc === 'Aprovado' && hasPCD ? row.classificacao_pcd : null;
+  const classificacaoPPPVal = situacaoCalc === 'Aprovado' && trilhaPPP ? row.classificacao_ppp : null;
+  const classificacaoPCDVal = situacaoCalc === 'Aprovado' && trilhaPCD ? row.classificacao_pcd : null;
   const classificacaoIndigenaVal = situacaoCalc === 'Aprovado' ? row.classificacao_indigena : null;
 
   return {
