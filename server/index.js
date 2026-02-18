@@ -28,6 +28,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const dataDir = path.join(__dirname, '..', 'data');
 const dbPath = path.join(dataDir, 'app.db');
 const connectionString = process.env.NEON_DATABASE_URL || process.env.DATABASE_URL;
+const shouldSeedLocal = process.env.SEED_LOCAL_DB !== 'false' && process.env.DISABLE_SEED !== 'true';
 
 if (!fs.existsSync(dataDir)) {
   fs.mkdirSync(dataDir, { recursive: true });
@@ -56,7 +57,7 @@ function initDb() {
   `);
 
   const count = db.prepare('SELECT COUNT(1) as total FROM approved_by_cargo').get().total;
-  if (count === 0) {
+  if (count === 0 && shouldSeedLocal) {
     const seed = db.prepare(`
       INSERT INTO approved_by_cargo (cargo, total_aprovados, cargos_vagos)
       VALUES (?, ?, ?)
@@ -73,7 +74,7 @@ function initDb() {
   }
 
   const newsCount = db.prepare('SELECT COUNT(1) as total FROM news').get().total;
-  if (newsCount === 0) {
+  if (newsCount === 0 && shouldSeedLocal) {
     const seedNews = db.prepare(`
       INSERT INTO news (category, title, date, excerpt, link)
       VALUES (?, ?, ?, ?, ?)

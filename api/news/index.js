@@ -122,6 +122,8 @@ const seedNews = [
   },
 ];
 
+const shouldSeed = process.env.SEED_MONGO !== 'false' && process.env.DISABLE_SEED !== 'true';
+
 const buildIdFilter = (id) => {
   if (!id) return null;
   // Tenta casar tanto ObjectId quanto string literal para cobrir docs já existentes
@@ -139,7 +141,7 @@ export default async function handler(req, res) {
 
     if (req.method === 'GET') {
       const count = await collection.countDocuments();
-      if (count === 0) {
+      if (count === 0 && shouldSeed) {
         const withSortDate = seedNews.map(n => ({
           ...n,
           sortDate: toDate(n.date) || new Date(),

@@ -96,6 +96,8 @@ const getDerivedStatus = (c: any) => {
   const psicoOk = phaseApproved(c.fases?.psicotecnico?.status ?? (c as any).psicotecnico);
   const subjudiceOk = intFlagToBool((c as any).subjudice) === true;
 
+  // PPP sem hetero=1 reprova independentemente das demais fases
+  if (hasPPP && !heteroOk) return 'Reprovado';
   // Regra: subjudice sempre aprovado; senão TAF + exame + biopsico (PCD) + hetero (PPP) + psico
   if (subjudiceOk || (tafOk && exameOk && biopsicoOk && heteroOk && psicoOk)) return 'Aprovado';
   return 'Reprovado';

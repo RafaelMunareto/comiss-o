@@ -1,6 +1,7 @@
 import { getCollection } from './_utils/mongo.js';
 
 const now = () => new Date();
+const shouldSeed = process.env.SEED_MONGO !== 'false' && process.env.DISABLE_SEED !== 'true';
 
 const seedApproved = [
   { cargo: 'Delegado de Polícia Federal', totalAprovados: 190, cargosVagos: 350 },
@@ -16,7 +17,7 @@ export default async function handler(req, res) {
 
     if (req.method === 'GET') {
       const count = await collection.countDocuments();
-      if (count === 0) {
+      if (count === 0 && shouldSeed) {
         await collection.insertMany(seedApproved);
       }
       const docs = await collection.find({}).project({ _id: 0 }).toArray();
