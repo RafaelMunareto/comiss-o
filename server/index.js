@@ -368,14 +368,13 @@ const mapRow = (row, config) => {
   const heteroVal = row.hetero !== null && row.hetero !== undefined ? Number(row.hetero) : null;
   const hasPPPComHetero = hasPPP && Number(heteroVal) === 1;
 
+  // Escolhe a classificação da modalidade dando prioridade a PPP (se hetero ok), depois PCD, depois Ampla, depois indígena.
   const classificacaoModalidade =
-    hasAmpla
-      ? (row.classificacao_ampla ?? row.classificacao_geral)
-      : hasPPPComHetero
-      ? row.classificacao_ppp
-      : hasPCD
-      ? row.classificacao_pcd
-      : row.classificacao_indigena;
+    (hasPPPComHetero && row.classificacao_ppp) ||
+    (hasPCD && row.classificacao_pcd) ||
+    (hasAmpla && (row.classificacao_ampla ?? row.classificacao_geral)) ||
+    row.classificacao_indigena ||
+    row.classificacao_geral;
 
   const notaDiscursivaProvisoriaVal = (() => {
     const val =

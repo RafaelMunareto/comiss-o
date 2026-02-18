@@ -280,14 +280,13 @@ const mapRow = (row, config) => {
   const psicoVal = row.psicotecnico !== null && row.psicotecnico !== undefined ? Number(row.psicotecnico) : null;
   const gestanteVal = row.gestante !== null && row.gestante !== undefined ? Number(row.gestante) : null;
   const isSubjudice = Number(subjudiceVal) === 1;
+  // Modalidade combinada: prioriza PPP (com hetero), depois PCD, depois Ampla, depois indígena.
   const classificacaoModalidade =
-    modalidadeBase === 'Ampla'
-      ? row.classificacao_ampla
-      : modalidadeBase === 'PPP'
-      ? hasPPPComHetero ? row.classificacao_ppp : row.classificacao_geral
-      : modalidadeBase === 'PCD'
-      ? row.classificacao_pcd
-      : row.classificacao_indigena;
+    (hasPPPComHetero && row.classificacao_ppp) ||
+    (hasPCD && row.classificacao_pcd) ||
+    (hasAmpla && row.classificacao_ampla) ||
+    row.classificacao_indigena ||
+    row.classificacao_geral;
 
   return {
     id: Number(config.offset) + Number(row.id),
