@@ -23,7 +23,7 @@ export default function App() {
   const [candidatesError, setCandidatesError] = useState<string | null>(null);
   const [cargoFetch, setCargoFetch] = useState<'agente' | 'escrivao' | 'papiloscopista' | 'delegado' | 'perito'>('perito');
   const [tablePage, setTablePage] = useState(1);
-  const [tablePageSize, setTablePageSize] = useState(25);
+  const [tablePageSize, setTablePageSize] = useState(50);
   const [candidatesTotal, setCandidatesTotal] = useState(0);
 
   useEffect(() => {
