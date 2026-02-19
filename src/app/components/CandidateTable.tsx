@@ -152,8 +152,8 @@ export function CandidateTable({
       const matchesModalidade =
         modalidadeFilter === 'Todos' ||
         (modalidadeFilter === 'Ampla' && hasAmpla) || // inclui combos com Ampla
-        (modalidadeFilter === 'PPP' && hasPPP) ||
-        (modalidadeFilter === 'PCD' && hasPCD) ||
+        (modalidadeFilter === 'PPP' && hasPPP && !hasAmpla) || // PPP puro (sem Ampla)
+        (modalidadeFilter === 'PCD' && hasPCD && !hasAmpla) || // PCD puro (sem Ampla)
         (modalidadeFilter === 'Subjudice' && intFlagToBool((candidate as any).subjudice) === true);
 
       const derivedStatus = getDerivedStatus(candidate);
@@ -165,7 +165,8 @@ export function CandidateTable({
   }, [candidates, searchTerm, cargoFilter, modalidadeFilter, situacaoFilter, areaFilter]);
 
   // Quais colunas de classificação mostrar conforme filtro de modalidade
-  const showGeralCol = modalidadeFilter === 'Todos';
+  // Ocultamos classificação geral conforme solicitado
+  const showGeralCol = false;
   const showAmplaCol = modalidadeFilter === 'Todos' || modalidadeFilter === 'Ampla';
   const showPPPCol = modalidadeFilter === 'Todos' || modalidadeFilter === 'PPP';
   const showPCDCol = modalidadeFilter === 'Todos' || modalidadeFilter === 'PCD';
