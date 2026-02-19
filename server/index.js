@@ -301,11 +301,11 @@ const recalcPeritoRanks = (rows) => {
     });
 
     // Recalcula listas de modalidade (sem subjudice)
-    // Ampla somente modalidade pura (sem PPP/PCD)
+    // Ampla inclui pura e combos (PPP/PCD + Ampla)
     const amplaList = aprovadosSemSub
       .filter((p) => {
         const { hasAmpla, hasPPP, hasPCD } = parseModalidade((p.modalidadeOriginal ?? p.modalidade) || '');
-        return hasAmpla && !hasPPP && !hasPCD;
+        return hasAmpla; // combos também concorrem na ampla
       })
       .sort(sortFn);
     amplaList.forEach((p, idx) => {

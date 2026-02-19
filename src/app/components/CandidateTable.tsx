@@ -151,7 +151,7 @@ export function CandidateTable({
   const { hasAmpla, hasPPP, hasPCD, isCombo } = parseModalidade((candidate as any).modalidadeOriginal ?? candidate.modalidade as string);
       const matchesModalidade =
         modalidadeFilter === 'Todos' ||
-        (modalidadeFilter === 'Ampla' && hasAmpla && !hasPPP && !hasPCD) ||
+        (modalidadeFilter === 'Ampla' && hasAmpla) || // inclui combos com Ampla
         (modalidadeFilter === 'PPP' && hasPPP) ||
         (modalidadeFilter === 'PCD' && hasPCD) ||
         (modalidadeFilter === 'Subjudice' && intFlagToBool((candidate as any).subjudice) === true);

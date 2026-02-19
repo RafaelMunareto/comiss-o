@@ -226,8 +226,8 @@ const recalcPeritoRanks = (rows) => {
 
     const amplaList = aprovadosSemSub
       .filter((p) => {
-        const { hasAmpla, hasPPP, hasPCD } = parseModalidade((p.modalidadeOriginal ?? p.modalidade) || '');
-        return hasAmpla && !hasPPP && !hasPCD; // apenas Ampla pura
+        const { hasAmpla } = parseModalidade((p.modalidadeOriginal ?? p.modalidade) || '');
+        return hasAmpla; // combos também concorrem na ampla
       })
       .sort(sortFn);
     amplaList.forEach((p, idx) => {
