@@ -119,7 +119,7 @@ export function CandidateTable({
   onPageSizeChange,
 }: Props) {
   const [searchTerm, setSearchTerm] = useState('');
-  const [cargoFilter, setCargoFilter] = useState<'Todos' | 'Agente' | 'Escrivão' | 'Papiloscopista' | 'Delegado' | 'Perito'>('Perito');
+  const [cargoFilter, setCargoFilter] = useState<'Agente' | 'Escrivão' | 'Papiloscopista' | 'Delegado' | 'Perito'>('Perito');
   const [modalidadeFilter, setModalidadeFilter] = useState<Modalidade | 'Todos'>('Todos');
   const [situacaoFilter, setSituacaoFilter] = useState<'Todos' | 'Aprovado' | 'Reprovado'>('Aprovado');
   const [areaFilter, setAreaFilter] = useState<string | 'Todas'>('Todas');
@@ -134,9 +134,7 @@ export function CandidateTable({
       
       const cargoLower = candidate.cargo.toLowerCase();
       const matchesCargo =
-        cargoFilter === 'Todos'
-          ? true
-          : cargoFilter === 'Perito'
+        cargoFilter === 'Perito'
           ? cargoLower.includes('perito')
           : cargoFilter === 'Agente'
           ? cargoLower.startsWith('agente')
@@ -448,7 +446,6 @@ export function CandidateTable({
               <option value="Escrivão">Escrivão</option>
               <option value="Papiloscopista">Papiloscopista</option>
               <option value="Perito">Perito (todas as áreas)</option>
-              <option value="Todos">Todos (lento)</option>
             </select>
           </div>
 
