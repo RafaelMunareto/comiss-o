@@ -123,7 +123,7 @@ export function CandidateTable({
   const [modalidadeFilter, setModalidadeFilter] = useState<Modalidade | 'Todos'>('Todos');
   const [situacaoFilter, setSituacaoFilter] = useState<'Todos' | 'Aprovado' | 'Reprovado'>('Aprovado');
   const [areaFilter, setAreaFilter] = useState<string | 'Todas'>('Todas');
-  const [sortField, setSortField] = useState<'inscricao' | 'nome' | 'area' | 'modalidade' | 'geral' | 'ampla' | 'ppp' | 'pcd' | 'notaTotal' | 'notaObj' | 'notaDiscProv' | 'notaDiscFinal' | 'notaCB' | 'notaEsp' | 'taf' | 'exame' | 'subjudice' | 'biopsico' | 'hetero' | 'gestante' | 'psicotec' | 'situacao'>('notaTotal');
+  const [sortField, setSortField] = useState<'inscricao' | 'nome' | 'area' | 'modalidade' | 'geral' | 'ampla' | 'ppp' | 'pcd' | 'notaTotal' | 'notaObj' | 'notaDiscProv' | 'notaDiscFinal' | 'notaCB' | 'notaEsp' | 'provaOral' | 'taf' | 'exame' | 'subjudice' | 'biopsico' | 'hetero' | 'gestante' | 'psicotec' | 'situacao'>('notaTotal');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
 
   const filteredCandidates = useMemo(() => {
@@ -164,6 +164,8 @@ export function CandidateTable({
     });
   }, [candidates, searchTerm, cargoFilter, modalidadeFilter, situacaoFilter, areaFilter]);
 
+  const isDelegadoView = cargoFilter === 'Delegado' || currentCargo === 'delegado';
+
   // Quais colunas de classificação mostrar conforme filtro de modalidade
   // Ocultamos classificação geral conforme solicitado
   const showGeralCol = false;
@@ -196,6 +198,7 @@ export function CandidateTable({
         case 'notaDiscFinal': return toNumberOrNull(c.notaDiscursivaFinal ?? (c as any).nota_discursiva_final) ?? -Infinity;
         case 'notaCB': return toNumberOrNull((c as any).notaCB) ?? -Infinity;
         case 'notaEsp': return toNumberOrNull((c as any).notaEsp) ?? -Infinity;
+        case 'provaOral': return toNumberOrNull((c as any).provaOral ?? (c as any).prova_oral) ?? -Infinity;
         case 'taf': return phaseApproved(c.fases?.taf?.status ?? (c as any).taf) ? 1 : 0;
         case 'exame': return phaseApproved(c.fases?.examesMedicos?.status ?? (c as any).exame_medico) ? 1 : 0;
         case 'subjudice': return intFlagToBool((c as any).subjudice) ? 1 : 0;
@@ -286,7 +289,6 @@ export function CandidateTable({
     };
     setCargoFilter(mapBack[currentCargo] ?? 'Delegado');
     if (mapBack[currentCargo] !== 'Perito') {
-      setShowPeritoAreas(false);
       setAreaFilter('Todas');
     }
     onPageChange(1);
@@ -661,9 +663,9 @@ export function CandidateTable({
                   showPCDCol ? ['Class. PCD', 'pcd', 'center'] : null,
                   ['Nota Total', 'notaTotal', 'center'],
                   ['Objetiva', 'notaObj', 'center'],
-                  ['Nota CB', 'notaCB', 'center'],
-                  ['Nota Esp.', 'notaEsp', 'center'],
-                  ['Disc. Prov.', 'notaDiscProv', 'center'],
+                  !isDelegadoView ? ['Nota CB', 'notaCB', 'center'] : null,
+                  !isDelegadoView ? ['Nota Esp.', 'notaEsp', 'center'] : null,
+                  isDelegadoView ? ['Prova Oral', 'provaOral', 'center'] : ['Disc. Prov.', 'notaDiscProv', 'center'],
                   ['Disc. Final', 'notaDiscFinal', 'center'],
                   ['TAF', 'taf', 'center'],
                   ['Exame Médico', 'exame', 'center'],
@@ -777,25 +779,33 @@ export function CandidateTable({
                       })()}
                     </span>
                   </td>
+                  {!isDelegadoView && (
+                    <td className="px-3 py-2 text-center">
+                      <span className="text-yellow-300 font-semibold text-sm">
+                        {(() => {
+                          const val = (candidate as any).notaCB;
+                          return val !== undefined && val !== null ? Number(val).toFixed(2) : '-';
+                        })()}
+                      </span>
+                    </td>
+                  )}
+                  {!isDelegadoView && (
+                    <td className="px-3 py-2 text-center">
+                      <span className="text-yellow-300 font-semibold text-sm">
+                        {(() => {
+                          const val = (candidate as any).notaEsp;
+                          return val !== undefined && val !== null ? Number(val).toFixed(2) : '-';
+                        })()}
+                      </span>
+                    </td>
+                  )}
                   <td className="px-3 py-2 text-center">
                     <span className="text-yellow-300 font-semibold text-sm">
                       {(() => {
-                        const val = (candidate as any).notaCB;
-                        return val !== undefined && val !== null ? Number(val).toFixed(2) : '-';
-                      })()}
-                    </span>
-                  </td>
-                  <td className="px-3 py-2 text-center">
-                    <span className="text-yellow-300 font-semibold text-sm">
-                      {(() => {
-                        const val = (candidate as any).notaEsp;
-                        return val !== undefined && val !== null ? Number(val).toFixed(2) : '-';
-                      })()}
-                    </span>
-                  </td>
-                  <td className="px-3 py-2 text-center">
-                    <span className="text-yellow-300 font-semibold text-sm">
-                      {(() => {
+                        if (isDelegadoView) {
+                          const val = (candidate as any).provaOral ?? (candidate as any).prova_oral;
+                          return val !== undefined && val !== null ? Number(val).toFixed(2) : '-';
+                        }
                         const val =
                           (candidate as any).notaDiscursivaProvisoria ??
                           (candidate as any).nota_discursiva_provisoria ??

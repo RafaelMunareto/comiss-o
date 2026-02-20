@@ -141,6 +141,7 @@ const baseQuery = (table) => `
       (to_jsonb(src) ->> 'nota_objetiva')::numeric AS nota_objetiva_raw,
       (to_jsonb(src) ->> 'nota_discursiva_provisoria')::numeric AS nota_discursiva_provisoria_raw,
       (to_jsonb(src) ->> 'nota_discursiva_final')::numeric AS nota_discursiva_final_raw,
+      (to_jsonb(src) ->> 'prova_oral')::numeric AS prova_oral_raw,
       (to_jsonb(src) ->> 'nota_cb')::numeric AS nota_cb,
       (to_jsonb(src) ->> 'nota_esp')::numeric AS nota_esp,
       (to_jsonb(src) ->> 'subjudice')::int AS subjudice_raw,
@@ -156,12 +157,16 @@ const baseQuery = (table) => `
         0
       ) AS nota_discursiva,
       COALESCE((to_jsonb(src) ->> 'nota_objetiva')::numeric, 0) AS nota_objetiva,
-      COALESCE(
-        (to_jsonb(src) ->> 'nota_discursiva_final')::numeric,
-        (to_jsonb(src) ->> 'nota_discursiva_provisoria')::numeric,
-        (to_jsonb(src) ->> 'nota_discursiva')::numeric,
-        0
-      ) + COALESCE((to_jsonb(src) ->> 'nota_objetiva')::numeric, 0) AS nota_total,
+      (
+        COALESCE(
+          (to_jsonb(src) ->> 'nota_discursiva_final')::numeric,
+          (to_jsonb(src) ->> 'nota_discursiva_provisoria')::numeric,
+          (to_jsonb(src) ->> 'nota_discursiva')::numeric,
+          0
+        )
+        + COALESCE((to_jsonb(src) ->> 'nota_objetiva')::numeric, 0)
+        + COALESCE((to_jsonb(src) ->> 'prova_oral')::numeric, 0)
+      ) AS nota_total,
       to_jsonb(src) ->> 'taf' AS taf,
       to_jsonb(src) ->> 'exame_medico' AS exame_medico,
       to_jsonb(src) ->> 'psicotecnico' AS psicotecnico,
@@ -190,16 +195,17 @@ const baseQuery = (table) => `
     nota_objetiva,
     nota_discursiva_provisoria_raw AS nota_discursiva_provisoria,
     nota_discursiva_final_raw AS nota_discursiva_final,
+    prova_oral_raw AS prova_oral,
     nota_discursiva,
     nota_total,
     taf,
     exame_medico,
     psicotecnico,
-    ROW_NUMBER() OVER (${table === 'perito_pf' ? 'PARTITION BY area' : ''} ORDER BY nota_total DESC, nota_objetiva DESC, nome ASC) AS classificacao_geral,
-    CASE WHEN modalidade_base = 'Ampla' THEN ROW_NUMBER() OVER (${table === 'perito_pf' ? 'PARTITION BY area, modalidade_base' : 'PARTITION BY modalidade_base'} ORDER BY nota_total DESC, nota_objetiva DESC, nome ASC) END AS classificacao_ampla,
-    CASE WHEN modalidade_base = 'PPP' THEN ROW_NUMBER() OVER (${table === 'perito_pf' ? 'PARTITION BY area, modalidade_base' : 'PARTITION BY modalidade_base'} ORDER BY nota_total DESC, nota_objetiva DESC, nome ASC) END AS classificacao_ppp,
-    CASE WHEN modalidade_base = 'PCD' THEN ROW_NUMBER() OVER (${table === 'perito_pf' ? 'PARTITION BY area, modalidade_base' : 'PARTITION BY modalidade_base'} ORDER BY nota_total DESC, nota_objetiva DESC, nome ASC) END AS classificacao_pcd,
-    CASE WHEN modalidade_base = 'Indigena' THEN ROW_NUMBER() OVER (${table === 'perito_pf' ? 'PARTITION BY area, modalidade_base' : 'PARTITION BY modalidade_base'} ORDER BY nota_total DESC, nota_objetiva DESC, nome ASC) END AS classificacao_indigena
+    ROW_NUMBER() OVER (${table === 'perito_pf' ? 'PARTITION BY area' : ''} ORDER BY ${table === 'delegado_pf' ? 'nota_total DESC, COALESCE(nota_discursiva_final_raw, nota_discursiva, 0) DESC, COALESCE(prova_oral_raw, 0) DESC, nota_objetiva DESC, nome ASC' : 'nota_total DESC, nota_objetiva DESC, nome ASC'}) AS classificacao_geral,
+    CASE WHEN modalidade_base = 'Ampla' THEN ROW_NUMBER() OVER (${table === 'perito_pf' ? 'PARTITION BY area, modalidade_base' : 'PARTITION BY modalidade_base'} ORDER BY ${table === 'delegado_pf' ? 'nota_total DESC, COALESCE(nota_discursiva_final_raw, nota_discursiva, 0) DESC, COALESCE(prova_oral_raw, 0) DESC, nota_objetiva DESC, nome ASC' : 'nota_total DESC, nota_objetiva DESC, nome ASC'}) END AS classificacao_ampla,
+    CASE WHEN modalidade_base = 'PPP' THEN ROW_NUMBER() OVER (${table === 'perito_pf' ? 'PARTITION BY area, modalidade_base' : 'PARTITION BY modalidade_base'} ORDER BY ${table === 'delegado_pf' ? 'nota_total DESC, COALESCE(nota_discursiva_final_raw, nota_discursiva, 0) DESC, COALESCE(prova_oral_raw, 0) DESC, nota_objetiva DESC, nome ASC' : 'nota_total DESC, nota_objetiva DESC, nome ASC'}) END AS classificacao_ppp,
+    CASE WHEN modalidade_base = 'PCD' THEN ROW_NUMBER() OVER (${table === 'perito_pf' ? 'PARTITION BY area, modalidade_base' : 'PARTITION BY modalidade_base'} ORDER BY ${table === 'delegado_pf' ? 'nota_total DESC, COALESCE(nota_discursiva_final_raw, nota_discursiva, 0) DESC, COALESCE(prova_oral_raw, 0) DESC, nota_objetiva DESC, nome ASC' : 'nota_total DESC, nota_objetiva DESC, nome ASC'}) END AS classificacao_pcd,
+    CASE WHEN modalidade_base = 'Indigena' THEN ROW_NUMBER() OVER (${table === 'perito_pf' ? 'PARTITION BY area, modalidade_base' : 'PARTITION BY modalidade_base'} ORDER BY ${table === 'delegado_pf' ? 'nota_total DESC, COALESCE(nota_discursiva_final_raw, nota_discursiva, 0) DESC, COALESCE(prova_oral_raw, 0) DESC, nota_objetiva DESC, nome ASC' : 'nota_total DESC, nota_objetiva DESC, nome ASC'}) END AS classificacao_indigena
   FROM base
 `;
 
@@ -371,6 +377,7 @@ const orderClause = (field, dir) => {
     case 'notaobj': return `nota_objetiva ${d} NULLS LAST`;
     case 'notadiscprov': return `nota_discursiva_provisoria ${d} NULLS LAST`;
     case 'notadiscfinal': return `nota_discursiva_final ${d} NULLS LAST`;
+    case 'provaoral': return `prova_oral ${d} NULLS LAST`;
     case 'hetero': return `hetero ${d} NULLS LAST`;
     case 'situacao': return `situacao ${d}`;
     case 'geral':
@@ -411,6 +418,10 @@ const mapRow = (row, config) => {
 
   const notaEspVal = (() => {
     const val = row.nota_esp;
+    return val !== null && val !== undefined ? Number(val) : null;
+  })();
+  const provaOralVal = (() => {
+    const val = row.prova_oral;
     return val !== null && val !== undefined ? Number(val) : null;
   })();
   const subjudiceVal = (() => {
@@ -491,6 +502,7 @@ const mapRow = (row, config) => {
     notaTotal: Number(row.nota_total ?? 0),
     notaCB: notaCBVal,
     notaEsp: notaEspVal,
+    provaOral: provaOralVal,
     subjudice: subjudiceVal,
     biopisico: biopisicoVal,
     hetero: heteroVal,
