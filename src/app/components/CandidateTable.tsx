@@ -122,7 +122,7 @@ export function CandidateTable({
   const [cargoFilter, setCargoFilter] = useState<'Todos' | 'Agente' | 'Escrivão' | 'Papiloscopista' | 'Delegado' | 'Perito'>('Perito');
   const [modalidadeFilter, setModalidadeFilter] = useState<Modalidade | 'Todos'>('Todos');
   const [situacaoFilter, setSituacaoFilter] = useState<'Todos' | 'Aprovado' | 'Reprovado'>('Aprovado');
-  const [areaFilter, setAreaFilter] = useState<string | 'Todas'>('3');
+  const [areaFilter, setAreaFilter] = useState<string | 'Todas'>('Todas');
   const [sortField, setSortField] = useState<'inscricao' | 'nome' | 'area' | 'modalidade' | 'geral' | 'ampla' | 'ppp' | 'pcd' | 'notaTotal' | 'notaObj' | 'notaDiscProv' | 'notaDiscFinal' | 'notaCB' | 'notaEsp' | 'taf' | 'exame' | 'subjudice' | 'biopsico' | 'hetero' | 'gestante' | 'psicotec' | 'situacao'>('notaTotal');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
 
@@ -299,19 +299,46 @@ export function CandidateTable({
 
   // Calcular estatísticas
   const stats = useMemo(() => {
-    const total = filteredCandidates.length;
-    const aprovados = filteredCandidates.filter(c => getDerivedStatus(c) === 'Aprovado').length;
-    const reprovados = filteredCandidates.filter(c => getDerivedStatus(c) === 'Reprovado').length;
-    
-    // Contar por modalidade (independente da ordem no texto)
-    let ampla = 0, ppp = 0, pcd = 0, amplaPPP = 0, amplaPCD = 0, pcdPPP = 0, amplaPCDPPP = 0, subjudice = 0, gestante = 0;
+    let total = 0;
+    let aprovados = 0;
+    let reprovados = 0;
+    let ampla = 0,
+      ppp = 0,
+      pcd = 0,
+      amplaPPP = 0,
+      amplaPCD = 0,
+      pcdPPP = 0,
+      amplaPCDPPP = 0,
+      subjudice = 0,
+      gestante = 0;
+    let temClassAmpla = 0,
+      temClassPPP = 0,
+      temClassPCD = 0;
+
+    const peritoAreas: Record<string, number> =
+      cargoFilter === 'Perito' ? {} : {};
+
+    // Subjudice não entra em nenhum totalizador (exceto na contagem própria)
     filteredCandidates.forEach((c) => {
-      const rawModalidade = (c as any).modalidadeOriginal ?? c.modalidade;
-      const { hasAmpla, hasPPP, hasPCD } = parseModalidade(rawModalidade as string);
       const isSubjudice = intFlagToBool((c as any).subjudice) === true;
+      if (isSubjudice) {
+        subjudice += 1;
+        return;
+      }
+
+      total += 1;
+
+      const status = getDerivedStatus(c);
+      if (status === 'Aprovado') aprovados += 1;
+      else if (status === 'Reprovado') reprovados += 1;
+
+      const rawModalidade = (c as any).modalidadeOriginal ?? c.modalidade;
+      const { hasAmpla, hasPPP, hasPCD } = parseModalidade(
+        rawModalidade as string
+      );
       const isGestante = intFlagToBool((c as any).gestante) === true;
-      if (isSubjudice) subjudice += 1;
       if (isGestante) gestante += 1;
+
       // Contagens inclusivas (Ampla/PPP/PCD contam combos); combos detalhados abaixo
       if (hasAmpla) ampla += 1;
       if (hasPPP && !hasAmpla && !hasPCD) ppp += 1; // PPP puro
@@ -321,20 +348,18 @@ export function CandidateTable({
       else if (hasAmpla && hasPPP) amplaPPP += 1;
       else if (hasAmpla && hasPCD) amplaPCD += 1;
       else if (hasPPP && hasPCD) pcdPPP += 1;
-    });
-    
-    // Contar candidatos em cada lista de classificação
-    const temClassAmpla = filteredCandidates.filter(c => c.classificacaoAmpla !== null).length;
-    const temClassPPP = filteredCandidates.filter(c => c.classificacaoPPP !== null).length;
-    const temClassPCD = filteredCandidates.filter(c => c.classificacaoPCD !== null).length;
 
-    const peritoAreas = cargoFilter === 'Perito'
-      ? filteredCandidates.reduce<Record<string, number>>((acc, cur) => {
-          const key = cur.area ? String(cur.area) : 'Sem área';
-          acc[key] = (acc[key] || 0) + 1;
-          return acc;
-        }, {})
-      : {};
+      // Contagem por lista de classificação
+      if (c.classificacaoAmpla !== null) temClassAmpla += 1;
+      if (c.classificacaoPPP !== null) temClassPPP += 1;
+      if (c.classificacaoPCD !== null) temClassPCD += 1;
+
+      // Contagem por área para Perito
+      if (cargoFilter === 'Perito') {
+        const key = c.area ? String(c.area) : 'Sem área';
+        peritoAreas[key] = (peritoAreas[key] || 0) + 1;
+      }
+    });
     
     return {
       total,
