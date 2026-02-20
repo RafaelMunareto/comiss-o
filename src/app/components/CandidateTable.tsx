@@ -351,10 +351,13 @@ export function CandidateTable({
       else if (hasAmpla && hasPCD) amplaPCD += 1;
       else if (hasPPP && hasPCD) pcdPPP += 1;
 
-      // Contagem por lista de classificação
-      if (c.classificacaoAmpla !== null) temClassAmpla += 1;
-      if (c.classificacaoPPP !== null) temClassPPP += 1;
-      if (c.classificacaoPCD !== null) temClassPCD += 1;
+      // Contagem por lista de classificação (combos contam; usa fallback na geral se preciso)
+      const classAmplaVal = c.classificacaoAmpla ?? (hasAmpla ? c.classificacaoGeral : null);
+      const classPPPVal = c.classificacaoPPP ?? (hasPPP ? c.classificacaoGeral : null);
+      const classPCDVal = c.classificacaoPCD ?? (hasPCD ? c.classificacaoGeral : null);
+      if (classAmplaVal !== null) temClassAmpla += 1;
+      if (classPPPVal !== null) temClassPPP += 1;
+      if (classPCDVal !== null) temClassPCD += 1;
 
       // Contagem por área para Perito
       if (cargoFilter === 'Perito') {
