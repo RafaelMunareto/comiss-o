@@ -159,7 +159,7 @@ export function ApprovedSection() {
                 <div className="space-y-4">
                   {(() => {
                     const vagosPositivo = Math.max(0, item.cargosVagos);
-                    const aguardando = Math.max(0, item.totalAprovados - vagosPositivo);
+                    const aguardando = item.totalAprovados - vagosPositivo; // pode ser negativo; mostramos valor real por cargo
                     return (
                       <>
                         <div className="flex justify-between items-center">

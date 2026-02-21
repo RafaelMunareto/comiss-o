@@ -27,10 +27,11 @@ class Program
         string baseUrl = "https://www.in.gov.br";
 
         // Janela automática: ontem → hoje (ex.: em 20/02/2026 => 19/02/2026 a 20/02/2026)
+        // Permite sobrescrever via variáveis de ambiente START_DATE e END_DATE (formato dd-MM-yyyy)
         var hoje = DateTime.Today;
-        var dataInicial = hoje.AddDays(-1).ToString("dd-MM-yyyy");
-        var dataFinal = hoje.ToString("dd-MM-yyyy");
-        Console.WriteLine($"Usando período automático: {dataInicial} até {dataFinal} (janela 1 dia)");
+        var dataInicial = Environment.GetEnvironmentVariable("START_DATE") ?? hoje.AddDays(-1).ToString("dd-MM-yyyy");
+        var dataFinal = Environment.GetEnvironmentVariable("END_DATE") ?? hoje.ToString("dd-MM-yyyy");
+        Console.WriteLine($"Usando período: {dataInicial} até {dataFinal} (env override se definido)");
 
         // Termos por cargo (iguais aos prints)
         var cargos = new Dictionary<string, string>
