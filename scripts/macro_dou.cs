@@ -26,21 +26,21 @@ class Program
 
         string baseUrl = "https://www.in.gov.br";
 
-        Console.WriteLine("Informe a data inicial (formato dd-MM-yyyy):");
-        string dataInicial = Console.ReadLine()?.Trim() ?? "";
-
-        Console.WriteLine("Informe a data final (formato dd-MM-yyyy):");
-        string dataFinal = Console.ReadLine()?.Trim() ?? "";
+        // Janela automática: ontem → hoje (ex.: em 20/02/2026 => 19/02/2026 a 20/02/2026)
+        var hoje = DateTime.Today;
+        var dataInicial = hoje.AddDays(-1).ToString("dd-MM-yyyy");
+        var dataFinal = hoje.ToString("dd-MM-yyyy");
+        Console.WriteLine($"Usando período automático: {dataInicial} até {dataFinal} (janela 1 dia)");
 
         // Termos por cargo (iguais aos prints)
         var cargos = new Dictionary<string, string>
         {
-            { "PERITO_CRIMINAL", "CRIMINAL+FEDERAL" },
-            { "ESCRIVAO",        "ESCRIVAO+DE+POLICIA+FEDERAL" },
-            { "ESCRIVA",         "ESCRIVA+DE+POLICIA+FEDERAL" },
-            { "AGENTE",          "AGENTE+DE+POLICIA+FEDERAL" },
-            { "DELEGADO",        "DELEGADO+DE+POLICIA+FEDERAL" },
-            { "PAPILOSCOPISTA",  "PAPILOSCOPISTA+POLICIAL+FEDERAL" },
+            { "PERITO_CRIMINAL", "CRIMINAL FEDERAL" },
+            { "ESCRIVAO",        "ESCRIVAO DE POLICIA FEDERAL" },
+            { "ESCRIVA",         "ESCRIVA DE POLICIA FEDERAL" },
+            { "AGENTE",          "AGENTE DE POLICIA FEDERAL" },
+            { "DELEGADO",        "DELEGADO DE POLICIA FEDERAL" },
+            { "PAPILOSCOPISTA",  "PAPILOSCOPISTA POLICIAL FEDERAL" },
         };
 
         foreach (var cargo in cargos)
@@ -48,9 +48,13 @@ class Program
             string nomeCargo = cargo.Key;
             string termoBusca = cargo.Value;
 
-            // URL no padrão do print (pode ser ajustada se o site mudar parâmetro)
+            // Query no formato solicitado: ddm__text__21040__texto_pt_BR-"TERMO"
+            string termoQuery = $"ddm__text__21040__texto_pt_BR-\"{termoBusca}\"";
+            string termoEscapado = Uri.EscapeDataString(termoQuery);
+
+            // Usa publishFrom/publishTo conforme exemplo fornecido
             string urlConsulta =
-                $"https://www.in.gov.br/consulta/-/buscar/dou?q=ddm__text__21040__texto_pt_BR%3A%22{termoBusca}%22&s=todos&exactDate=personalizado&sortType=0&delta=20&dateInitial={dataInicial}&dateFinal={dataFinal}";
+                $"https://www.in.gov.br/consulta/-/buscar/dou?q={termoEscapado}&s=todos&exactDate=personalizado&sortType=0&delta=20&publishFrom={dataInicial}&publishTo={dataFinal}";
 
             Console.WriteLine($"\n🔎 Processando cargo: {nomeCargo}");
             Console.WriteLine($"URL: {urlConsulta}");

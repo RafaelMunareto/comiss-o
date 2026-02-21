@@ -6,7 +6,8 @@
   "scripts": {
     "build": "vite build",
     "dev": "vite",
-    "api": "node server/index.js"
+    "api": "node server/index.js",
+    "macro:update": "node scripts/update_macro_from_links.js"
   },
   "dependencies": {
     "@emotion/react": "11.14.0",

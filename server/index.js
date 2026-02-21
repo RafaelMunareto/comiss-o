@@ -37,12 +37,19 @@ if (!fs.existsSync(dataDir)) {
 const db = new Database(dbPath);
 
 function initDb() {
+  // Garantir colunas novas em bases já existentes
+  db.exec(`
+    ALTER TABLE approved_by_cargo ADD COLUMN IF NOT EXISTS bi INTEGER NOT NULL DEFAULT 0;
+    ALTER TABLE approved_by_cargo ADD COLUMN IF NOT EXISTS macro INTEGER NOT NULL DEFAULT 0;
+  `);
   db.exec(`
     CREATE TABLE IF NOT EXISTS approved_by_cargo (
       id INTEGER PRIMARY KEY,
       cargo TEXT NOT NULL,
       total_aprovados INTEGER NOT NULL,
-      cargos_vagos INTEGER NOT NULL
+      cargos_vagos INTEGER NOT NULL,
+      bi INTEGER NOT NULL DEFAULT 0,
+      macro INTEGER NOT NULL DEFAULT 0
     );
     CREATE UNIQUE INDEX IF NOT EXISTS idx_approved_cargo_unique ON approved_by_cargo(cargo);
     CREATE TABLE IF NOT EXISTS news (
@@ -59,15 +66,15 @@ function initDb() {
   const count = db.prepare('SELECT COUNT(1) as total FROM approved_by_cargo').get().total;
   if (count === 0 && shouldSeedLocal) {
     const seed = db.prepare(`
-      INSERT INTO approved_by_cargo (cargo, total_aprovados, cargos_vagos)
-      VALUES (?, ?, ?)
+      INSERT INTO approved_by_cargo (cargo, total_aprovados, cargos_vagos, bi, macro)
+      VALUES (?, ?, ?, ?, ?)
     `);
     const seedData = [
-      ['Delegado de Polícia Federal', 190, 350],
-      ['Agente de Polícia Federal', 1718, 1486],
-      ['Escrivão de Polícia Federal', 543, 466],
-      ['Perito Criminal Federal', 358, 102],
-      ['Papiloscopista Policial Federal', 71, 38],
+      ['Delegado de Polícia Federal', 190, 350, 350, 0],
+      ['Agente de Polícia Federal', 1718, 1486, 1486, 0],
+      ['Escrivão de Polícia Federal', 543, 466, 466, 0],
+      ['Perito Criminal Federal', 358, 102, 102, 0],
+      ['Papiloscopista Policial Federal', 71, 38, 38, 0],
     ];
     const transaction = db.transaction((rows) => rows.forEach((row) => seed.run(...row)));
     transaction(seedData);
@@ -614,7 +621,7 @@ app.get('/api/candidates', async (_req, res) => {
 
 app.get('/api/approved', (_req, res) => {
   const rows = db
-    .prepare('SELECT cargo, total_aprovados as totalAprovados, cargos_vagos as cargosVagos FROM approved_by_cargo')
+    .prepare('SELECT cargo, total_aprovados as totalAprovados, cargos_vagos as cargosVagos, bi, macro FROM approved_by_cargo')
     .all();
   res.json(rows);
 });
@@ -630,20 +637,24 @@ app.put('/api/approved', (req, res) => {
       !item ||
       typeof item.cargo !== 'string' ||
       typeof item.totalAprovados !== 'number' ||
-      typeof item.cargosVagos !== 'number'
+      typeof item.cargosVagos !== 'number' ||
+      (item.bi !== undefined && typeof item.bi !== 'number') ||
+      (item.macro !== undefined && typeof item.macro !== 'number')
     ) {
       return res.status(400).json({
-        message: 'Formato inválido. Use { cargo: string, totalAprovados: number, cargosVagos: number }',
+        message: 'Formato inválido. Use { cargo: string, totalAprovados: number, cargosVagos: number, bi?: number, macro?: number }',
       });
     }
   }
 
   const upsert = db.prepare(`
-    INSERT INTO approved_by_cargo (cargo, total_aprovados, cargos_vagos)
-    VALUES (@cargo, @totalAprovados, @cargosVagos)
+    INSERT INTO approved_by_cargo (cargo, total_aprovados, cargos_vagos, bi, macro)
+    VALUES (@cargo, @totalAprovados, @cargosVagos, COALESCE(@bi, 0), COALESCE(@macro, 0))
     ON CONFLICT(cargo) DO UPDATE SET
       total_aprovados = excluded.total_aprovados,
-      cargos_vagos = excluded.cargos_vagos
+      cargos_vagos = excluded.cargos_vagos,
+      bi = COALESCE(excluded.bi, approved_by_cargo.bi),
+      macro = COALESCE(excluded.macro, approved_by_cargo.macro)
   `);
 
   const tx = db.transaction((rows) => {
