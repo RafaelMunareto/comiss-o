@@ -72,9 +72,9 @@ export function Header({ currentPage, isAuthenticated = false, onLogout }: Heade
             <button onClick={() => handleNav('/classificacao')} className={linkClasses('classificacao')}>
               Classificação
             </button>
-            {/* <button onClick={() => handleNav('/simulador')} className={linkClasses('simulador')}>
+            <button onClick={() => handleNav('/simulador')} className={linkClasses('simulador')}>
               Simulador
-            </button> */}
+            </button>
             <button onClick={() => handleNav('/admin')} className={linkClasses('admin')}>
               Admin
             </button>

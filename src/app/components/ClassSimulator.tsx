@@ -1,421 +1,1145 @@
 import { useState, useMemo, useEffect } from 'react';
-import type { Candidate, Cargo } from '@/app/data/candidates';
-import { vagasPorCargo } from '@/app/data/candidates';
-import { Users, Settings, ListOrdered, AlertCircle } from 'lucide-react';
+import { Candidate, Cargo, vagasPorCargo } from '../App';
+import { Users, Settings, ListOrdered, AlertCircle, Plus, Minus, GraduationCap, Lock } from 'lucide-react';
 import { ClassificationLists } from './ClassificationLists';
 
 interface Props {
   candidates: Candidate[];
+  turmas: any[];
+  turmasLoading?: boolean;
+  turmasError?: string | null;
+  turmaApfOrdenada?: any[];
+  turmaApfResumo?: { configuradas: number; preenchidas: number; contagens?: any } | null;
 }
 
-interface VagasConfig {
-  total: number;
-  ampla: number;
-  ppp: number;
-  pcd: number;
+interface TurmaConfig {
+  id: number;
+  nome: string;
+  vagasPorCargo: Record<Cargo, number>;
 }
 
-interface ClassFormation {
-  geral: Candidate[];
-  ampla: Candidate[];
-  ppp: Candidate[];
-  pcd: Candidate[];
-  total: Candidate[];
+interface TurmaFormada {
+  config: TurmaConfig;
+  candidatos: Candidate[];
+  porCargo: Record<Cargo, Candidate[]>;
 }
 
-export function ClassSimulator({ candidates }: Props) {
-  const [cargo, setCargo] = useState<Cargo>('Agente de Polícia Federal');
-  const [showLists, setShowLists] = useState(false);
-  
-  // Calcular vagas baseado no cargo selecionado
-  const vagasConfig = useMemo((): VagasConfig => {
-    const vagasCargo = vagasPorCargo[cargo];
-    const total = vagasCargo.ampla + vagasCargo.cotas + vagasCargo.pcd;
-    
-    return {
-      total,
-      ampla: vagasCargo.ampla,
-      ppp: vagasCargo.cotas,
-      pcd: vagasCargo.pcd
+const CARGOS_DISPONIVEIS: Cargo[] = [
+  'Delegado de Polícia Federal',
+  'Perito Criminal Federal – Área 1: Contábil-Financeira',
+  'Perito Criminal Federal – Área 2: Engenharia Elétrica/Eletrônica',
+  'Perito Criminal Federal – Área 3: Informática Forense',
+  'Perito Criminal Federal – Área 5: Geologia Forense',
+  'Perito Criminal Federal – Área 7: Engenharia Civil',
+  'Perito Criminal Federal – Área 11: Engenharia Cartográfica',
+  'Perito Criminal Federal – Área 12: Medicina Legal',
+  'Perito Criminal Federal – Área 16: Física Forense',
+  'Perito Criminal Federal – Área 17: Engenharia de Minas',
+  'Perito Criminal Federal – Área 19: Genética Forense',
+  'Perito Criminal Federal – Área 20: Engenharia Ambiental',
+  'Perito Criminal Federal – Área 21: Antropologia Forense',
+  'Perito Criminal Federal – Área 22: Meio Ambiente',
+  'Escrivão de Polícia Federal',
+  'Agente de Polícia Federal',
+  'Papiloscopista Policial Federal'
+];
+
+const CARGO_LABEL: Record<Cargo, string> = {
+  'Delegado de Polícia Federal': 'DPF',
+  'Perito Criminal Federal – Área 1: Contábil-Financeira': 'PCF-1',
+  'Perito Criminal Federal – Área 2: Engenharia Elétrica/Eletrônica': 'PCF-2',
+  'Perito Criminal Federal – Área 3: Informática Forense': 'PCF-3',
+  'Perito Criminal Federal – Área 5: Geologia Forense': 'PCF-5',
+  'Perito Criminal Federal – Área 7: Engenharia Civil': 'PCF-7',
+  'Perito Criminal Federal – Área 11: Engenharia Cartográfica': 'PCF-11',
+  'Perito Criminal Federal – Área 12: Medicina Legal': 'PCF-12',
+  'Perito Criminal Federal – Área 16: Física Forense': 'PCF-16',
+  'Perito Criminal Federal – Área 17: Engenharia de Minas': 'PCF-17',
+  'Perito Criminal Federal – Área 19: Genética Forense': 'PCF-19',
+  'Perito Criminal Federal – Área 20: Engenharia Ambiental': 'PCF-20',
+  'Perito Criminal Federal – Área 21: Antropologia Forense': 'PCF-21',
+  'Perito Criminal Federal – Área 22: Meio Ambiente': 'PCF-22',
+  'Escrivão de Polícia Federal': 'EPF',
+  'Agente de Polícia Federal': 'APF',
+  'Papiloscopista Policial Federal': 'PPF'
+};
+
+class AlternatingCaller {
+  private ampla: Candidate[] = [];
+  private ppp: Candidate[] = [];
+  private pcd: Candidate[] = [];
+  private total: number;
+
+  constructor(lista: Candidate[]) {
+    const flagsOrDefault = (c: any) => c.__modCat ?? { hasAmpla: false, hasPPP: false, hasPCD: false };
+    this.total = lista.length;
+
+    lista.forEach((c) => {
+      const flags = flagsOrDefault(c);
+      const hasP = !!flags.hasPPP;
+      const hasD = !!flags.hasPCD;
+      // Todos concorrem também na Ampla
+      this.ampla.push(c);
+      if (hasP) this.ppp.push(c);
+      if (hasD) this.pcd.push(c);
+    });
+
+    const sortBy = (arr: Candidate[], campos: string[]) => {
+      arr.sort((a: any, b: any) => {
+        for (const campo of campos) {
+          const va = Number(a[campo]);
+          const vb = Number(b[campo]);
+          if (!Number.isNaN(va) && !Number.isNaN(vb) && va !== vb) return va - vb;
+        }
+        return 0;
+      });
     };
-  }, [cargo]);
-  
-  const [vagas, setVagas] = useState<VagasConfig>(vagasConfig);
 
-  // Atualizar vagas quando o cargo mudar
-  useEffect(() => {
-    setVagas(vagasConfig);
-  }, [vagasConfig]);
+    sortBy(this.ampla, ['classificacaoAmpla', 'classificacaoGeral']);
+    sortBy(this.ppp, ['classificacaoPPP', 'classificacaoGeral']);
+    sortBy(this.pcd, ['classificacaoPCD', 'classificacaoGeral']);
+    // flex removido
+  }
 
-  // Filtrar candidatos aprovados por cargo
-  const candidatesByCargo = useMemo(() => {
-    return candidates.filter(c => 
-      c.cargo === cargo && (c.situacaoFinal === 'Aprovado' || c.situacao === 'Aprovado')
-    );
-  }, [candidates, cargo]);
+  order(): Candidate[] {
+    const ordered: Candidate[] = [];
+    const used = new Set<number>();
+    const pick = (arr: Candidate[]) => {
+      while (arr.length && used.has(arr[0].id)) arr.shift();
+      if (!arr.length) return null;
+      const it = arr.shift()!;
+      used.add(it.id);
+      return it;
+    };
+    const pickAmpla = () => pick(this.ampla);
+    const pickPPPOnly = () => pick(this.ppp);
+    const pickPCDOnly = () => pick(this.pcd);
 
-  // Calcular estatísticas do cargo selecionado
-  const cargoStats = useMemo(() => {
-    const total = candidatesByCargo.length;
-    
-    // Contar por modalidade
-    const ampla = candidatesByCargo.filter(c => c.classificacaoAmpla !== null).length;
-    const ppp = candidatesByCargo.filter(c => c.classificacaoPPP !== null).length;
-    const pcd = candidatesByCargo.filter(c => c.classificacaoPCD !== null).length;
-    
-    // Contar candidatos em cada lista de classificação
-    const listaAmpla = candidatesByCargo.filter(c => c.classificacaoAmpla !== null).length;
-    const listaPPP = candidatesByCargo.filter(c => c.classificacaoPPP !== null).length;
-    const listaPCD = candidatesByCargo.filter(c => c.classificacaoPCD !== null).length;
-    
-    return {
-      total,
-      modalidades: { ampla, ppp, pcd },
-      listas: {
-        ampla: listaAmpla,
-        ppp: listaPPP,
-        pcd: listaPCD
+    const isSlotPPP = (pos: number) => pos >= 3 && (pos - 3) % 5 === 0;
+    const isSlotPCD = (pos: number) => pos >= 5 && (pos - 5) % 20 === 0;
+    const totalTargets = this.total;
+
+    for (let pos = 1; ordered.length < totalTargets; pos++) {
+      let cand: Candidate | null = null;
+
+      let slot: 'AMPLA' | 'PPP' | 'PCD' = 'AMPLA';
+      if (isSlotPPP(pos)) {
+        cand = pickPPPOnly();
+        if (cand) slot = 'PPP';
       }
+      if (!cand && isSlotPCD(pos)) {
+        cand = pickPCDOnly();
+        if (cand) slot = 'PCD';
+      }
+      if (!cand) {
+        cand = pickAmpla();
+        if (cand) slot = 'AMPLA';
+      }
+      if (!cand) {
+        cand = pickPPPOnly();
+        if (cand) slot = 'PPP';
+      }
+      if (!cand) {
+        cand = pickPCDOnly();
+        if (cand) slot = 'PCD';
+      }
+      if (!cand) break;
+      (cand as any).__slot = slot;
+      ordered.push(cand);
+    }
+    return ordered;
+  }
+}
+
+const orderByAlternancia = (lista: Candidate[]): Candidate[] => new AlternatingCaller(lista).order();
+
+export function ClassSimulator({
+  candidates,
+  turmas,
+  turmasLoading = false,
+  turmasError = null,
+  turmaApfOrdenada = [],
+  turmaApfResumo = null,
+}: Props) {
+  const [numTurmas, setNumTurmas] = useState(2);
+  const [showLists, setShowLists] = useState(false);
+  const [t1Page, setT1Page] = useState(1);
+  const [t1PageSize, setT1PageSize] = useState(10);
+  const [t1Search, setT1Search] = useState('');
+  const [turmaPages, setTurmaPages] = useState<Record<number, number>>({});
+  const [turmaPageSizes, setTurmaPageSizes] = useState<Record<number, number>>({});
+  const [turmaSearch, setTurmaSearch] = useState<Record<number, string>>({});
+  const [turmasConfig, setTurmasConfig] = useState<TurmaConfig[]>([
+    {
+      id: 1,
+      nome: 'T1',
+      vagasPorCargo: {
+        ...Object.fromEntries(CARGOS_DISPONIVEIS.map(c => [c, 0])) as Record<Cargo, number>,
+      }
+    },
+    {
+      id: 2,
+      nome: 'T2',
+      vagasPorCargo: Object.fromEntries(CARGOS_DISPONIVEIS.map(c => [c, 0])) as Record<Cargo, number>
+    }
+  ]);
+
+  // Candidatos aprovados por cargo
+  const { byCargo: candidatesByCargo, subjudiceByCargo } = useMemo(() => {
+    const result: Record<Cargo, Candidate[]> = {} as Record<Cargo, Candidate[]>;
+    const subjudiceByCargo: Record<Cargo, number> = {} as Record<Cargo, number>;
+
+    const parseFlags = (c: any) => {
+    const flags = { hasAmpla: false, hasPPP: false, hasPCD: false };
+      // Prioridade: campos de classificação específicos
+      const classGeralNum = Number(c.classificacaoGeral);
+      const classAmplaNum = Number(c.classificacaoAmpla);
+      const classPPPNum = Number(c.classificacaoPPP);
+      const classPCDNum = Number(c.classificacaoPCD);
+
+      if (Number.isFinite(classPPPNum)) flags.hasPPP = true;
+      if (Number.isFinite(classPCDNum)) flags.hasPCD = true;
+      if (Number.isFinite(classGeralNum) || Number.isFinite(classAmplaNum)) flags.hasAmpla = true;
+
+      // Fallback pela modalidade
+      const modStr = ((c.modalidadeOriginal ?? c.modalidade) || '').toString().toUpperCase();
+      if (/PCD/.test(modStr)) flags.hasPCD = true;
+      if (/PPP/.test(modStr)) flags.hasPPP = true;
+      if (/AMPLA/.test(modStr)) flags.hasAmpla = true;
+
+      // Se ainda nada marcado, cai em Ampla por padrão
+      if (!flags.hasAmpla && !flags.hasPPP && !flags.hasPCD) flags.hasAmpla = true;
+
+      return flags;
     };
-  }, [candidatesByCargo]);
 
-  // Separar por modalidade - candidatos podem estar em múltiplas listas
-  const candidatesByModality = useMemo(() => {
-    return {
-      ampla: candidatesByCargo
-        .filter(c => c.classificacaoAmpla !== null)
-        .sort((a, b) => (a.classificacaoAmpla || 0) - (b.classificacaoAmpla || 0)),
-      ppp: candidatesByCargo
-        .filter(c => c.classificacaoPPP !== null)
-        .sort((a, b) => (a.classificacaoPPP || 0) - (b.classificacaoPPP || 0)),
-      pcd: candidatesByCargo
-        .filter(c => c.classificacaoPCD !== null)
-        .sort((a, b) => (a.classificacaoPCD || 0) - (b.classificacaoPCD || 0)),
+    // Helper para mapear perito pelo campo área (aceita "Área 3", "3", "area3")
+    const peritoLabelFromArea = (area: any): Cargo | null => {
+      const norm = (area || '')
+        .toString()
+        .normalize('NFD')
+        .replace(/\p{Diacritic}/gu, '')
+        .trim();
+      const match = norm.match(/([0-9]+)/);
+      if (!match) return null;
+      const n = match[1];
+      const map: Record<string, Cargo> = {
+        '1': 'Perito Criminal Federal – Área 1: Contábil-Financeira',
+        '2': 'Perito Criminal Federal – Área 2: Engenharia Elétrica/Eletrônica',
+        '3': 'Perito Criminal Federal – Área 3: Informática Forense',
+        '5': 'Perito Criminal Federal – Área 5: Geologia Forense',
+        '7': 'Perito Criminal Federal – Área 7: Engenharia Civil',
+        '11': 'Perito Criminal Federal – Área 11: Engenharia Cartográfica',
+        '12': 'Perito Criminal Federal – Área 12: Medicina Legal',
+        '16': 'Perito Criminal Federal – Área 16: Física Forense',
+        '17': 'Perito Criminal Federal – Área 17: Engenharia de Minas',
+        '19': 'Perito Criminal Federal – Área 19: Genética Forense',
+        '20': 'Perito Criminal Federal – Área 20: Engenharia Ambiental',
+        '21': 'Perito Criminal Federal – Área 21: Antropologia Forense',
+        '22': 'Perito Criminal Federal – Área 22: Meio Ambiente',
+      };
+      return map[n] as Cargo ?? null;
     };
-  }, [candidatesByCargo]);
 
-  // Simular formação da turma
-  const classFormation = useMemo((): ClassFormation => {
-    const selected: Candidate[] = [];
-    const selectedIds = new Set<number>();
-
-    // 1. Selecionar PCDs pela ordem de classificação PCD
-    const pcdSelected = candidatesByModality.pcd.slice(0, vagas.pcd);
-    pcdSelected.forEach(c => {
-      selected.push(c);
-      selectedIds.add(c.id);
+    // Inicializa arrays e contadores
+    CARGOS_DISPONIVEIS.forEach(cargo => {
+      result[cargo] = [];
+      subjudiceByCargo[cargo] = 0;
     });
 
-    // 2. Selecionar PPP pela ordem de classificação PPP
-    const pppSelected = candidatesByModality.ppp
-      .filter(c => !selectedIds.has(c.id))
-      .slice(0, vagas.ppp);
-    pppSelected.forEach(c => {
-      selected.push(c);
-      selectedIds.add(c.id);
+    const isSub = (c: any) => {
+      const v = c.subjudice;
+      return v === 1 || v === true || String(v).toLowerCase() === '1';
+    };
+
+    const isAprov = (c: any) => {
+      const sit = ((c as any).situacaoFinal ?? c.situacao ?? '').toString().toLowerCase();
+      const hasClassGeral = c.classificacaoGeral !== null && c.classificacaoGeral !== undefined;
+      const hasClassAmpla = (c as any).classificacaoAmpla !== undefined && (c as any).classificacaoAmpla !== null;
+      const hasClassPPP = (c as any).classificacaoPPP !== undefined && (c as any).classificacaoPPP !== null;
+      const hasClassPCD = (c as any).classificacaoPCD !== undefined && (c as any).classificacaoPCD !== null;
+      const hasNota = (c as any).nota_total !== undefined && (c as any).nota_total !== null;
+      const hasModalidade = !!((c as any).modalidade || (c as any).modalidadeOriginal);
+      return (
+        sit.includes('aprov') ||
+        sit.includes('classific') ||
+        hasClassGeral ||
+        hasClassAmpla ||
+        hasClassPPP ||
+        hasClassPCD ||
+        hasNota ||
+        hasModalidade
+      );
+    };
+
+    // lookup normalizado de cargos
+    const normalize = (s: string) =>
+      s
+        .normalize('NFD')
+        .replace(/\p{Diacritic}/gu, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, ' ')
+        .trim();
+    const cargoLookup = new Map<string, Cargo>();
+    CARGOS_DISPONIVEIS.forEach((cstr) => cargoLookup.set(normalize(cstr), cstr));
+
+    candidates.forEach((c) => {
+      if (!isAprov(c)) return;
+
+      let key: Cargo | null = null;
+
+      // 1) Se tiver área (perito), prioriza mapeamento por área
+      const mappedPerito = peritoLabelFromArea((c as any).area ?? (c as any).area_nome);
+      if (mappedPerito) {
+        key = mappedPerito;
+      } else {
+        const normCargo = normalize((c.cargo || '').toString());
+        if (cargoLookup.has(normCargo)) {
+          key = cargoLookup.get(normCargo)!;
+        } else if (normCargo.includes('perito')) {
+          // Caso seja perito sem área, tenta extrair número do próprio cargo
+          const match = normCargo.match(/area\\s*([0-9]+)/);
+          if (match) {
+            const mappedFromCargo = peritoLabelFromArea(match[1]);
+            if (mappedFromCargo) key = mappedFromCargo;
+          }
+        }
+      }
+
+      if (!key) return;
+
+      if (isSub(c)) {
+        subjudiceByCargo[key] += 1;
+        return;
+      }
+
+      const flags = parseFlags(c);
+      (c as any).__modCat = flags;
+      (c as any).__modalidadeParsed = {
+        hasAmpla: flags.hasAmpla,
+        hasPPP: flags.hasPPP,
+        hasPCD: flags.hasPCD,
+      };
+      result[key].push(c);
     });
 
-    // 3. Calcular vagas restantes para ampla concorrência
-    const vagasPreenchidas = pcdSelected.length + pppSelected.length;
-    const vagasRestantes = Math.min(vagas.total - vagasPreenchidas, vagas.ampla);
+    // Ordena por classificação geral
+    Object.keys(result).forEach(k => {
+      result[k as Cargo] = result[k as Cargo].sort((a, b) => (a.classificacaoGeral ?? 0) - (b.classificacaoGeral ?? 0));
+    });
 
-    // 4. Selecionar Ampla Concorrência pelas melhores classificações ampla não selecionadas
-    const amplaSelected = candidatesByModality.ampla
-      .filter(c => !selectedIds.has(c.id))
-      .slice(0, vagasRestantes);
+    return { byCargo: result, subjudiceByCargo };
+  }, [candidates]);
+
+  // Remoções da T1 (cruza por inscrição) para abater dos totais exibidos
+  const apfRemocoes = useMemo(() => {
+    const remov = { totalNonSub: 0, ampla: 0, ppp: 0, pcd: 0, subjudice: 0 };
+    if (!turmaApfOrdenada || turmaApfOrdenada.length === 0) return remov;
+    const apfByInscricao = new Map<string, any>();
+    candidatesByCargo['Agente de Polícia Federal']?.forEach((c) => {
+      apfByInscricao.set((c.inscricao || '').toString(), c);
+    });
+
+    turmaApfOrdenada.forEach((t: any) => {
+      const insc = (t.inscricao || '').toString();
+      const cand = apfByInscricao.get(insc);
+      const flags = (cand as any)?.__modCat || { hasAmpla: true, hasPPP: false, hasPCD: false };
+      const isSub = !!t.subjudice || !!cand?.subjudice;
+      if (isSub) {
+        remov.subjudice += 1;
+        return;
+      }
+      remov.totalNonSub += 1;
+      if (flags.hasAmpla) remov.ampla += 1;
+      else if (flags.hasPPP && flags.hasPCD) remov.ppp += 1; // flex vai primeiro em PPP
+      else if (flags.hasPPP) remov.ppp += 1;
+      else if (flags.hasPCD) remov.pcd += 1;
+      else remov.ampla += 1;
+    });
+    return remov;
+  }, [turmaApfOrdenada, candidatesByCargo]);
+
+  // Conjunto de inscrições já usadas na T1 para excluir de novas turmas
+  const apfExcluidos = useMemo(() => {
+    const set = new Set<string>();
+    (turmaApfOrdenada || []).forEach((t: any) => {
+      if (t?.inscricao != null) set.add(t.inscricao.toString());
+    });
+    return set;
+  }, [turmaApfOrdenada]);
+
+  // Formar turmas sequencialmente
+  const turmasFormadas = useMemo((): TurmaFormada[] => {
+    const resultado: TurmaFormada[] = [];
+    const candidatosUsados = new Set<number>();
+
+    turmasConfig.forEach(config => {
+      const turma: TurmaFormada = {
+        config,
+        candidatos: [],
+        porCargo: {} as Record<Cargo, Candidate[]>
+      };
+
+      // Para cada cargo, selecionar candidatos
+      CARGOS_DISPONIVEIS.forEach(cargo => {
+        const vagasNecessarias = config.vagasPorCargo[cargo];
+        if (vagasNecessarias > 0) {
+          const candidatosDisponiveis = orderByAlternancia(
+            candidatesByCargo[cargo]
+              .filter(c => !candidatosUsados.has(c.id))
+              .filter(c => {
+                if (cargo !== 'Agente de Polícia Federal') return true;
+                return !apfExcluidos.has((c.inscricao || '').toString());
+              })
+          );
+          
+          const selecionados = candidatosDisponiveis.slice(0, vagasNecessarias);
+          selecionados.forEach(c => {
+            candidatosUsados.add(c.id);
+            turma.candidatos.push(c);
+          });
+          
+          turma.porCargo[cargo] = selecionados;
+        } else {
+          turma.porCargo[cargo] = [];
+        }
+      });
+
+      resultado.push(turma);
+    });
+
+    return resultado;
+  }, [turmasConfig, candidatesByCargo, apfExcluidos]);
+
+  // Calcular candidatos restantes por cargo ANTES da turma atual
+  const getCandidatosRestantesAte = (turmaId: number) => {
+    const usados = new Set<number>();
     
-    amplaSelected.forEach(c => {
-      selected.push(c);
-      selectedIds.add(c.id);
+    turmasFormadas.slice(0, turmaId - 1).forEach(turma => {
+      turma.candidatos.forEach(c => usados.add(c.id));
     });
 
-    // Ordenar todos por classificação geral
-    const allSelected = selected.sort((a, b) => a.classificacaoGeral - b.classificacaoGeral);
+    const restantes: Record<Cargo, number> = {} as Record<Cargo, number>;
+    CARGOS_DISPONIVEIS.forEach(cargo => {
+      restantes[cargo] = candidatesByCargo[cargo]
+        .filter(c => {
+          if (cargo === 'Agente de Polícia Federal' && apfExcluidos.has((c.inscricao || '').toString())) {
+            return false;
+          }
+          return !usados.has(c.id);
+        })
+        .length;
+    });
 
-    return {
-      geral: candidatesByCargo.sort((a, b) => a.classificacaoGeral - b.classificacaoGeral),
-      ampla: amplaSelected,
-      ppp: pppSelected,
-      pcd: pcdSelected,
-      total: allSelected
-    };
-  }, [candidatesByCargo, candidatesByModality, vagas]);
-
-  const handleVagaChange = (field: keyof VagasConfig, value: number) => {
-    setVagas(prev => ({
-      ...prev,
-      [field]: Math.max(0, value)
-    }));
+    return restantes;
   };
+
+  // Calcular candidatos restantes por cargo
+  const candidatosRestantes = useMemo(() => {
+    const usados = new Set<number>();
+    
+    turmasFormadas.forEach(turma => {
+      turma.candidatos.forEach(c => usados.add(c.id));
+    });
+
+    const restantes: Record<Cargo, number> = {} as Record<Cargo, number>;
+    CARGOS_DISPONIVEIS.forEach(cargo => {
+      restantes[cargo] = candidatesByCargo[cargo]
+        .filter(c => {
+          if (cargo === 'Agente de Polícia Federal' && apfExcluidos.has((c.inscricao || '').toString())) {
+            return false;
+          }
+          return !usados.has(c.id);
+        })
+        .length;
+    });
+
+    return restantes;
+  }, [turmasFormadas, candidatesByCargo, turmasConfig, apfExcluidos]);
+
+  // Contagens da T1 (APF) vindas do endpoint ordenado ou calculadas localmente
+  const turma1Contagens = useMemo(() => {
+    const toNum = (v: any) => {
+      const n = Number(v);
+      return Number.isFinite(n) ? n : 0;
+    };
+
+    const calcFromOrdenada = () => {
+      const counts = { ampla: 0, ppp: 0, pcd: 0, subjudice: 0 } as any;
+      (turmaApfOrdenada || []).forEach((item: any) => {
+        const mod = (item.modalidade || '').toString().toUpperCase();
+        if (item.subjudice) counts.subjudice += 1;
+        if (mod.includes('PCD')) counts.pcd += 1;
+        else if (mod.includes('PPP')) counts.ppp += 1;
+        else counts.ampla += 1;
+      });
+      return counts;
+    };
+
+    const apiCont = turmaApfResumo?.contagens as any;
+    const hasApi =
+      apiCont &&
+      ['ampla', 'ppp', 'pcd', 'subjudice'].some(
+        (k) => apiCont[k] !== undefined && apiCont[k] !== null && !Number.isNaN(Number(apiCont[k]))
+      );
+    if (hasApi) {
+      const base = calcFromOrdenada();
+      return {
+        ampla: apiCont.ampla !== undefined ? toNum(apiCont.ampla) : base.ampla,
+        ppp: apiCont.ppp !== undefined ? toNum(apiCont.ppp) : base.ppp,
+        pcd: apiCont.pcd !== undefined ? toNum(apiCont.pcd) : base.pcd,
+        subjudice: apiCont.subjudice !== undefined ? toNum(apiCont.subjudice) : base.subjudice,
+      };
+    }
+
+    return calcFromOrdenada();
+  }, [turmaApfResumo, turmaApfOrdenada]);
+
+  // Adicionar turma
+  const addTurma = () => {
+    if (numTurmas >= 5) return;
+    const newNum = numTurmas + 1;
+    setNumTurmas(newNum);
+    setTurmasConfig([
+      ...turmasConfig,
+      {
+        id: newNum,
+        nome: `T${newNum}`,
+        vagasPorCargo: Object.fromEntries(CARGOS_DISPONIVEIS.map(c => [c, 0])) as Record<Cargo, number>
+      }
+    ]);
+  };
+
+  // Remover turma
+  const removeTurma = () => {
+    if (numTurmas <= 2) return;
+    setNumTurmas(numTurmas - 1);
+    setTurmasConfig(turmasConfig.slice(0, -1));
+  };
+
+  // Atualizar vagas de uma turma
+  const updateVagasCargo = (turmaId: number, cargo: Cargo, vagas: number) => {
+    // T1 não pode ser editada
+    if (turmaId === 1) return;
+    
+    setTurmasConfig(turmasConfig.map(t => 
+      t.id === turmaId
+        ? { ...t, vagasPorCargo: { ...t.vagasPorCargo, [cargo]: Math.max(0, vagas) } }
+        : t
+    ));
+  };
+
+  // Estatísticas gerais
+  const stats = useMemo(() => {
+    const porCargo: Record<Cargo, number> = {} as Record<Cargo, number>;
+    const modalidades: Record<Cargo, { ampla: number; ppp: number; pcd: number; subjudice: number }> = {} as any;
+    CARGOS_DISPONIVEIS.forEach(cargo => {
+      porCargo[cargo] = candidatesByCargo[cargo].length;
+      modalidades[cargo] = { ampla: 0, ppp: 0, pcd: 0, subjudice: subjudiceByCargo[cargo] || 0 };
+      candidatesByCargo[cargo].forEach((cand) => {
+        const flags = (cand as any).__modCat || { hasAmpla: true, hasPPP: false, hasPCD: false };
+        if (flags.hasAmpla) modalidades[cargo].ampla += 1;
+        else if (flags.hasPPP && flags.hasPCD) modalidades[cargo].ppp += 1; // flex conta como PPP na base
+        else if (flags.hasPPP) modalidades[cargo].ppp += 1;
+        else if (flags.hasPCD) modalidades[cargo].pcd += 1;
+        else modalidades[cargo].ampla += 1;
+      });
+    });
+    return { porCargo, modalidades };
+  }, [candidatesByCargo, subjudiceByCargo]);
+
+  // Alocações efetivas das turmas simuladas (id > 1) já com candidatos selecionados
+  const simSelecionados = useMemo(() => {
+    const porCargo: Record<Cargo, number> = {} as any;
+    const modalidades: Record<Cargo, { ampla: number; ppp: number; pcd: number }> = {} as any;
+    CARGOS_DISPONIVEIS.forEach((c) => {
+      porCargo[c] = 0;
+      modalidades[c] = { ampla: 0, ppp: 0, pcd: 0 };
+    });
+
+    turmasFormadas
+      .filter((t) => t.config.id !== 1)
+      .forEach((t) => {
+        Object.entries(t.porCargo).forEach(([cargo, lista]) => {
+          const arr = lista || [];
+          porCargo[cargo as Cargo] += arr.length;
+          arr.forEach((c) => {
+            const slot = (c as any).__slot || null;
+            if (slot === 'PCD') modalidades[cargo as Cargo].pcd += 1;
+            else if (slot === 'PPP') modalidades[cargo as Cargo].ppp += 1;
+            else modalidades[cargo as Cargo].ampla += 1;
+          });
+        });
+      });
+
+    return { porCargo, modalidades };
+  }, [turmasFormadas]);
+
+  // Paginação da T1
+  useEffect(() => {
+    setT1Page(1);
+  }, [turmaApfOrdenada, t1PageSize]);
+
+  const filteredTurmaApf = useMemo(() => {
+    const term = t1Search.trim().toLowerCase();
+    if (!term) return turmaApfOrdenada || [];
+    return (turmaApfOrdenada || []).filter((c: any) => {
+      const nome = (c.nome || '').toLowerCase();
+      const insc = (c.inscricao || '').toString();
+      return nome.includes(term) || insc.includes(term);
+    });
+  }, [turmaApfOrdenada, t1Search]);
+
+  const pagedTurmaApf = useMemo(() => {
+    const start = (t1Page - 1) * t1PageSize;
+    const end = start + t1PageSize;
+    return filteredTurmaApf.slice(start, end);
+  }, [filteredTurmaApf, t1Page, t1PageSize]);
+
+  const t1TotalPages = Math.max(1, Math.ceil((filteredTurmaApf.length || 0) / t1PageSize));
 
   return (
     <div className="space-y-6">
-      {/* Configuration Panel - primeiro passo */}
+      {/* Contador de Candidatos Disponíveis */}
+      <div className="bg-zinc-950 border border-yellow-600 rounded-lg p-4">
+        <h3 className="text-sm font-semibold text-yellow-400 mb-3 flex items-center gap-2">
+          <Users className="w-4 h-4" />
+          Candidatos Aprovados por Cargo
+        </h3>
+        {turmasError && <p className="text-red-400 text-sm mb-2">{turmasError}</p>}
+        {turmasLoading && <p className="text-yellow-400 text-sm mb-2">Carregando turmas...</p>}
+
+        <div className="overflow-x-auto pb-2 scrollbar-yellow">
+          <div className="min-w-[800px] grid grid-cols-4 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-7 gap-5 pr-3">
+          {CARGOS_DISPONIVEIS.map(cargo => {
+            const totalRaw = stats.porCargo[cargo];
+            const sim = simSelecionados.porCargo[cargo] || 0;
+
+            const baseTotal = cargo === 'Agente de Polícia Federal'
+              ? Math.max(0, totalRaw - apfRemocoes.totalNonSub)
+              : totalRaw;
+
+            const usados = sim;
+            const total = baseTotal;
+            const restantesEfetivos = Math.max(0, baseTotal - usados);
+
+            // Abate por modalidade usando os selecionados reais
+            const baseAmpla = cargo === 'Agente de Polícia Federal'
+              ? Math.max(0, stats.modalidades[cargo].ampla - apfRemocoes.ampla)
+              : stats.modalidades[cargo].ampla;
+            const basePPP = cargo === 'Agente de Polícia Federal'
+              ? Math.max(0, stats.modalidades[cargo].ppp - apfRemocoes.ppp)
+              : stats.modalidades[cargo].ppp;
+            const basePCD = cargo === 'Agente de Polícia Federal'
+              ? Math.max(0, stats.modalidades[cargo].pcd - apfRemocoes.pcd)
+              : stats.modalidades[cargo].pcd;
+
+            const selAmpla = Math.min(simSelecionados.modalidades[cargo].ampla, baseAmpla);
+            const selPPP = Math.min(simSelecionados.modalidades[cargo].ppp, basePPP);
+            const selPCD = Math.min(simSelecionados.modalidades[cargo].pcd, basePCD);
+
+            const amplaTotal = baseAmpla;
+            const pppTotal = basePPP;
+            const pcdTotal = basePCD;
+
+            const amplaDisp = Math.max(0, amplaTotal - selAmpla);
+            const pppDisp = Math.max(0, pppTotal - selPPP);
+            const pcdDisp = Math.max(0, pcdTotal - selPCD);
+            
+            const badgeCls = "text-[10px] text-gray-300 font-semibold";
+            return (
+              <div 
+                key={cargo} 
+                className="p-3.5 bg-yellow-400/5 border border-yellow-600/30 rounded text-center min-w-[180px] max-w-[180px] h-full"
+              >
+                <p className="text-[11px] text-yellow-500/90 font-bold mb-1 tracking-tight uppercase">{CARGO_LABEL[cargo]}</p>
+                <p className="text-xl font-extrabold text-yellow-400 leading-tight">{restantesEfetivos}</p>
+                <p className="text-[11px] text-yellow-500/80 leading-tight font-semibold">
+                  de {total}{usados > 0 && ` (${usados} alocados)`}
+                </p>
+                <div className="mt-2 space-y-0.5">
+                  <div className={badgeCls}>Ampla: {amplaDisp.toLocaleString('pt-BR')}/{amplaTotal.toLocaleString('pt-BR')} {selAmpla > 0 && `(aloc ${selAmpla})`}</div>
+                  <div className={badgeCls}>PPP: {pppDisp.toLocaleString('pt-BR')}/{pppTotal.toLocaleString('pt-BR')} {selPPP > 0 && `(aloc ${selPPP})`}</div>
+                  <div className={badgeCls}>PCD: {pcdDisp.toLocaleString('pt-BR')}/{pcdTotal.toLocaleString('pt-BR')} {selPCD > 0 && `(aloc ${selPCD})`}</div>
+                </div>
+              </div>
+            );
+          })}
+          </div>
+        </div>
+      </div>
+
+      {/* Configuração de Turmas */}
       <div className="bg-zinc-950 border border-yellow-600 rounded-lg p-6">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
             <Settings className="w-5 h-5 text-yellow-400" />
-            <div>
-              <h2 className="text-xl font-semibold text-yellow-400">Escolha o cargo para simular</h2>
-              <p className="text-sm text-yellow-500/80">As vagas e estatísticas abaixo atualizam automaticamente.</p>
-            </div>
+            <h2 className="text-xl font-semibold text-yellow-400">Configuração de Turmas</h2>
           </div>
-          <button
-            onClick={() => setShowLists(!showLists)}
-            className="px-4 py-2 bg-yellow-400 text-black rounded font-medium hover:bg-yellow-500 transition-colors"
-          >
-            {showLists ? 'Ocultar Listas' : 'Ver Listas de Classificação'}
-          </button>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-          {/* Cargo */}
-          <div className="lg:col-span-3">
-            <label className="block text-sm font-medium text-yellow-400 mb-2">
-              Cargo / Área
-            </label>
-            <select
-              value={cargo}
-              onChange={(e) => setCargo(e.target.value as Cargo)}
-              className="w-full px-4 py-2 bg-black border border-yellow-600 rounded text-yellow-400 focus:outline-none focus:ring-2 focus:ring-yellow-500 text-sm"
+          <div className="flex items-center gap-2">
+            <button
+              onClick={removeTurma}
+              disabled={numTurmas <= 2}
+              className="p-2 bg-red-500/20 text-red-400 rounded hover:bg-red-500/30 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <option value="Agente de Polícia Federal">Agente de Polícia Federal</option>
-              <option value="Escrivão de Polícia Federal">Escrivão de Polícia Federal</option>
-              <option value="Papiloscopista Policial Federal">Papiloscopista Policial Federal</option>
-              <option value="Delegado de Polícia Federal">Delegado de Polícia Federal</option>
-              <option value="Perito Criminal Federal – Área 1: Contábil-Financeira">PCF – Área 1: Contábil-Financeira</option>
-              <option value="Perito Criminal Federal – Área 2: Engenharia Elétrica/Eletrônica">PCF – Área 2: Eng. Elétrica/Eletrônica</option>
-              <option value="Perito Criminal Federal – Área 3: Informática Forense">PCF – Área 3: Informática Forense</option>
-              <option value="Perito Criminal Federal – Área 5: Geologia Forense">PCF – Área 5: Geologia Forense</option>
-              <option value="Perito Criminal Federal – Área 7: Engenharia Civil">PCF – Área 7: Engenharia Civil</option>
-              <option value="Perito Criminal Federal – Área 11: Engenharia Cartográfica">PCF – Área 11: Eng. Cartográfica</option>
-              <option value="Perito Criminal Federal – Área 12: Medicina Legal">PCF – Área 12: Medicina Legal</option>
-              <option value="Perito Criminal Federal – Área 16: Física Forense">PCF – Área 16: Física Forense</option>
-              <option value="Perito Criminal Federal – Área 17: Engenharia de Minas">PCF – Área 17: Eng. de Minas</option>
-              <option value="Perito Criminal Federal – Área 19: Genética Forense">PCF – Área 19: Genética Forense</option>
-              <option value="Perito Criminal Federal – Área 20: Engenharia Ambiental">PCF – Área 20: Eng. Ambiental</option>
-              <option value="Perito Criminal Federal – Área 21: Antropologia Forense">PCF – Área 21: Antropologia Forense</option>
-              <option value="Perito Criminal Federal – Área 22: Meio Ambiente">PCF – Área 22: Meio Ambiente</option>
-            </select>
-          </div>
-
-          {/* Total de Vagas */}
-          <div>
-            <label className="block text-sm font-medium text-yellow-400 mb-2">
-              Total de Vagas
-            </label>
-            <input
-              type="number"
-              value={vagas.total}
-              onChange={(e) => handleVagaChange('total', parseInt(e.target.value))}
-              className="w-full px-4 py-2 bg-black border border-yellow-600 rounded text-yellow-400 focus:outline-none focus:ring-2 focus:ring-yellow-500"
-            />
-          </div>
-
-          {/* Ampla Concorrência */}
-          <div>
-            <label className="block text-sm font-medium text-yellow-400 mb-2">
-              Ampla Conc.
-            </label>
-            <input
-              type="number"
-              value={vagas.ampla}
-              onChange={(e) => handleVagaChange('ampla', parseInt(e.target.value))}
-              className="w-full px-4 py-2 bg-black border border-yellow-600 rounded text-yellow-400 focus:outline-none focus:ring-2 focus:ring-yellow-500"
-            />
-          </div>
-
-          {/* PPP */}
-          <div>
-            <label className="block text-sm font-medium text-yellow-400 mb-2">
-              PPP
-            </label>
-            <input
-              type="number"
-              value={vagas.ppp}
-              onChange={(e) => handleVagaChange('ppp', parseInt(e.target.value))}
-              className="w-full px-4 py-2 bg-black border border-yellow-600 rounded text-yellow-400 focus:outline-none focus:ring-2 focus:ring-yellow-500"
-            />
-          </div>
-
-          {/* PCD */}
-          <div>
-            <label className="block text-sm font-medium text-yellow-400 mb-2">
-              PCD
-            </label>
-            <input
-              type="number"
-              value={vagas.pcd}
-              onChange={(e) => handleVagaChange('pcd', parseInt(e.target.value))}
-              className="w-full px-4 py-2 bg-black border border-yellow-600 rounded text-yellow-400 focus:outline-none focus:ring-2 focus:ring-yellow-500"
-            />
+              <Minus className="w-4 h-4" />
+            </button>
+            <span className="text-yellow-400 font-semibold px-3">{numTurmas} {numTurmas === 1 ? 'Turma' : 'Turmas'}</span>
+            <button
+              onClick={addTurma}
+              disabled={numTurmas >= 5}
+              className="p-2 bg-green-500/20 text-green-400 rounded hover:bg-green-500/30 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <Plus className="w-4 h-4" />
+            </button>
+            <button
+              onClick={() => setShowLists(!showLists)}
+              className="ml-4 px-4 py-2 bg-yellow-400 text-black rounded font-medium hover:bg-yellow-500 transition-colors"
+            >
+              {showLists ? 'Ocultar Listas' : 'Ver Listas'}
+            </button>
           </div>
         </div>
 
-        {/* Summary */}
-        <div className="mt-4 p-4 bg-yellow-400/5 border border-yellow-600/30 rounded">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
-            <div>
-              <span className="text-yellow-500/80">Turma Formada:</span>
-              <p className="text-yellow-400 font-semibold text-lg">{classFormation.total.length}</p>
-            </div>
-            <div>
-              <span className="text-yellow-500/80">Ampla:</span>
-              <p className="text-yellow-400 font-semibold text-lg">{classFormation.ampla.length}</p>
-            </div>
-            <div>
-              <span className="text-yellow-500/80">PPP:</span>
-              <p className="text-yellow-400 font-semibold text-lg">{classFormation.ppp.length}</p>
-            </div>
-            <div>
-              <span className="text-yellow-500/80">PCD:</span>
-              <p className="text-yellow-400 font-semibold text-lg">{classFormation.pcd.length}</p>
-            </div>
-          </div>
-        </div>
+        {/* Configuração de cada turma */}
+        <div className="space-y-4">
+          {turmasConfig.map((turma, idx) => {
+            const isTurma1 = turma.id === 1;
+            const totalVagasConfig = Object.values(turma.vagasPorCargo).reduce((a, b) => a + b, 0);
+            const displayConfiguradas = isTurma1
+              ? ((turmaApfResumo?.configuradas && Number(turmaApfResumo.configuradas) > 0)
+                  ? Number(turmaApfResumo.configuradas)
+                  : (turma1Contagens.ampla + turma1Contagens.ppp + turma1Contagens.pcd))
+              : totalVagasConfig;
+            const displayPreenchidas = isTurma1
+              ? (turmaApfResumo?.preenchidas ?? (turmaApfOrdenada?.length || 0))
+              : (turmasFormadas[idx]?.candidatos.length || 0);
+            const displayPreenchidasComSub = isTurma1
+              ? displayPreenchidas + (turma1Contagens.subjudice || 0)
+              : displayPreenchidas;
+            const restantesAntesDestaTurma = getCandidatosRestantesAte(turma.id);
+            const showFaltam = !isTurma1 && displayPreenchidas < displayConfiguradas;
+            const showExcedeu = !isTurma1 && displayPreenchidas > displayConfiguradas;
 
-        {/* Warnings */}
-        {classFormation.total.length < vagas.total && (
-          <div className="mt-4 p-3 bg-red-500/10 border border-red-500/30 rounded flex items-start gap-2">
-            <AlertCircle className="w-5 h-5 text-red-400 flex-shrink-0 mt-0.5" />
-            <div className="text-sm text-red-400">
-              <strong>Atenção:</strong> Não há candidatos aprovados suficientes para preencher todas as vagas. 
-              Apenas {classFormation.total.length} de {vagas.total} vagas serão preenchidas.
-            </div>
-          </div>
-        )}
-      </div>
+            return (
+              <div key={turma.id} className={`bg-black/50 border rounded-lg p-4 ${
+                isTurma1 ? 'border-red-600/50' : 'border-yellow-600/30'
+              }`}>
+                <div className="flex items-center justify-between mb-3">
+                  <div className="flex items-center gap-2">
+                    <h3 className="text-lg font-semibold text-yellow-400">{turma.nome}</h3>
+                    {isTurma1 && (
+                      <span className="flex items-center gap-1 px-2 py-1 bg-red-500/20 text-red-400 text-xs rounded border border-red-500/30">
+                        <Lock className="w-3 h-3" />
+                        FECHADA
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-4 text-sm">
+                    <span className="text-yellow-500/80">
+                      Configuradas: <span className="font-semibold text-yellow-400">{displayConfiguradas}</span> vagas
+                    </span>
+                    <span className="text-yellow-500/80">
+                      Preenchidas: <span className="font-semibold text-yellow-400">{displayPreenchidas}</span>
+                      {isTurma1 && turma1Contagens.subjudice > 0 && (
+                        <span className="ml-2 text-yellow-500/70 text-xs">
+                          ({displayPreenchidasComSub} com subjudice)
+                        </span>
+                      )}
+                    </span>
+                    {showFaltam && (
+                      <span className="text-red-400 text-xs">
+                        ⚠ Faltam candidatos
+                      </span>
+                    )}
+                    {showExcedeu && (
+                      <span className="text-amber-300 text-xs">
+                        Excedeu configuração
+                      </span>
+                    )}
+                  </div>
+                </div>
 
-      {/* Statistics for Selected Cargo */}
-      <div className="bg-zinc-950 border border-yellow-600 rounded-lg p-4">
-        <h3 className="text-sm font-semibold text-yellow-400 mb-3">Estatísticas - {cargo}</h3>
-        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-3">
-          <div className="p-3 bg-yellow-400/5 border border-yellow-600/30 rounded text-center">
-            <p className="text-xs text-yellow-500/80">Total Aprovados</p>
-            <p className="text-xl font-bold text-yellow-400">{cargoStats.total}</p>
-          </div>
-          <div className="p-3 bg-blue-400/5 border border-blue-600/30 rounded text-center">
-            <p className="text-xs text-blue-400">Lista Ampla</p>
-            <p className="text-xl font-bold text-blue-400">{cargoStats.listas.ampla}</p>
-          </div>
-          <div className="p-3 bg-purple-400/5 border border-purple-600/30 rounded text-center">
-            <p className="text-xs text-purple-400">Lista PPP</p>
-            <p className="text-xl font-bold text-purple-400">{cargoStats.listas.ppp}</p>
-          </div>
-          <div className="p-3 bg-green-400/5 border border-green-600/30 rounded text-center">
-            <p className="text-xs text-green-400">Lista PCD</p>
-            <p className="text-xl font-bold text-green-400">{cargoStats.listas.pcd}</p>
-          </div>
-          <div className="p-3 bg-yellow-400/5 border border-yellow-600/30 rounded text-center">
-            <p className="text-xs text-yellow-500/80">Total Selecionados</p>
-            <p className="text-xl font-bold text-yellow-400">{classFormation.total.length}</p>
-          </div>
+                {isTurma1 ? (
+                  <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-9 gap-2">
+                    <div className="p-3 bg-yellow-400/5 border border-yellow-600/30 rounded text-sm">
+                      <p className="text-xs text-yellow-500/80 font-medium mb-1">APF</p>
+                      <div className="space-y-1 text-yellow-400 text-xs">
+                        <div>Ampla: {turma1Contagens?.ampla ?? 0}</div>
+                        <div>PPP: {turma1Contagens?.ppp ?? 0}</div>
+                        <div>PCD: {turma1Contagens?.pcd ?? 0}</div>
+                        <div className="text-amber-300">Subjudice: {turma1Contagens?.subjudice ?? 0}</div>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-9 gap-2">
+                    {CARGOS_DISPONIVEIS.map(cargo => {
+                      const disponiveis = restantesAntesDestaTurma[cargo];
+                      const vagasConfiguradas = turma.vagasPorCargo[cargo];
+                      const disponiveisPosConfig = Math.max(0, disponiveis - vagasConfiguradas);
+                      const excedeu = vagasConfiguradas > disponiveis;
+                      
+                      return (
+                        <div key={cargo} className="space-y-1">
+                          <label className="block text-xs text-yellow-500/80">
+                            {CARGO_LABEL[cargo]}
+                            <span className={`ml-1 ${excedeu ? 'text-red-400 font-bold' : 'text-yellow-600'}`}>
+                              ({disponiveisPosConfig})
+                            </span>
+                          </label>
+                          <input
+                            type="number"
+                            min="0"
+                            value={turma.vagasPorCargo[cargo]}
+                            onChange={(e) => updateVagasCargo(turma.id, cargo, parseInt(e.target.value) || 0)}
+                            className={`w-full px-2 py-1 bg-black border rounded text-sm focus:outline-none focus:ring-2 ${
+                              excedeu
+                                ? 'border-red-600 text-red-400 focus:ring-red-500'
+                                : 'border-yellow-600/50 text-yellow-400 focus:ring-yellow-500'
+                            }`}
+                          />
+                          {excedeu && (
+                            <p className="text-xs text-red-400">Excede disponível!</p>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
       </div>
 
       {/* Classification Lists */}
       {showLists && (
         <div className="bg-zinc-950 border border-yellow-600 rounded-lg p-6">
-          <h2 className="text-xl font-semibold text-yellow-400 mb-6">Listas de Classificação por Modalidade</h2>
-          <ClassificationLists candidates={candidates} cargo={cargo} />
-        </div>
-      )}
-
-      {/* Results */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Turma Formada */}
-        <div className="bg-zinc-950 border border-yellow-600 rounded-lg p-6">
-          <div className="flex items-center gap-2 mb-4">
-            <Users className="w-5 h-5 text-yellow-400" />
-            <h3 className="text-lg font-semibold text-yellow-400">
-              Turma Formada ({classFormation.total.length})
-            </h3>
-          </div>
-          <div className="space-y-2 max-h-96 overflow-y-auto">
-            {classFormation.total.map((candidate, idx) => (
-              <div 
-                key={candidate.id}
-                className="p-3 bg-yellow-400/5 border border-yellow-600/30 rounded hover:bg-yellow-400/10 transition-colors"
-              >
-                <div className="flex items-center justify-between">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2">
-                      <span className="text-yellow-400 font-semibold">#{idx + 1}</span>
-                      <span className="text-yellow-400">{candidate.nome}</span>
-                    </div>
-                    <div className="flex items-center gap-3 mt-1 text-sm text-yellow-500/80">
-                      <span>Class. Geral: {candidate.classificacaoGeral}º</span>
-                      <span className={`px-2 py-0.5 rounded text-xs ${
-                        candidate.modalidade === 'Ampla' 
-                          ? 'bg-blue-500/20 text-blue-400'
-                          : candidate.modalidade === 'PPP'
-                          ? 'bg-purple-500/20 text-purple-400'
-                          : candidate.modalidade === 'PCD'
-                          ? 'bg-green-500/20 text-green-400'
-                          : 'bg-orange-500/20 text-orange-400'
-                      }`}>
-                        {candidate.modalidade}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </div>
+          <h2 className="text-xl font-semibold text-yellow-400 mb-6">Listas de Classificação Geral</h2>
+          <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
+            {CARGOS_DISPONIVEIS.slice(0, 6).map(cargo => (
+              <ClassificationLists key={cargo} candidates={candidates} cargo={cargo} />
             ))}
           </div>
         </div>
+      )}
 
-        {/* Classificação Geral */}
-        <div className="bg-zinc-950 border border-yellow-600 rounded-lg p-6">
-          <div className="flex items-center gap-2 mb-4">
-            <ListOrdered className="w-5 h-5 text-yellow-400" />
-            <h3 className="text-lg font-semibold text-yellow-400">
-              Classificação Geral
-            </h3>
-          </div>
-          <div className="space-y-2 max-h-96 overflow-y-auto">
-            {classFormation.geral.slice(0, 50).map((candidate) => {
-              const isSelected = classFormation.total.some(c => c.id === candidate.id);
-              return (
-                <div 
-                  key={candidate.id}
-                  className={`p-3 rounded border transition-colors ${
-                    isSelected 
-                      ? 'bg-green-500/10 border-green-500/30'
-                      : 'bg-yellow-400/5 border-yellow-600/30'
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="flex-1">
+      {/* Turmas Formadas */}
+      <div className="space-y-4">
+        <h2 className="text-xl font-semibold text-yellow-400 flex items-center gap-2">
+          <GraduationCap className="w-5 h-5" />
+          Turmas Formadas
+        </h2>
+        
+        {turmasFormadas.map((turma, idx) => {
+          const isTurma1 = turma.config.id === 1;
+
+          if (isTurma1) {
+            const totalVagas = turmaApfResumo?.configuradas ?? turmaApfOrdenada.length;
+            const totalPreenchidas = turmaApfResumo?.preenchidas ?? turmaApfOrdenada.length;
+            const cont = turma1Contagens || { ampla: 0, ppp: 0, pcd: 0, subjudice: 0 };
+            const totalComSub = totalPreenchidas + (cont.subjudice || 0);
+
+            return (
+              <div key={turma.config.id} className="bg-zinc-950 border border-red-600 rounded-lg p-6">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-lg font-semibold text-yellow-400">{turma.config.nome}</h3>
+                  <div className="flex items-center gap-4 text-sm">
+                    <span className="text-yellow-500/80">
+                      Total: <span className="font-semibold text-yellow-400">{totalPreenchidas}</span> de {totalVagas} vagas
+                      {cont.subjudice > 0 && (
+                        <span className="text-yellow-500/70 ml-2 text-xs">( {totalComSub} com subjudice )</span>
+                      )}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="text-sm text-yellow-400 mb-4">
+                  APF — Ampla: {cont.ampla} | PPP: {cont.ppp} | PCD: {cont.pcd} | SJ: {cont.subjudice}
+                </div>
+
+                {(!turmaApfOrdenada || turmaApfOrdenada.length === 0) ? (
+                  <div className="text-center py-8 text-yellow-500/60">
+                    Nenhum candidato selecionado para esta turma
+                  </div>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <div className="flex items-center justify-between mb-2 text-xs text-yellow-400">
                       <div className="flex items-center gap-2">
-                        <span className="text-yellow-400 font-semibold">
-                          {candidate.classificacaoGeral}º
-                        </span>
-                        <span className="text-yellow-400">{candidate.nome}</span>
-                        {isSelected && (
-                          <span className="text-xs text-green-400 font-medium">✓ Convocado</span>
-                        )}
+                        <label className="flex items-center gap-1">
+                          Buscar
+                          <input
+                            value={t1Search}
+                            onChange={(e) => setT1Search(e.target.value)}
+                            placeholder="nome ou inscrição"
+                            className="bg-black border border-yellow-600/40 text-yellow-200 text-xs rounded px-2 py-1 w-48"
+                          />
+                        </label>
                       </div>
-                      <div className="flex items-center gap-3 mt-1 text-sm text-yellow-500/80">
-                        <span className={`px-2 py-0.5 rounded text-xs ${
-                          candidate.modalidade === 'Ampla' 
-                            ? 'bg-blue-500/20 text-blue-400'
-                            : candidate.modalidade === 'PPP'
-                            ? 'bg-purple-500/20 text-purple-400'
-                            : candidate.modalidade === 'PCD'
-                            ? 'bg-green-500/20 text-green-400'
-                            : 'bg-orange-500/20 text-orange-400'
-                        }`}>
-                          {candidate.modalidade}
+                    </div>
+                    <table className="w-full text-[11px]">
+                      <thead className="bg-yellow-400/10 border-b border-yellow-600/30">
+                        <tr>
+                          <th className="px-2 py-1 text-left font-semibold text-yellow-400">Posição</th>
+                          <th className="px-2 py-1 text-left font-semibold text-yellow-400">Inscrição</th>
+                          <th className="px-2 py-1 text-left font-semibold text-yellow-400">Nome</th>
+                          <th className="px-2 py-1 text-right font-semibold text-yellow-400">Nota Final</th>
+                          <th className="px-2 py-1 text-center font-semibold text-yellow-400">Modalidade</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-yellow-600/20">
+                        {pagedTurmaApf.map((cand: any) => {
+                          const mod = (cand.modalidade || '').toString();
+                          return (
+                            <tr key={`${cand.inscricao}-${cand.posicao}`} className="hover:bg-yellow-400/5 transition-colors">
+                              <td className="px-2 py-1 text-yellow-300 font-semibold">{cand.posicao}</td>
+                              <td className="px-2 py-1 text-yellow-200 font-mono">{cand.inscricao}</td>
+                              <td className="px-2 py-1 text-yellow-200">{cand.nome}</td>
+                              <td className="px-2 py-1 text-right text-yellow-200">{cand.nota_total ?? '--'}</td>
+                              <td className="px-2 py-1 text-center">
+                                <span className={`inline-flex px-2 py-0.5 rounded text-[10px] font-semibold ${
+                                  /PCD/i.test(mod)
+                                    ? 'bg-green-500/20 text-green-300 border border-green-500/30'
+                                    : /PPP/i.test(mod)
+                                    ? 'bg-purple-500/20 text-purple-300 border border-purple-500/30'
+                                    : 'bg-blue-500/20 text-blue-300 border border-blue-500/30'
+                                }`}>
+                                  {mod || 'Ampla'}
+                                </span>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                    <div className="flex items-center justify-between mt-4 text-xs text-yellow-400">
+                      <div>
+                        Página {t1Page} de {t1TotalPages} — mostrando {pagedTurmaApf.length} de {turmaApfOrdenada?.length || 0}
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <label className="flex items-center gap-1">
+                          Page size
+                          <select
+                          value={t1PageSize}
+                          onChange={(e) => setT1PageSize(Number(e.target.value) || 10)}
+                          className="bg-black border border-yellow-600/40 text-yellow-200 text-xs rounded px-2 py-1"
+                        >
+                          {[10, 25, 50].map((s) => (
+                            <option key={s} value={s}>{s}</option>
+                          ))}
+                        </select>
+                        </label>
+                        <div className="flex gap-1">
+                          <button
+                            onClick={() => setT1Page((p) => Math.max(1, p - 1))}
+                            disabled={t1Page <= 1}
+                            className="px-2 py-1 bg-yellow-500/10 text-yellow-200 border border-yellow-600/40 rounded disabled:opacity-40"
+                          >
+                            ‹
+                          </button>
+                          <button
+                            onClick={() => setT1Page((p) => Math.min(t1TotalPages, p + 1))}
+                            disabled={t1Page >= t1TotalPages}
+                            className="px-2 py-1 bg-yellow-500/10 text-yellow-200 border border-yellow-600/40 rounded disabled:opacity-40"
+                          >
+                            ›
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          }
+
+          const totalVagas = Object.values(turma.config.vagasPorCargo).reduce((a, b) => a + b, 0);
+          const page = turmaPages[turma.config.id] || 1;
+          const pageSize = turmaPageSizes[turma.config.id] || 10;
+          const search = turmaSearch[turma.config.id] || '';
+          const apfList = turma.porCargo['Agente de Polícia Federal'] || [];
+          const apfCounts = apfList.reduce(
+            (acc, c) => {
+              if (c.subjudice) {
+                acc.sj += 1;
+                return acc;
+              }
+              const slot = (c as any).__slot || 'AMPLA';
+              if (slot === 'PCD') acc.pcd += 1;
+              else if (slot === 'PPP') acc.ppp += 1;
+              else acc.ampla += 1;
+              return acc;
+            },
+            { ampla: 0, ppp: 0, pcd: 0, sj: 0 }
+          );
+          const term = search.trim().toLowerCase();
+          const filtered = orderByAlternancia(
+            (turma.candidatos || []).filter((c) => {
+              if (!term) return true;
+              return c.nome.toLowerCase().includes(term) || (c.inscricao || '').toString().includes(term);
+            })
+          );
+          const start = (page - 1) * pageSize;
+          const end = start + pageSize;
+          const paged = filtered.slice(start, end);
+          const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+
+          return (
+            <div key={turma.config.id} className="bg-zinc-950 border border-yellow-600 rounded-lg p-6">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-lg font-semibold text-yellow-400">{turma.config.nome}</h3>
+                <div className="flex items-center gap-4">
+                  <span className="text-yellow-500/80">
+                    Total: <span className="font-semibold text-yellow-400">{turma.candidatos.length}</span> de {totalVagas} vagas
+                  </span>
+                </div>
+              </div>
+
+              {turma.config.vagasPorCargo['Agente de Polícia Federal'] > 0 && (
+                <div className="text-sm text-yellow-400 mb-3">
+                  APF — Ampla: {apfCounts.ampla} | PPP: {apfCounts.ppp} | PCD: {apfCounts.pcd} | SJ: {apfCounts.sj}
+                </div>
+              )}
+
+              {/* Breakdown por cargo */}
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3 mb-4">
+                {CARGOS_DISPONIVEIS.map(cargo => {
+                  const vagasConfig = turma.config.vagasPorCargo[cargo];
+                  const preenchidas = turma.porCargo[cargo]?.length || 0;
+                  
+                  if (cargo === 'Agente de Polícia Federal') return null; // já mostramos o resumo de APF acima
+                  if (vagasConfig === 0) return null;
+                  
+                  return (
+                    <div 
+                      key={cargo}
+                      className="p-2 bg-yellow-400/5 border border-yellow-600/30 rounded"
+                    >
+                      <p className="text-xs text-yellow-500/80 font-medium mb-1">{CARGO_LABEL[cargo]}</p>
+                      <p className="text-sm">
+                        <span className={`font-bold ${preenchidas === vagasConfig ? 'text-green-400' : 'text-yellow-400'}`}>
+                          {preenchidas}
                         </span>
-                        <span>Nota: {candidate.notaTotal.toFixed(2)}</span>
+                        <span className="text-yellow-500/60"> / {vagasConfig}</span>
+                      </p>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Lista de candidatos em formato de tabela */}
+              {turma.candidatos.length === 0 ? (
+                <div className="text-center py-8 text-yellow-500/60">
+                  Nenhum candidato selecionado para esta turma
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <div className="flex items-center justify-between mb-2 text-xs text-yellow-400">
+                    <div className="flex items-center gap-2">
+                      <label className="flex items-center gap-1">
+                        Buscar
+                        <input
+                          value={search}
+                          onChange={(e) => {
+                            setTurmaSearch((p) => ({ ...p, [turma.config.id]: e.target.value }));
+                            setTurmaPages((p) => ({ ...p, [turma.config.id]: 1 }));
+                          }}
+                          placeholder="nome ou inscrição"
+                          className="bg-black border border-yellow-600/40 text-yellow-200 text-xs rounded px-2 py-1 w-48"
+                        />
+                      </label>
+                    </div>
+                  </div>
+                  <table className="w-full text-[11px]">
+                    <thead className="bg-yellow-400/10 border-b border-yellow-600/30">
+                      <tr>
+                        <th className="px-2 py-1 text-left font-semibold text-yellow-400">Colocação</th>
+                        <th className="px-2 py-1 text-left font-semibold text-yellow-400">Inscrição</th>
+                        <th className="px-2 py-1 text-left font-semibold text-yellow-400">Nome</th>
+                        <th className="px-2 py-1 text-right font-semibold text-yellow-400">Nota Final</th>
+                        <th className="px-2 py-1 text-left font-semibold text-yellow-400">Cargo</th>
+                        <th className="px-2 py-1 text-center font-semibold text-yellow-400">Modalidade</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-yellow-600/20">
+                      {paged.map((candidate, idx) => (
+                        <tr 
+                          key={candidate.id}
+                          className="hover:bg-yellow-400/5 transition-colors"
+                        >
+                          <td className="px-2 py-1 text-yellow-300 font-semibold">
+                            {(start + idx + 1)}º
+                          </td>
+                          <td className="px-2 py-1 text-yellow-200 font-mono">{candidate.inscricao}</td>
+                          <td className="px-2 py-1 text-yellow-200">{candidate.nome}</td>
+                          <td className="px-2 py-1 text-right text-yellow-200">{(candidate as any).nota_total ?? candidate.notaTotal ?? '--'}</td>
+                          <td className="px-2 py-1 text-yellow-500/80 text-xs">{CARGO_LABEL[candidate.cargo]}</td>
+                          <td className="px-2 py-1 text-center">
+                            {(() => {
+                              const slot = (candidate as any).__slot || 'AMPLA';
+                              const label = slot === 'PCD' ? 'PCD' : slot === 'PPP' ? 'PPP' : 'Ampla';
+                              const cls =
+                                slot === 'PCD'
+                                  ? 'bg-green-500/20 text-green-300 border border-green-500/30'
+                                  : slot === 'PPP'
+                                  ? 'bg-purple-500/20 text-purple-300 border border-purple-500/30'
+                                  : 'bg-blue-500/20 text-blue-300 border border-blue-500/30';
+                              return (
+                                <span className={`inline-flex px-2 py-0.5 rounded text-[10px] font-semibold ${cls}`}>
+                                  {label}
+                                </span>
+                              );
+                            })()}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  <div className="flex items-center justify-between mt-4 text-xs text-yellow-400">
+                    <div>
+                      Página {page} de {totalPages} — mostrando {paged.length} de {filtered.length}
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <label className="flex items-center gap-1">
+                        Page size
+                        <select
+                          value={pageSize}
+                          onChange={(e) => {
+                            const val = Number(e.target.value) || 10;
+                            setTurmaPageSizes((p) => ({ ...p, [turma.config.id]: val }));
+                            setTurmaPages((p) => ({ ...p, [turma.config.id]: 1 }));
+                          }}
+                          className="bg-black border border-yellow-600/40 text-yellow-200 text-xs rounded px-2 py-1"
+                        >
+                          {[10, 25, 50].map((s) => (
+                            <option key={s} value={s}>{s}</option>
+                          ))}
+                        </select>
+                      </label>
+                      <div className="flex gap-1">
+                        <button
+                          onClick={() => setTurmaPages((p) => ({ ...p, [turma.config.id]: Math.max(1, page - 1) }))} 
+                          disabled={page <= 1}
+                          className="px-2 py-1 bg-yellow-500/10 text-yellow-200 border border-yellow-600/40 rounded disabled:opacity-40"
+                        >
+                          ‹
+                        </button>
+                        <button
+                          onClick={() => setTurmaPages((p) => ({ ...p, [turma.config.id]: Math.min(totalPages, page + 1) }))} 
+                          disabled={page >= totalPages}
+                          className="px-2 py-1 bg-yellow-500/10 text-yellow-200 border border-yellow-600/40 rounded disabled:opacity-40"
+                        >
+                          ›
+                        </button>
                       </div>
                     </div>
                   </div>
                 </div>
-              );
-            })}
-          </div>
-        </div>
+              )}
+            </div>
+          );
+        })}
       </div>
     </div>
   );

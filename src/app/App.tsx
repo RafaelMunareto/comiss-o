@@ -25,6 +25,11 @@ export default function App() {
   const [tablePage, setTablePage] = useState(1);
   const [tablePageSize, setTablePageSize] = useState(50);
   const [candidatesTotal, setCandidatesTotal] = useState(0);
+  const [turmas, setTurmas] = useState<any[]>([]);
+  const [turmasLoading, setTurmasLoading] = useState(false);
+  const [turmasError, setTurmasError] = useState<string | null>(null);
+  const [turmaApfOrdenada, setTurmaApfOrdenada] = useState<any[]>([]);
+  const [turmaApfResumo, setTurmaApfResumo] = useState<{ configuradas: number; preenchidas: number; contagens?: any } | null>(null);
 
   useEffect(() => {
     const path = window.location.pathname;
@@ -68,23 +73,35 @@ export default function App() {
             : window.location.port === '5173'
             ? 'http://localhost:3001'
             : '';
-        // Buscamos sempre todos os registros do cargo (até 5000) e paginamos no front.
-        const params = new URLSearchParams({
-          cargo: cargoFetch,
-          page: '1',
-          pageSize: '5000',
-          sortField,
-          sortDir,
-        });
-        const url = `${base}/api/candidates?${params.toString()}`;
-        console.log('[candidates] fetching', url);
-        const res = await fetch(url, { signal: controller.signal });
-        if (!res.ok) throw new Error('Erro ao carregar candidatos');
-        const payload = await res.json();
-        const data = Array.isArray(payload) ? payload : payload.data;
-        const total = payload.total ?? data?.length ?? 0;
-        setCandidates(data || []);
-        setCandidatesTotal(total);
+        // Para o simulador precisamos de TODOS os cargos; para classificação, apenas o selecionado.
+        const cargosToLoad =
+          page === 'simulador'
+            ? (['agente', 'escrivao', 'papiloscopista', 'delegado', 'perito'] as typeof cargoFetch[])
+            : [cargoFetch];
+
+        const fetchCargo = async (cargo: typeof cargoFetch) => {
+          const params = new URLSearchParams({
+            cargo,
+            page: '1',
+            pageSize: '5000',
+            sortField,
+            sortDir,
+          });
+          const url = `${base}/api/candidates?${params.toString()}`;
+          console.log('[candidates] fetching', url);
+          const res = await fetch(url, { signal: controller.signal });
+          if (!res.ok) throw new Error(`Erro ao carregar candidatos (${cargo})`);
+          const payload = await res.json();
+          const data = Array.isArray(payload) ? payload : payload.data;
+          const total = payload.total ?? data?.length ?? 0;
+          return { data: data || [], total };
+        };
+
+        const results = await Promise.all(cargosToLoad.map(fetchCargo));
+        const merged = results.flatMap(r => r.data);
+        const totalSum = results.reduce((acc, r) => acc + r.total, 0);
+        setCandidates(merged);
+        setCandidatesTotal(totalSum);
       } catch (err) {
         if ((err as Error).name === 'AbortError') return;
         console.error('[candidates] fetch error', err);
@@ -96,6 +113,51 @@ export default function App() {
     loadCandidates();
     return () => controller.abort();
   }, [page, isAuthenticated, cargoFetch, tablePage, tablePageSize]);
+
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    if (page !== 'simulador') return;
+    const controller = new AbortController();
+    const loadTurmas = async () => {
+      try {
+        setTurmasLoading(true);
+        setTurmasError(null);
+        const baseEnv = import.meta.env.VITE_API_BASE;
+        const base =
+          baseEnv !== undefined
+            ? baseEnv
+            : window.location.port === '5173'
+            ? 'http://localhost:3001'
+            : '';
+        const params = new URLSearchParams({ turma: '1', cargo: 'apf' });
+        const url = `${base}/api/turmas?${params.toString()}`;
+        const res = await fetch(url, { signal: controller.signal });
+        if (!res.ok) throw new Error('Erro ao carregar turmas');
+        const payload = await res.json();
+        setTurmas(Array.isArray(payload) ? payload : []);
+
+        // Ordenada com quotas
+        const urlOrd = `${base}/api/turmas/ordenada?${params.toString()}`;
+        const resOrd = await fetch(urlOrd, { signal: controller.signal });
+        if (resOrd.ok) {
+          const json = await resOrd.json();
+          setTurmaApfOrdenada(json.aprovados || []);
+          setTurmaApfResumo({
+            configuradas: json.resumo?.configuradas ?? 0,
+            preenchidas: json.resumo?.preenchidas ?? (json.aprovados?.length ?? 0),
+            contagens: json.resumo?.contagens || json.contagens || {},
+          });
+        }
+      } catch (err) {
+        if ((err as Error).name === 'AbortError') return;
+        setTurmasError((err as Error).message);
+      } finally {
+        setTurmasLoading(false);
+      }
+    };
+    loadTurmas();
+    return () => controller.abort();
+  }, [page, isAuthenticated]);
 
   const approvedCandidates = useMemo(() => {
     return candidates.filter((c) => c.situacaoFinal === 'Aprovado');
@@ -217,7 +279,14 @@ export default function App() {
             {candidatesLoading ? (
               <p className="text-center text-yellow-400 font-bold">Carregando candidatos...</p>
             ) : (
-              <ClassSimulator candidates={approvedCandidates} />
+              <ClassSimulator
+                candidates={approvedCandidates}
+                turmas={turmas}
+                turmasLoading={turmasLoading}
+                turmasError={turmasError}
+                turmaApfOrdenada={turmaApfOrdenada}
+                turmaApfResumo={turmaApfResumo}
+              />
             )}
           </div>
         </section>

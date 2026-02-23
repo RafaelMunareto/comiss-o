@@ -703,6 +703,224 @@ app.delete('/api/news/:id', (req, res) => {
   res.json({ message: 'Notícia removida.' });
 });
 
+// Turmas (usado no simulador)
+app.get('/api/turmas', async (req, res) => {
+  try {
+    if (!connectionString) {
+      return res.status(500).json({ message: 'NEON_DATABASE_URL/DATABASE_URL não configurada.' });
+    }
+    const turma = req.query.turma ? Number(req.query.turma) : null;
+    const cargo = (req.query.cargo ? req.query.cargo.toString() : 'apf').toLowerCase();
+
+    const normalized = connectionString.replace(/^postgresql:\/\//i, 'postgres://');
+    const sql = neon(normalized);
+
+    const where = [];
+    if (turma) where.push(`t.turma = ${turma}`);
+    if (cargo) where.push(`LOWER(t.cargo) = LOWER('${cargo.replace(/'/g, "''")}')`);
+    const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : '';
+
+    // Apenas APF por enquanto; usa baseQuery para trazer classificações derivadas
+    const table = 'agente_pf';
+    const base = baseQuery(table);
+    const rows = await sql.query(`
+      WITH ag AS (${base})
+      SELECT
+        t.inscricao,
+        COALESCE(t.nome, ag.nome) AS nome,
+        COALESCE(t.modalidade, ag.modalidade) AS modalidade,
+        t.chamada,
+        t.subjudice,
+        t.final_fila,
+        t.eliminado,
+        t.turma,
+        t.cargo,
+        ag.classificacao_ampla,
+        ag.classificacao_ppp,
+        ag.classificacao_pcd,
+        ag.classificacao_geral
+      FROM turmas t
+      LEFT JOIN ag ON ag.inscricao = t.inscricao::text
+      ${whereSql}
+    `);
+
+    res.json(rows);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Erro ao carregar turmas.', detail: err.message });
+  }
+});
+
+// Lista ordenada da turma (aplica proporção 20% PPP, 5% PCD; subjudice vira "SJ")
+app.get('/api/turmas/ordenada', async (req, res) => {
+  try {
+    if (!connectionString) {
+      return res.status(500).json({ message: 'NEON_DATABASE_URL/DATABASE_URL não configurada.' });
+    }
+    const turma = req.query.turma ? Number(req.query.turma) : 1;
+    const cargo = (req.query.cargo ? req.query.cargo.toString() : 'apf').toLowerCase();
+
+    const normalized = connectionString.replace(/^postgresql:\/\//i, 'postgres://');
+    const sql = neon(normalized);
+
+    // Carrega turmas + classificações
+    const base = baseQuery('agente_pf');
+    const rows = await sql.query(`
+      WITH ag AS (${base})
+      SELECT
+        t.inscricao,
+        COALESCE(t.nome, ag.nome) AS nome,
+        COALESCE(t.modalidade, ag.modalidade) AS modalidade,
+        t.chamada,
+        t.subjudice,
+        t.final_fila,
+        t.eliminado,
+        t.turma,
+        t.cargo,
+        ag.classificacao_ampla,
+        ag.classificacao_ppp,
+        ag.classificacao_pcd,
+        ag.classificacao_geral,
+        ag.nota_total
+      FROM turmas t
+      LEFT JOIN ag ON ag.inscricao = t.inscricao::text
+      WHERE t.turma = ${turma} AND LOWER(t.cargo) = LOWER('${cargo.replace(/'/g, "''")}')
+    `);
+
+    // Helpers
+    const modalityFlags = (mod) => {
+      const v = (mod || '').toString().toUpperCase();
+      return {
+        hasPPP: v.includes('PPP'),
+        hasPCD: v.includes('PCD'),
+      };
+    };
+    const parseNum = (v) => (v === null || v === undefined ? Number.MAX_SAFE_INTEGER : Number(v));
+
+    // Deduplicate por inscrição
+    const seen = new Set();
+    const ampla = [];
+    const ppp = [];
+    const pcd = [];
+    const subMap = new Map();
+
+    // Considera apenas não eliminados e não colocados em final de fila
+    const vivos = rows.filter((r) => Number(r.eliminado ?? 0) !== 1 && Number(r.final_fila ?? 0) !== 1);
+
+    vivos.forEach((r) => {
+      if (seen.has(r.inscricao)) return;
+      seen.add(r.inscricao);
+      const flags = modalityFlags(r.modalidade);
+      const isSub = Number(r.subjudice ?? 0) === 1;
+      subMap.set(r.inscricao, isSub);
+      // Subjudice não entra nos totalizadores principais (aparece apenas na contagem própria)
+      if (isSub) return;
+      const baseItem = {
+        inscricao: r.inscricao != null ? r.inscricao.toString() : '',
+        nome: r.nome,
+        modalidade: r.modalidade,
+        subjudice: isSub,
+        classificacao_ampla: parseNum(r.classificacao_ampla),
+        classificacao_ppp: parseNum(r.classificacao_ppp),
+        classificacao_pcd: parseNum(r.classificacao_pcd),
+        classificacao_geral: parseNum(r.classificacao_geral),
+        cargo: r.cargo,
+        turma: r.turma,
+        nota_total: r.nota_total,
+      };
+
+      // Concorrência concomitante: todos entram na lista Ampla também
+      ampla.push(baseItem);
+      if (flags.hasPCD) {
+        pcd.push(baseItem);
+      }
+      if (flags.hasPPP) {
+        ppp.push(baseItem);
+      }
+    });
+
+    // Ordena cada lista
+    const sortBy = (field) => (a, b) => {
+      const av = a[field];
+      const bv = b[field];
+      if (av === bv) return String(a.inscricao || '').localeCompare(String(b.inscricao || ''));
+      return av - bv;
+    };
+    ampla.sort(sortBy('classificacao_ampla'));
+    ppp.sort(sortBy('classificacao_ppp'));
+    pcd.sort(sortBy('classificacao_pcd'));
+
+    const totalTargets = ampla.length + ppp.length + pcd.length;
+    const ordered = [];
+    const used = new Set();
+    let calledPPP = 0;
+    let calledPCD = 0;
+
+    const pickNext = (list) => {
+      while (list.length && used.has(list[0].inscricao)) list.shift();
+      if (!list.length) return null;
+      const c = list.shift();
+      used.add(c.inscricao);
+      return c;
+    };
+
+    const desiredPPPAt = (n) => (n >= 3 ? Math.floor((n - 3) / 5) + 1 : 0); // 3ª, 8ª, 13ª...
+    const desiredPCDAt = (n) => (n >= 5 ? Math.floor((n - 5) / 20) + 1 : 0); // 5ª, 25ª...
+
+    for (let pos = 1; ordered.length < totalTargets; pos++) {
+      const reqPPP = desiredPPPAt(pos);
+      const reqPCD = desiredPCDAt(pos);
+
+      let cand = null;
+
+      if (calledPPP < reqPPP) {
+        cand = pickNext(ppp);
+        if (cand) calledPPP += 1;
+      }
+
+      if (!cand && calledPCD < reqPCD) {
+        cand = pickNext(pcd);
+        if (cand) calledPCD += 1;
+      }
+
+      if (!cand) {
+        cand = pickNext(ampla) || pickNext(ppp) || pickNext(pcd);
+      }
+      if (!cand) break;
+
+      ordered.push({
+        posicao: cand.subjudice ? 'SJ' : ordered.length + 1,
+        ...cand,
+        nota_total: cand.nota_total,
+      });
+    }
+
+    // Contagens finais baseadas na lista ordenada (não inclui subjudice nas modalidades)
+    const countsOrdered = { ampla: 0, ppp: 0, pcd: 0, subjudice: Array.from(subMap.values()).filter(Boolean).length };
+    ordered.forEach((o) => {
+      const mod = (o.modalidade || '').toString().toUpperCase();
+      if (mod.includes('PCD')) countsOrdered.pcd += 1;
+      else if (mod.includes('PPP')) countsOrdered.ppp += 1;
+      else countsOrdered.ampla += 1;
+    });
+
+    res.json({
+      total: ordered.length,
+      aprovados: ordered,
+      contagens: countsOrdered,
+      resumo: {
+        configuradas: countsOrdered.ampla + countsOrdered.ppp + countsOrdered.pcd,
+        preenchidas: ordered.length,
+        vagas_total: rows.length,
+        contagens: countsOrdered,
+      }
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Erro ao montar turma ordenada.', detail: err.message });
+  }
+});
+
 const port = process.env.PORT || 3001;
 const host = process.env.HOST || '127.0.0.1';
 app.listen(port, host, () => {

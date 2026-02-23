@@ -50,7 +50,7 @@ class Program
             string termoBusca = cargo.Value;
 
             // Query no formato solicitado: ddm__text__21040__texto_pt_BR-"TERMO"
-            string termoQuery = $"ddm__text__21040__texto_pt_BR-\"{termoBusca}\"";
+            string termoQuery = $"{termoBusca}".Trim();
             string termoEscapado = Uri.EscapeDataString(termoQuery);
 
             // Usa publishFrom/publishTo conforme exemplo fornecido

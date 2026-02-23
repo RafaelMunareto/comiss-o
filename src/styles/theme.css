@@ -128,6 +128,25 @@
     @apply bg-background text-foreground;
   }
 
+  /* Scrollbar amarelo para áreas com a classe .scrollbar-yellow */
+  .scrollbar-yellow {
+    scrollbar-color: #fbbf24 #1f1f1f;
+  }
+  .scrollbar-yellow::-webkit-scrollbar {
+    height: 8px;
+    width: 8px;
+  }
+  .scrollbar-yellow::-webkit-scrollbar-track {
+    background: #1f1f1f;
+  }
+  .scrollbar-yellow::-webkit-scrollbar-thumb {
+    background: #fbbf24;
+    border-radius: 999px;
+  }
+  .scrollbar-yellow::-webkit-scrollbar-thumb:hover {
+    background: #f59e0b;
+  }
+
   /**
   * Default typography styles for HTML elements (h1-h4, p, label, button, input).
   * These are in @layer base, so Tailwind utility classes (like text-sm, text-lg) automatically override them.
