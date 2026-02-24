@@ -46,7 +46,10 @@ export default function App() {
   }, []);
 
   const handleLogin = () => {
-    const secret = import.meta.env.VITE_ADMIN_KEY || 'pfadmin';
+    const secret =
+      page === 'simulador'
+        ? (import.meta.env.VITE_SIMULADOR_KEY || 'peritopf')
+        : (import.meta.env.VITE_ADMIN_KEY || 'pfadmin');
     if (password === secret) {
       setIsAuthenticated(true);
       setError(null);
