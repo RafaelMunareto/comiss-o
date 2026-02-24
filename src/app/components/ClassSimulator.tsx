@@ -80,10 +80,10 @@ const getCargoLabel = (cargo: string, area?: any) => {
 // Referência dos totais de classificação do APF (produção), usada para o totalizador do simulador.
 // O backend local nem sempre retorna a base completa (alguns ambientes já vêm com T1 abatida).
 const APF_CLASSIFICACAO_BASE = {
-  total: 1709,
+  total: 1704,
   ampla: 1275,
   ppp: 376,
-  pcd: 64,
+  pcd: 53,
 };
 
 // T1 (APF) é histórica/fixa. Para o totalizador do topo, usamos os números auditados
@@ -136,8 +136,20 @@ const classifyCandidateBucket = (cand: any): 'AMPLA' | 'PPP' | 'PCD' => {
 
   if (hasAmpla) return 'AMPLA';
   if (hasPPP && hasPCD) {
-    const slot = (cand as any).__slot || 'PPP';
-    return slot === 'PCD' ? 'PCD' : 'PPP';
+    const slot = (cand as any).__slot || null;
+    if (slot === 'PCD' || slot === 'PPP') return slot;
+
+    const toRank = (v: any) => {
+      if (v === null || v === undefined || String(v).trim() === '') return null;
+      const n = Number(v);
+      return Number.isFinite(n) ? n : null;
+    };
+    const pppRank = toRank(cand?.classificacaoPPP);
+    const pcdRank = toRank(cand?.classificacaoPCD);
+    if (pppRank !== null && pcdRank !== null) return pppRank <= pcdRank ? 'PPP' : 'PCD';
+    if (pcdRank !== null) return 'PCD';
+    if (pppRank !== null) return 'PPP';
+    return 'PCD';
   }
   if (hasPPP) return 'PPP';
   if (hasPCD) return 'PCD';
@@ -638,14 +650,11 @@ export function ClassSimulator({
       porCargo[cargo] = candidatesByCargo[cargo].length;
       modalidades[cargo] = { ampla: 0, ppp: 0, pcd: 0, subjudice: subjudiceByCargo[cargo] || 0 };
       candidatesByCargo[cargo].forEach((cand) => {
-        // Topo (exceto APF que tem regra própria) usa segregação por modalidade do candidato:
-        // combos com AMPLA contam em Ampla; PPP+PCD sem AMPLA fica fora desses três subtotais.
-        const flags = (cand as any).__modCat || { hasAmpla: false, hasPPP: false, hasPCD: false };
-        if (flags.hasAmpla) modalidades[cargo].ampla += 1;
-        else if (flags.hasPPP && flags.hasPCD) {
-          // flex (PPP+PCD) não entra em A/PPP/PCD neste resumo
-        } else if (flags.hasPPP) modalidades[cargo].ppp += 1;
-        else if (flags.hasPCD) modalidades[cargo].pcd += 1;
+        // Segregação por categoria real do candidato (com AMPLA prioritária e PPP+PCD
+        // decidido pela melhor classificação quando não houver slot).
+        const bucket = classifyCandidateBucket(cand);
+        if (bucket === 'PCD') modalidades[cargo].pcd += 1;
+        else if (bucket === 'PPP') modalidades[cargo].ppp += 1;
         else modalidades[cargo].ampla += 1;
       });
     });
