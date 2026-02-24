@@ -205,11 +205,11 @@ const baseQuery = (table) => `
     taf,
     exame_medico,
     psicotecnico,
-    ROW_NUMBER() OVER (${table === 'perito_pf' ? 'PARTITION BY area' : ''} ORDER BY ${table === 'delegado_pf' ? 'nota_total DESC, COALESCE(nota_discursiva_final_raw, nota_discursiva, 0) DESC, COALESCE(prova_oral_raw, 0) DESC, nota_objetiva DESC, nome ASC' : 'nota_total DESC, nota_objetiva DESC, nome ASC'}) AS classificacao_geral,
-    CASE WHEN modalidade_base = 'Ampla' THEN ROW_NUMBER() OVER (${table === 'perito_pf' ? 'PARTITION BY area, modalidade_base' : 'PARTITION BY modalidade_base'} ORDER BY ${table === 'delegado_pf' ? 'nota_total DESC, COALESCE(nota_discursiva_final_raw, nota_discursiva, 0) DESC, COALESCE(prova_oral_raw, 0) DESC, nota_objetiva DESC, nome ASC' : 'nota_total DESC, nota_objetiva DESC, nome ASC'}) END AS classificacao_ampla,
-    CASE WHEN modalidade_base = 'PPP' THEN ROW_NUMBER() OVER (${table === 'perito_pf' ? 'PARTITION BY area, modalidade_base' : 'PARTITION BY modalidade_base'} ORDER BY ${table === 'delegado_pf' ? 'nota_total DESC, COALESCE(nota_discursiva_final_raw, nota_discursiva, 0) DESC, COALESCE(prova_oral_raw, 0) DESC, nota_objetiva DESC, nome ASC' : 'nota_total DESC, nota_objetiva DESC, nome ASC'}) END AS classificacao_ppp,
-    CASE WHEN modalidade_base = 'PCD' THEN ROW_NUMBER() OVER (${table === 'perito_pf' ? 'PARTITION BY area, modalidade_base' : 'PARTITION BY modalidade_base'} ORDER BY ${table === 'delegado_pf' ? 'nota_total DESC, COALESCE(nota_discursiva_final_raw, nota_discursiva, 0) DESC, COALESCE(prova_oral_raw, 0) DESC, nota_objetiva DESC, nome ASC' : 'nota_total DESC, nota_objetiva DESC, nome ASC'}) END AS classificacao_pcd,
-    CASE WHEN modalidade_base = 'Indigena' THEN ROW_NUMBER() OVER (${table === 'perito_pf' ? 'PARTITION BY area, modalidade_base' : 'PARTITION BY modalidade_base'} ORDER BY ${table === 'delegado_pf' ? 'nota_total DESC, COALESCE(nota_discursiva_final_raw, nota_discursiva, 0) DESC, COALESCE(prova_oral_raw, 0) DESC, nota_objetiva DESC, nome ASC' : 'nota_total DESC, nota_objetiva DESC, nome ASC'}) END AS classificacao_indigena
+    ROW_NUMBER() OVER (${table === 'perito_pf' ? 'PARTITION BY area' : ''} ORDER BY ${table === 'delegado_pf' ? 'nota_total DESC, COALESCE(nota_discursiva_final_raw, nota_discursiva, 0) DESC, COALESCE(prova_oral_raw, 0) DESC, nota_objetiva DESC, nome ASC' : 'nota_total DESC, nota_discursiva DESC, nota_objetiva DESC, nome ASC'}) AS classificacao_geral,
+    CASE WHEN modalidade_base = 'Ampla' THEN ROW_NUMBER() OVER (${table === 'perito_pf' ? 'PARTITION BY area, modalidade_base' : 'PARTITION BY modalidade_base'} ORDER BY ${table === 'delegado_pf' ? 'nota_total DESC, COALESCE(nota_discursiva_final_raw, nota_discursiva, 0) DESC, COALESCE(prova_oral_raw, 0) DESC, nota_objetiva DESC, nome ASC' : 'nota_total DESC, nota_discursiva DESC, nota_objetiva DESC, nome ASC'}) END AS classificacao_ampla,
+    CASE WHEN modalidade_base = 'PPP' THEN ROW_NUMBER() OVER (${table === 'perito_pf' ? 'PARTITION BY area, modalidade_base' : 'PARTITION BY modalidade_base'} ORDER BY ${table === 'delegado_pf' ? 'nota_total DESC, COALESCE(nota_discursiva_final_raw, nota_discursiva, 0) DESC, COALESCE(prova_oral_raw, 0) DESC, nota_objetiva DESC, nome ASC' : 'nota_total DESC, nota_discursiva DESC, nota_objetiva DESC, nome ASC'}) END AS classificacao_ppp,
+    CASE WHEN modalidade_base = 'PCD' THEN ROW_NUMBER() OVER (${table === 'perito_pf' ? 'PARTITION BY area, modalidade_base' : 'PARTITION BY modalidade_base'} ORDER BY ${table === 'delegado_pf' ? 'nota_total DESC, COALESCE(nota_discursiva_final_raw, nota_discursiva, 0) DESC, COALESCE(prova_oral_raw, 0) DESC, nota_objetiva DESC, nome ASC' : 'nota_total DESC, nota_discursiva DESC, nota_objetiva DESC, nome ASC'}) END AS classificacao_pcd,
+    CASE WHEN modalidade_base = 'Indigena' THEN ROW_NUMBER() OVER (${table === 'perito_pf' ? 'PARTITION BY area, modalidade_base' : 'PARTITION BY modalidade_base'} ORDER BY ${table === 'delegado_pf' ? 'nota_total DESC, COALESCE(nota_discursiva_final_raw, nota_discursiva, 0) DESC, COALESCE(prova_oral_raw, 0) DESC, nota_objetiva DESC, nome ASC' : 'nota_total DESC, nota_discursiva DESC, nota_objetiva DESC, nome ASC'}) END AS classificacao_indigena
   FROM base
 `;
 
@@ -871,7 +871,7 @@ app.get('/api/turmas/ordenada', async (req, res) => {
     };
 
     const desiredPPPAt = (n) => (n >= 3 ? Math.floor((n - 3) / 5) + 1 : 0); // 3ª, 8ª, 13ª...
-    const desiredPCDAt = (n) => (n >= 5 ? Math.floor((n - 5) / 20) + 1 : 0); // 5ª, 25ª...
+    const desiredPCDAt = (n) => (n < 5 ? 0 : n < 21 ? 1 : Math.floor((n - 1) / 20) + 1); // 5ª, 21ª, 41ª...
 
     for (let pos = 1; ordered.length < totalTargets; pos++) {
       const reqPPP = desiredPPPAt(pos);

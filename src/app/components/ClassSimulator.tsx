@@ -64,6 +64,19 @@ const CARGO_LABEL: Record<Cargo, string> = {
   'Papiloscopista Policial Federal': 'PPF'
 };
 
+const getCargoLabel = (cargo: string, area?: any) => {
+  const direct = (CARGO_LABEL as Record<string, string>)[cargo];
+  if (direct) return direct;
+
+  const areaSource = `${area ?? ''} ${cargo ?? ''}`;
+  const areaMatch = areaSource.match(/(?:ÁREA|AREA)\s*([0-9]+)/i) || areaSource.match(/\b([0-9]{1,2})\b/);
+  if (/perito/i.test(cargo || '') && areaMatch) {
+    return `PCF-${areaMatch[1]}`;
+  }
+
+  return cargo;
+};
+
 // Referência dos totais de classificação do APF (produção), usada para o totalizador do simulador.
 // O backend local nem sempre retorna a base completa (alguns ambientes já vêm com T1 abatida).
 const APF_CLASSIFICACAO_BASE = {
@@ -83,7 +96,8 @@ const APF_T1_BASE = {
 };
 
 const isPPPSlotPos = (pos: number) => pos >= 3 && (pos - 3) % 5 === 0;
-const isPCDSlotPos = (pos: number) => pos >= 5 && (pos - 5) % 20 === 0;
+// PCD: 5a chamada e, depois, a cada 20 (21a, 41a, 61a...)
+const isPCDSlotPos = (pos: number) => pos === 5 || (pos > 5 && (pos - 1) % 20 === 0);
 
 const classifyT1Bucket = (item: any, fallbackCand?: any): 'AMPLA' | 'PPP' | 'PCD' => {
   const flags = fallbackCand?.__modCat || fallbackCand?.__modalidadeParsed || null;
@@ -164,7 +178,7 @@ class AlternatingCaller {
     const pickPCDOnly = () => pick(this.pcd);
 
     const isSlotPPP = (pos: number) => pos >= 3 && (pos - 3) % 5 === 0;
-    const isSlotPCD = (pos: number) => pos >= 5 && (pos - 5) % 20 === 0;
+    const isSlotPCD = (pos: number) => pos === 5 || (pos > 5 && (pos - 1) % 20 === 0);
     const totalTargets = this.total;
 
     for (let pos = 1; ordered.length < totalTargets; pos++) {
@@ -702,6 +716,52 @@ export function ClassSimulator({
 
   const t1TotalPages = Math.max(1, Math.ceil((filteredTurmaApf.length || 0) / t1PageSize));
 
+  const printTurmaToPdf = (turmaId: number, turmaNome: string) => {
+    if (typeof window === 'undefined') return;
+    const el = document.getElementById(`turma-print-${turmaId}`);
+    if (!el) return;
+
+    const popup = window.open('', '_blank', 'width=1200,height=900');
+    if (!popup) return;
+
+    popup.document.open();
+    popup.document.write(`
+      <!doctype html>
+      <html>
+        <head>
+          <meta charset="utf-8" />
+          <title>${turmaNome}</title>
+          <style>
+            body { font-family: Arial, sans-serif; margin: 24px; color: #111; }
+            h1,h2,h3 { margin: 0 0 8px 0; }
+            table { width: 100%; border-collapse: collapse; font-size: 12px; }
+            th, td { border: 1px solid #ddd; padding: 6px 8px; text-align: left; }
+            th { background: #f5f5f5; }
+            .rounded, .border { border-radius: 0 !important; }
+            .bg-zinc-950, .bg-black, .bg-yellow-400\\/5, .bg-yellow-400\\/10 { background: #fff !important; }
+            .text-yellow-400, .text-yellow-300, .text-yellow-200, .text-yellow-500\\/80, .text-yellow-500\\/70 { color: #111 !important; }
+            .text-green-400 { color: #0a7a2f !important; }
+            .text-red-400 { color: #b91c1c !important; }
+            .text-purple-300, .text-blue-300, .text-amber-300 { color: #111 !important; }
+            .border-yellow-600, .border-yellow-600\\/30, .border-yellow-600\\/40, .border-red-600 { border-color: #ddd !important; }
+            .overflow-x-auto { overflow: visible !important; }
+            input, select, button { display: none !important; }
+            @media print {
+              body { margin: 12mm; }
+              button { display: none !important; }
+            }
+          </style>
+        </head>
+        <body>
+          ${el.outerHTML}
+        </body>
+      </html>
+    `);
+    popup.document.close();
+    popup.focus();
+    setTimeout(() => popup.print(), 250);
+  };
+
   return (
     <div className="space-y-6">
       {/* Contador de Candidatos Disponíveis */}
@@ -967,7 +1027,7 @@ export function ClassSimulator({
             const totalComSub = totalPreenchidas + (cont.subjudice || 0);
 
             return (
-              <div key={turma.config.id} className="bg-zinc-950 border border-red-600 rounded-lg p-6">
+              <div id={`turma-print-${turma.config.id}`} key={turma.config.id} className="bg-zinc-950 border border-red-600 rounded-lg p-6">
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="text-lg font-semibold text-yellow-400">{turma.config.nome}</h3>
                   <div className="flex items-center gap-4 text-sm">
@@ -977,6 +1037,12 @@ export function ClassSimulator({
                         <span className="text-yellow-500/70 ml-2 text-xs">( {totalComSub} com subjudice )</span>
                       )}
                     </span>
+                    <button
+                      onClick={() => printTurmaToPdf(turma.config.id, turma.config.nome)}
+                      className="px-3 py-1 bg-yellow-400 text-black rounded font-semibold text-xs hover:bg-yellow-500 transition-colors"
+                    >
+                      PDF
+                    </button>
                   </div>
                 </div>
 
@@ -1127,7 +1193,7 @@ export function ClassSimulator({
                   case 'nota':
                     return Number((obj.c as any).nota_total ?? obj.c.notaTotal ?? -Infinity);
                   case 'cargo':
-                    return CARGO_LABEL[obj.c.cargo] || obj.c.cargo;
+                    return getCargoLabel(obj.c.cargo, (obj.c as any).area);
                   case 'modalidade':
                     return slotLabel(obj.c);
                   default:
@@ -1157,13 +1223,19 @@ export function ClassSimulator({
           };
 
           return (
-            <div key={turma.config.id} className="bg-zinc-950 border border-yellow-600 rounded-lg p-6">
+            <div id={`turma-print-${turma.config.id}`} key={turma.config.id} className="bg-zinc-950 border border-yellow-600 rounded-lg p-6">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-lg font-semibold text-yellow-400">{turma.config.nome}</h3>
                 <div className="flex items-center gap-4">
                   <span className="text-yellow-500/80">
                     Total: <span className="font-semibold text-yellow-400">{turma.candidatos.length}</span> de {totalVagas} vagas
                   </span>
+                  <button
+                    onClick={() => printTurmaToPdf(turma.config.id, turma.config.nome)}
+                    className="px-3 py-1 bg-yellow-400 text-black rounded font-semibold text-xs hover:bg-yellow-500 transition-colors"
+                  >
+                    PDF
+                  </button>
                 </div>
               </div>
 
@@ -1177,7 +1249,18 @@ export function ClassSimulator({
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3 mb-4">
                 {CARGOS_DISPONIVEIS.map(cargo => {
                   const vagasConfig = turma.config.vagasPorCargo[cargo];
-                  const preenchidas = turma.porCargo[cargo]?.length || 0;
+                  const listaCargo = turma.porCargo[cargo] || [];
+                  const preenchidas = listaCargo.length;
+                  const composicao = listaCargo.reduce(
+                    (acc, c) => {
+                      const slot = (c as any).__slot || 'AMPLA';
+                      if (slot === 'PCD') acc.pcd += 1;
+                      else if (slot === 'PPP') acc.ppp += 1;
+                      else acc.ampla += 1;
+                      return acc;
+                    },
+                    { ampla: 0, ppp: 0, pcd: 0 }
+                  );
                   
                   if (cargo === 'Agente de Polícia Federal') return null; // já mostramos o resumo de APF acima
                   if (vagasConfig === 0) return null;
@@ -1185,15 +1268,20 @@ export function ClassSimulator({
                   return (
                     <div 
                       key={cargo}
-                      className="p-2 bg-yellow-400/5 border border-yellow-600/30 rounded"
+                      className="p-2 bg-yellow-400/5 border border-yellow-600/30 rounded overflow-x-auto"
                     >
-                      <p className="text-xs text-yellow-500/80 font-medium mb-1">{CARGO_LABEL[cargo]}</p>
-                      <p className="text-sm">
-                        <span className={`font-bold ${preenchidas === vagasConfig ? 'text-green-400' : 'text-yellow-400'}`}>
-                          {preenchidas}
+                      <div className="flex items-center gap-3 whitespace-nowrap min-w-max text-[11px]">
+                        <span className="text-yellow-500/80 font-medium">{CARGO_LABEL[cargo]}</span>
+                        <span className="text-yellow-500/60">
+                          <span className={`font-bold ${preenchidas === vagasConfig ? 'text-green-400' : 'text-yellow-400'}`}>
+                            {preenchidas}
+                          </span>
+                          <span> / {vagasConfig}</span>
                         </span>
-                        <span className="text-yellow-500/60"> / {vagasConfig}</span>
-                      </p>
+                        <span className="text-yellow-300/90">A:{composicao.ampla}</span>
+                        <span className="text-yellow-300/90">PPP:{composicao.ppp}</span>
+                        <span className="text-yellow-300/90">PCD:{composicao.pcd}</span>
+                      </div>
                     </div>
                   );
                 })}
@@ -1263,7 +1351,7 @@ export function ClassSimulator({
                           <td className="px-2 py-1 text-yellow-200 font-mono">{candidate.inscricao}</td>
                           <td className="px-2 py-1 text-yellow-200">{candidate.nome}</td>
                           <td className="px-2 py-1 text-right text-yellow-200">{(candidate as any).nota_total ?? candidate.notaTotal ?? '--'}</td>
-                          <td className="px-2 py-1 text-yellow-500/80 text-xs">{CARGO_LABEL[candidate.cargo]}</td>
+                          <td className="px-2 py-1 text-yellow-500/80 text-xs">{getCargoLabel(candidate.cargo, (candidate as any).area)}</td>
                           <td className="px-2 py-1 text-center">
                             {(() => {
                               const slot = (candidate as any).__slot || 'AMPLA';
