@@ -160,17 +160,19 @@ export default function App() {
   }, [page, isAuthenticated]);
 
   const approvedCandidates = useMemo(() => {
-    // O simulador não pode depender só de `situacaoFinal`, porque em alguns registros
-    // a API local marca "Reprovado" apesar de o candidato já vir com classificação oficial.
-    // Isso derrubava o APF de 1079 para 1074 no simulador.
+    // Relaxa o filtro apenas para APF: há registros com classificação oficial,
+    // mas `situacaoFinal` inconsistente na API local.
+    const isApf = (c: any) => (c?.cargo || '').toString().toUpperCase().includes('AGENTE DE POLÍCIA FEDERAL'.toUpperCase());
+    const hasAnyClassificacao = (c: any) =>
+      c.classificacaoGeral !== null && c.classificacaoGeral !== undefined ||
+      c.classificacaoAmpla !== null && c.classificacaoAmpla !== undefined ||
+      c.classificacaoPPP !== null && c.classificacaoPPP !== undefined ||
+      c.classificacaoPCD !== null && c.classificacaoPCD !== undefined;
+
     return candidates.filter((c: any) => {
       if (c.situacaoFinal === 'Aprovado') return true;
-      return (
-        c.classificacaoGeral !== null && c.classificacaoGeral !== undefined ||
-        c.classificacaoAmpla !== null && c.classificacaoAmpla !== undefined ||
-        c.classificacaoPPP !== null && c.classificacaoPPP !== undefined ||
-        c.classificacaoPCD !== null && c.classificacaoPCD !== undefined
-      );
+      if (!isApf(c)) return false;
+      return hasAnyClassificacao(c);
     });
   }, [candidates]);
 
