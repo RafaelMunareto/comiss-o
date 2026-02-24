@@ -173,6 +173,30 @@ const classifyCandidateBucket = (cand: any): 'AMPLA' | 'PPP' | 'PCD' => {
   return 'AMPLA';
 };
 
+const countApfComboCompensacao = (lista: any[]) => {
+  let extraPPP = 0;
+  let extraPCD = 0;
+  (lista || []).forEach((c: any) => {
+    if (Number(c?.subjudice ?? 0) === 1) return;
+    const flags =
+      (c as any).__modCat ||
+      parseModalidadeFlags((c as any).modalidadeOriginal ?? (c as any).modalidade);
+    if (flags.hasAmpla && flags.hasPPP) extraPPP += 1;
+    if (flags.hasAmpla && flags.hasPCD) extraPCD += 1;
+  });
+  return { extraPPP, extraPCD };
+};
+
+const getSlotLabel = (cand: any): 'AMPLA' | 'PPP' | 'PCD' => {
+  const slot = (cand as any)?.__slot || 'AMPLA';
+  return slot === 'PCD' ? 'PCD' : slot === 'PPP' ? 'PPP' : 'AMPLA';
+};
+
+const getModalidadeOriginalLabel = (cand: any): string => {
+  const raw = ((cand as any)?.modalidadeOriginal ?? (cand as any)?.modalidade ?? '').toString().trim();
+  return raw || 'Ampla';
+};
+
 class AlternatingCaller {
   private ampla: Candidate[] = [];
   private ppp: Candidate[] = [];
@@ -364,6 +388,9 @@ export function ClassSimulator({
 
     const isAprov = (c: any) => {
       const sit = ((c as any).situacaoFinal ?? c.situacao ?? '').toString().toLowerCase();
+      const sitFinal = ((c as any).situacaoFinal ?? '').toString().toLowerCase();
+      const sitBase = ((c as any).situacao ?? '').toString().toLowerCase();
+      if (/reprov|elim|desclass/.test(sitFinal) || /reprov|elim|desclass/.test(sitBase)) return false;
       const hasClassGeral = c.classificacaoGeral !== null && c.classificacaoGeral !== undefined;
       const hasClassAmpla = (c as any).classificacaoAmpla !== undefined && (c as any).classificacaoAmpla !== null;
       const hasClassPPP = (c as any).classificacaoPPP !== undefined && (c as any).classificacaoPPP !== null;
@@ -479,21 +506,28 @@ export function ClassSimulator({
   }, [turmaApfOrdenada]);
 
   const turma1CompensacaoApf = useMemo(() => {
-    let extraPPP = 0;
-    let extraPCD = 0;
-    (turmaApfOrdenada || []).forEach((item: any) => {
-      if (Number(item?.subjudice ?? 0) === 1) return;
-      const flags = parseModalidadeFlags(item?.modalidade_classificacao ?? item?.modalidade);
-      if (flags.hasAmpla && flags.hasPPP) extraPPP += 1;
-      if (flags.hasAmpla && flags.hasPCD) extraPCD += 1;
-    });
-    return { extraPPP, extraPCD };
+    return countApfComboCompensacao(
+      (turmaApfOrdenada || []).map((item: any) => ({
+        ...item,
+        modalidadeOriginal: item?.modalidade_classificacao ?? item?.modalidade,
+      }))
+    );
   }, [turmaApfOrdenada]);
 
   // Formar turmas sequencialmente
   const turmasFormadas = useMemo((): TurmaFormada[] => {
     const resultado: TurmaFormada[] = [];
     const candidatosUsados = new Set<number>();
+    // Compensação em cascata por cargo:
+    // - APF inicia com os combos já usados na T1 fixa.
+    // - Demais cargos começam em zero e passam a gerar compensação de uma turma para a próxima.
+    let compensacaoPendentePorCargo = Object.fromEntries(
+      CARGOS_DISPONIVEIS.map((c) => [c, { extraPPP: 0, extraPCD: 0 }])
+    ) as Record<Cargo, { extraPPP: number; extraPCD: number }>;
+    compensacaoPendentePorCargo['Agente de Polícia Federal'] = {
+      extraPPP: turma1CompensacaoApf.extraPPP,
+      extraPCD: turma1CompensacaoApf.extraPCD,
+    };
 
     turmasConfig.forEach(config => {
       const turma: TurmaFormada = {
@@ -517,12 +551,13 @@ export function ClassSimulator({
 
           let selecionados = candidatosDisponiveis.slice(0, vagasNecessarias);
 
-          if (config.id === 2 && cargo === 'Agente de Polícia Federal') {
+          if (config.id >= 2) {
+            const compensacaoPendente = compensacaoPendentePorCargo[cargo] || { extraPPP: 0, extraPCD: 0 };
             const idsJaSelecionados = new Set(selecionados.map((c) => c.id));
             const extrasBase = candidatesByCargo[cargo].filter((c: any) => {
               if (candidatosUsados.has(c.id)) return false;
               if (idsJaSelecionados.has(c.id)) return false;
-              if (apfExcluidos.has((c.inscricao || '').toString())) return false;
+              if (cargo === 'Agente de Polícia Federal' && apfExcluidos.has((c.inscricao || '').toString())) return false;
               return true;
             });
 
@@ -546,7 +581,7 @@ export function ClassSimulator({
               const f = (c as any).__modCat || { hasAmpla: false, hasPPP: false, hasPCD: false };
               return !!f.hasPPP && !f.hasAmpla && !f.hasPCD;
             });
-            const extrasPPP = pppPuros.slice(0, turma1CompensacaoApf.extraPPP).map((c: any) => {
+            const extrasPPP = pppPuros.slice(0, compensacaoPendente.extraPPP).map((c: any) => {
               c.__slot = 'PPP';
               c.__extraCompensacao = true;
               return c;
@@ -557,13 +592,23 @@ export function ClassSimulator({
               const f = (c as any).__modCat || { hasAmpla: false, hasPPP: false, hasPCD: false };
               return !!f.hasPCD && !f.hasAmpla && !f.hasPPP && !idsExtrasPPP.has(c.id);
             });
-            const extrasPCD = pcdPuros.slice(0, turma1CompensacaoApf.extraPCD).map((c: any) => {
+            const extrasPCD = pcdPuros.slice(0, compensacaoPendente.extraPCD).map((c: any) => {
               c.__slot = 'PCD';
               c.__extraCompensacao = true;
               return c;
             });
 
-            selecionados = [...selecionados, ...extrasPPP, ...extrasPCD];
+            // Mantém o total da turma/cargo exatamente no número configurado:
+            // extras de compensação entram no final substituindo os últimos da chamada normal.
+            const totalExtrasAplicados = extrasPPP.length + extrasPCD.length;
+            const baseMantidos = selecionados.slice(0, Math.max(0, vagasNecessarias - totalExtrasAplicados));
+            selecionados = [...baseMantidos, ...extrasPPP, ...extrasPCD];
+
+            // O que foi usado nesta turma (combos com AMPLA) vira compensação para a próxima turma do mesmo cargo.
+            compensacaoPendentePorCargo = {
+              ...compensacaoPendentePorCargo,
+              [cargo]: countApfComboCompensacao(selecionados as any[]),
+            };
           }
 
           selecionados.forEach(c => {
@@ -767,12 +812,10 @@ export function ClassSimulator({
     return { porCargo, modalidades };
   }, [turmasFormadas]);
 
-  // Resumo APF por turma simulada (T2+), com consumo exclusivo sequencial:
-  // cap de PPP/PCD conforme saldo após T1, e o restante da turma conta como Ampla.
+  // Resumo APF por turma simulada (T2+), contado pela própria tabela da turma (slots da chamada).
+  // Não aplica cap por saldo aqui; o cap é tratado no card global de "Candidatos Aprovados por Cargo".
   const apfResumoPorTurma = useMemo(() => {
     const out: Record<number, { ampla: number; ppp: number; pcd: number; sj: number }> = {};
-    let remPPP = Math.max(0, APF_CLASSIFICACAO_BASE.ppp - (turma1Contagens?.ppp ?? APF_T1_BASE.ppp));
-    let remPCD = Math.max(0, APF_CLASSIFICACAO_BASE.pcd - (turma1Contagens?.pcd ?? APF_T1_BASE.pcd));
 
     turmasFormadas
       .filter((t) => t.config.id !== 1)
@@ -792,19 +835,11 @@ export function ClassSimulator({
           },
           { ampla: 0, ppp: 0, pcd: 0, sj: 0 }
         );
-
-        const ppp = Math.min(raw.ppp, remPPP);
-        const pcd = Math.min(raw.pcd, remPCD);
-        const ampla = Math.max(0, apfList.length - ppp - pcd - raw.sj);
-
-        out[t.config.id] = { ampla, ppp, pcd, sj: raw.sj };
-
-        remPPP = Math.max(0, remPPP - ppp);
-        remPCD = Math.max(0, remPCD - pcd);
+        out[t.config.id] = raw;
       });
 
     return out;
-  }, [turmasFormadas, turma1Contagens]);
+  }, [turmasFormadas]);
 
   // Paginação da T1
   useEffect(() => {
@@ -896,10 +931,6 @@ export function ClassSimulator({
         .map((c, idx) => ({ c, idx }))
         .sort((a, b) => {
           const dir = sort.dir === 'asc' ? 1 : -1;
-          const slotLabel = (cand: any) => {
-            const slot = cand.__slot || 'AMPLA';
-            return slot === 'PCD' ? 'PCD' : slot === 'PPP' ? 'PPP' : 'AMPLA';
-          };
           const val = (field: typeof sort.field, obj: typeof a) => {
             switch (field) {
               case 'pos':
@@ -913,7 +944,7 @@ export function ClassSimulator({
               case 'cargo':
                 return getCargoLabel(obj.c.cargo, (obj.c as any).area);
               case 'modalidade':
-                return slotLabel(obj.c);
+                return getSlotLabel(obj.c);
               default:
                 return obj.idx;
             }
@@ -930,12 +961,8 @@ export function ClassSimulator({
 
       const rows = sorted
         .map((candidate, idx) => {
-          const isApfRow = candidate.cargo === 'Agente de Polícia Federal';
-          const slot = (candidate as any).__slot || 'AMPLA';
-          const bucket = classifyCandidateBucket(candidate);
-          const modalidadeLabel = isApfRow
-            ? (slot === 'PCD' ? 'PCD' : slot === 'PPP' ? 'PPP' : 'Ampla')
-            : (bucket === 'PCD' ? 'PCD' : bucket === 'PPP' ? 'PPP' : 'Ampla');
+          const modalidadeLabel = getModalidadeOriginalLabel(candidate);
+          const contaEm = getSlotLabel(candidate);
           return `
             <tr>
               <td>${idx + 1}</td>
@@ -944,6 +971,7 @@ export function ClassSimulator({
               <td style="text-align:right">${escapeHtml((candidate as any).nota_total ?? candidate.notaTotal ?? '--')}</td>
               <td>${escapeHtml(getCargoLabel(candidate.cargo, (candidate as any).area))}</td>
               <td>${escapeHtml(modalidadeLabel)}</td>
+              <td>${escapeHtml(contaEm)}</td>
             </tr>
           `;
         })
@@ -955,7 +983,7 @@ export function ClassSimulator({
           const listaCargo = turma.porCargo[cargo] || [];
           const comp = listaCargo.reduce(
             (acc, c) => {
-              const b = classifyCandidateBucket(c);
+              const b = getSlotLabel(c);
               if (b === 'PCD') acc.pcd += 1;
               else if (b === 'PPP') acc.ppp += 1;
               else acc.ampla += 1;
@@ -983,6 +1011,7 @@ export function ClassSimulator({
               <th style="text-align:right">Nota Final</th>
               <th>Cargo</th>
               <th>Modalidade</th>
+              <th>Conta em</th>
             </tr>
           </thead>
           <tbody>${rows}</tbody>
@@ -1440,10 +1469,6 @@ export function ClassSimulator({
             .map((c, idx) => ({ c, idx }))
             .sort((a, b) => {
               const dir = sort.dir === 'asc' ? 1 : -1;
-              const slotLabel = (cand: any) => {
-                const slot = cand.__slot || 'AMPLA';
-                return slot === 'PCD' ? 'PCD' : slot === 'PPP' ? 'PPP' : 'AMPLA';
-              };
               const val = (field: typeof sort.field, obj: typeof a) => {
                 switch (field) {
                   case 'pos':
@@ -1457,7 +1482,7 @@ export function ClassSimulator({
                   case 'cargo':
                     return getCargoLabel(obj.c.cargo, (obj.c as any).area);
                   case 'modalidade':
-                    return slotLabel(obj.c);
+                    return getSlotLabel(obj.c);
                   default:
                     return obj.idx;
                 }
@@ -1586,19 +1611,21 @@ export function ClassSimulator({
                           { key: 'nota', label: 'Nota Final', align: 'text-right' },
                           { key: 'cargo', label: 'Cargo', align: 'text-left' },
                           { key: 'modalidade', label: 'Modalidade', align: 'text-center' },
+                          { key: 'contaem', label: 'Conta em', align: 'text-center' },
                         ].map((col) => {
-                          const isActive = sort.field === col.key;
+                          const sortable = col.key !== 'contaem';
+                          const isActive = sortable && sort.field === col.key;
                           const dirArrow = isActive ? (sort.dir === 'asc' ? '↑' : '↓') : '';
                           const alignClass = col.align;
                           return (
                             <th
                               key={col.key}
-                              className={`px-2 py-1 font-semibold text-yellow-400 cursor-pointer select-none ${alignClass}`}
-                              onClick={() => toggleSort(col.key as any)}
+                              className={`px-2 py-1 font-semibold text-yellow-400 ${sortable ? 'cursor-pointer select-none' : ''} ${alignClass}`}
+                              onClick={sortable ? () => toggleSort(col.key as any) : undefined}
                             >
                               <span className="inline-flex items-center gap-1">
                                 {col.label}
-                                <span className="text-yellow-500/70 text-[10px]">{dirArrow}</span>
+                                {sortable && <span className="text-yellow-500/70 text-[10px]">{dirArrow}</span>}
                               </span>
                             </th>
                           );
@@ -1620,8 +1647,27 @@ export function ClassSimulator({
                           <td className="px-2 py-1 text-yellow-500/80 text-xs">{getCargoLabel(candidate.cargo, (candidate as any).area)}</td>
                           <td className="px-2 py-1 text-center">
                             {(() => {
-                              const slot = (candidate as any).__slot || 'AMPLA';
-                              const label = slot === 'PCD' ? 'PCD' : slot === 'PPP' ? 'PPP' : 'Ampla';
+                              const rawMod = getModalidadeOriginalLabel(candidate);
+                              const rawUpper = rawMod.toUpperCase();
+                              const cls =
+                                rawUpper.includes('+')
+                                  ? 'bg-orange-500/20 text-orange-300 border border-orange-500/30'
+                                  : /(PCD|DEFIC)/.test(rawUpper)
+                                  ? 'bg-green-500/20 text-green-300 border border-green-500/30'
+                                  : /(PPP|NEGRO|PRET|PARD)/.test(rawUpper)
+                                  ? 'bg-purple-500/20 text-purple-300 border border-purple-500/30'
+                                  : 'bg-blue-500/20 text-blue-300 border border-blue-500/30';
+                              return (
+                                <span className={`inline-flex px-2 py-0.5 rounded text-[10px] font-semibold ${cls}`}>
+                                  {rawMod}
+                                </span>
+                              );
+                            })()}
+                          </td>
+                          <td className="px-2 py-1 text-center">
+                            {(() => {
+                              const slot = getSlotLabel(candidate);
+                              const label = slot === 'PCD' ? 'PCD' : slot === 'PPP' ? 'PPP' : 'AMPLA';
                               const cls =
                                 slot === 'PCD'
                                   ? 'bg-green-500/20 text-green-300 border border-green-500/30'

@@ -166,6 +166,17 @@ export default function App() {
     // Relaxa o filtro apenas para APF: há registros com classificação oficial,
     // mas `situacaoFinal` inconsistente na API local.
     const isApf = (c: any) => (c?.cargo || '').toString().toUpperCase().includes('AGENTE DE POLÍCIA FEDERAL'.toUpperCase());
+    const norm = (v: any) => (v ?? '').toString().trim().toLowerCase();
+    const isExplicitReprovado = (c: any) => {
+      const sf = norm(c?.situacaoFinal);
+      const s = norm(c?.situacao);
+      return /reprov|elim|desclass/.test(sf) || /reprov|elim|desclass/.test(s);
+    };
+    const isExplicitAprovado = (c: any) => {
+      const sf = norm(c?.situacaoFinal);
+      const s = norm(c?.situacao);
+      return sf === 'aprovado' || s === 'aprovado';
+    };
     const hasAnyClassificacao = (c: any) =>
       c.classificacaoGeral !== null && c.classificacaoGeral !== undefined ||
       c.classificacaoAmpla !== null && c.classificacaoAmpla !== undefined ||
@@ -173,7 +184,8 @@ export default function App() {
       c.classificacaoPCD !== null && c.classificacaoPCD !== undefined;
 
     return candidates.filter((c: any) => {
-      if (c.situacaoFinal === 'Aprovado') return true;
+      if (isExplicitReprovado(c)) return false;
+      if (isExplicitAprovado(c)) return true;
       if (!isApf(c)) return false;
       return hasAnyClassificacao(c);
     });

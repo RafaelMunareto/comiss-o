@@ -776,6 +776,7 @@ app.get('/api/turmas/ordenada', async (req, res) => {
         t.inscricao,
         COALESCE(t.nome, ag.nome) AS nome,
         COALESCE(t.modalidade, ag.modalidade) AS modalidade,
+        ag.modalidade AS modalidade_classificacao,
         t.chamada,
         t.subjudice,
         t.final_fila,

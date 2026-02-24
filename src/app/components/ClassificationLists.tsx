@@ -119,6 +119,22 @@ function ListCard({ title, subtitle, candidates, classificationType, color }: Li
     }
   };
 
+  const getModalidadeLabel = (candidate: Candidate): string => {
+    const raw = ((candidate as any).modalidadeOriginal ?? candidate.modalidade ?? '').toString().trim();
+    return raw || String(candidate.modalidade ?? '');
+  };
+
+  const getModalidadeChipClass = (candidate: Candidate): string => {
+    const raw = getModalidadeLabel(candidate).toUpperCase();
+    if (raw.includes('+')) return 'bg-orange-500/20 text-orange-400';
+    if (raw.includes('AMPLA') || raw === 'AC') return 'bg-blue-500/20 text-blue-400';
+    if (raw.includes('PPP') || raw.includes('NEGRO') || raw.includes('PRET') || raw.includes('PARD')) {
+      return 'bg-purple-500/20 text-purple-400';
+    }
+    if (raw.includes('PCD') || raw.includes('DEFIC')) return 'bg-green-500/20 text-green-400';
+    return 'bg-orange-500/20 text-orange-400';
+  };
+
   return (
     <div className={`bg-zinc-950 border ${colors.border} rounded-lg p-6`}>
       <div className="flex items-center gap-2 mb-4">
@@ -140,6 +156,7 @@ function ListCard({ title, subtitle, candidates, classificationType, color }: Li
         ) : (
           candidates.map((candidate, idx) => {
             const classification = getClassification(candidate);
+            const modalidadeLabel = getModalidadeLabel(candidate);
             return (
               <div 
                 key={candidate.id}
@@ -162,16 +179,8 @@ function ListCard({ title, subtitle, candidates, classificationType, color }: Li
                     </div>
                     <div className="flex flex-wrap items-center gap-2 mt-1 text-xs text-yellow-500/60">
                       <span>{candidate.inscricao}</span>
-                      <span className={`px-2 py-0.5 rounded ${
-                        candidate.modalidade === 'Ampla' 
-                          ? 'bg-blue-500/20 text-blue-400'
-                          : candidate.modalidade === 'PPP'
-                          ? 'bg-purple-500/20 text-purple-400'
-                          : candidate.modalidade === 'PCD'
-                          ? 'bg-green-500/20 text-green-400'
-                          : 'bg-orange-500/20 text-orange-400'
-                      }`}>
-                        {candidate.modalidade}
+                      <span className={`px-2 py-0.5 rounded ${getModalidadeChipClass(candidate)}`}>
+                        {modalidadeLabel}
                       </span>
                       {classificationType !== 'geral' && (
                         <span>Geral: {candidate.classificacaoGeral}º</span>
