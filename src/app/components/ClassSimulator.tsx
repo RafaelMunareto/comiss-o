@@ -99,6 +99,15 @@ const isPPPSlotPos = (pos: number) => pos >= 3 && (pos - 3) % 5 === 0;
 // PCD: 5a chamada e, depois, a cada 20 (21a, 41a, 61a...)
 const isPCDSlotPos = (pos: number) => pos === 5 || (pos > 5 && (pos - 1) % 20 === 0);
 
+const parseModalidadeFlags = (value: any) => {
+  const mod = (value || '').toString().toUpperCase();
+  return {
+    hasAmpla: /(AMPLA|(^|[^A-Z])AC([^A-Z]|$))/.test(mod),
+    hasPPP: /(PPP|NEGRO|PRET|PARD)/.test(mod),
+    hasPCD: /(PCD|DEFIC)/.test(mod),
+  };
+};
+
 const classifyT1Bucket = (item: any, fallbackCand?: any): 'AMPLA' | 'PPP' | 'PCD' => {
   const slotMod = (item?.modalidade || '').toString().toUpperCase();
   // Para a T1 ordenada, o campo `modalidade` da lista já representa a lista/slot da chamada.
@@ -115,10 +124,10 @@ const classifyT1Bucket = (item: any, fallbackCand?: any): 'AMPLA' | 'PPP' | 'PCD
     item?.modalidade_classificacao ??
     ''
   ).toString().toUpperCase();
-  const hasAmpla = flags ? !!flags.hasAmpla : /AMPLA/.test(mod);
-  // A base histórica da T1 pode trazer rótulos como NEGRO/PRETO/PARDO em vez de "PPP".
-  const hasPPP = flags ? !!flags.hasPPP : /(PPP|NEGRO|PRET|PARD)/.test(mod);
-  const hasPCD = flags ? !!flags.hasPCD : /(PCD|DEFIC)/.test(mod);
+  const parsed = parseModalidadeFlags(mod);
+  const hasAmpla = flags ? !!flags.hasAmpla : parsed.hasAmpla;
+  const hasPPP = flags ? !!flags.hasPPP : parsed.hasPPP;
+  const hasPCD = flags ? !!flags.hasPCD : parsed.hasPCD;
 
   if (hasAmpla) return 'AMPLA';
   if (hasPPP && hasPCD) {
@@ -137,9 +146,10 @@ const classifyT1Bucket = (item: any, fallbackCand?: any): 'AMPLA' | 'PPP' | 'PCD
 const classifyCandidateBucket = (cand: any): 'AMPLA' | 'PPP' | 'PCD' => {
   const flags = cand?.__modCat || cand?.__modalidadeParsed || null;
   const mod = (cand?.modalidadeOriginal ?? cand?.modalidade ?? '').toString().toUpperCase();
-  const hasAmpla = flags ? !!flags.hasAmpla : /(AMPLA|\bAC\b)/.test(mod);
-  const hasPPP = flags ? !!flags.hasPPP : /(PPP|NEGRO|PRET|PARD)/.test(mod);
-  const hasPCD = flags ? !!flags.hasPCD : /(PCD|DEFIC)/.test(mod);
+  const parsed = parseModalidadeFlags(mod);
+  const hasAmpla = flags ? !!flags.hasAmpla : parsed.hasAmpla;
+  const hasPPP = flags ? !!flags.hasPPP : parsed.hasPPP;
+  const hasPCD = flags ? !!flags.hasPCD : parsed.hasPCD;
 
   if (hasAmpla) return 'AMPLA';
   if (hasPPP && hasPCD) {
@@ -468,6 +478,18 @@ export function ClassSimulator({
     return set;
   }, [turmaApfOrdenada]);
 
+  const turma1CompensacaoApf = useMemo(() => {
+    let extraPPP = 0;
+    let extraPCD = 0;
+    (turmaApfOrdenada || []).forEach((item: any) => {
+      if (Number(item?.subjudice ?? 0) === 1) return;
+      const flags = parseModalidadeFlags(item?.modalidade_classificacao ?? item?.modalidade);
+      if (flags.hasAmpla && flags.hasPPP) extraPPP += 1;
+      if (flags.hasAmpla && flags.hasPCD) extraPCD += 1;
+    });
+    return { extraPPP, extraPCD };
+  }, [turmaApfOrdenada]);
+
   // Formar turmas sequencialmente
   const turmasFormadas = useMemo((): TurmaFormada[] => {
     const resultado: TurmaFormada[] = [];
@@ -492,8 +514,58 @@ export function ClassSimulator({
                 return !apfExcluidos.has((c.inscricao || '').toString());
               })
           );
-          
-          const selecionados = candidatosDisponiveis.slice(0, vagasNecessarias);
+
+          let selecionados = candidatosDisponiveis.slice(0, vagasNecessarias);
+
+          if (config.id === 2 && cargo === 'Agente de Polícia Federal') {
+            const idsJaSelecionados = new Set(selecionados.map((c) => c.id));
+            const extrasBase = candidatesByCargo[cargo].filter((c: any) => {
+              if (candidatosUsados.has(c.id)) return false;
+              if (idsJaSelecionados.has(c.id)) return false;
+              if (apfExcluidos.has((c.inscricao || '').toString())) return false;
+              return true;
+            });
+
+            const rankVal = (v: any) =>
+              v !== null && v !== undefined && String(v).trim() !== '' && Number.isFinite(Number(v))
+                ? Number(v)
+                : Number.MAX_SAFE_INTEGER;
+
+            const sortByCota = (field: 'classificacaoPPP' | 'classificacaoPCD') =>
+              [...extrasBase].sort((a: any, b: any) => {
+                const av = rankVal(a[field]);
+                const bv = rankVal(b[field]);
+                if (av !== bv) return av - bv;
+                const ag = rankVal(a.classificacaoGeral);
+                const bg = rankVal(b.classificacaoGeral);
+                if (ag !== bg) return ag - bg;
+                return String(a.inscricao || '').localeCompare(String(b.inscricao || ''));
+              });
+
+            const pppPuros = sortByCota('classificacaoPPP').filter((c: any) => {
+              const f = (c as any).__modCat || { hasAmpla: false, hasPPP: false, hasPCD: false };
+              return !!f.hasPPP && !f.hasAmpla && !f.hasPCD;
+            });
+            const extrasPPP = pppPuros.slice(0, turma1CompensacaoApf.extraPPP).map((c: any) => {
+              c.__slot = 'PPP';
+              c.__extraCompensacao = true;
+              return c;
+            });
+
+            const idsExtrasPPP = new Set(extrasPPP.map((c) => c.id));
+            const pcdPuros = sortByCota('classificacaoPCD').filter((c: any) => {
+              const f = (c as any).__modCat || { hasAmpla: false, hasPPP: false, hasPCD: false };
+              return !!f.hasPCD && !f.hasAmpla && !f.hasPPP && !idsExtrasPPP.has(c.id);
+            });
+            const extrasPCD = pcdPuros.slice(0, turma1CompensacaoApf.extraPCD).map((c: any) => {
+              c.__slot = 'PCD';
+              c.__extraCompensacao = true;
+              return c;
+            });
+
+            selecionados = [...selecionados, ...extrasPPP, ...extrasPCD];
+          }
+
           selecionados.forEach(c => {
             candidatosUsados.add(c.id);
             turma.candidatos.push(c);
@@ -509,7 +581,7 @@ export function ClassSimulator({
     });
 
     return resultado;
-  }, [turmasConfig, candidatesByCargo, apfExcluidos]);
+  }, [turmasConfig, candidatesByCargo, apfExcluidos, turma1CompensacaoApf]);
 
   // Calcular candidatos restantes por cargo ANTES da turma atual
   const getCandidatosRestantesAte = (turmaId: number) => {

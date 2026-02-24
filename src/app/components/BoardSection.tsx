@@ -6,10 +6,10 @@ import { PhoneAccessGate } from '@/app/components/PhoneAccessGate';
 
 const boardMembers = [
   {
-    name: 'Vitor Matos',
+    name: 'Estêvão Silva Monteiro Lobato',
     position: 'Presidente',
     examRole: 'Agente',
-    phone: '27 99257-1688',
+    phone: '24 98154-9894',
   },
   {
     name: 'Joab Pompeu',
