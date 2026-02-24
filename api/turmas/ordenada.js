@@ -139,13 +139,10 @@ export default async function handler(req, res) {
     };
 
     for (const o of ordered) {
-      const mod = ((o.modalidade_classificacao ?? o.modalidade) || '').toString().toUpperCase();
-      const hasAmpla = mod.includes('AMPLA') || /\bAC\b/.test(mod);
-      const hasPPP = /(PPP|NEGRO|PRET|PARD)/.test(mod);
-      const hasPCD = /(PCD|DEFIC)/.test(mod);
-      if (hasAmpla) countsOrdered.ampla += 1;
-      else if (hasPPP) countsOrdered.ppp += 1;
-      else if (hasPCD) countsOrdered.pcd += 1;
+      // Na T1 ordenada, `modalidade` é a lista/slot efetivamente chamada (AMPLA/PPP/PCD).
+      const slot = (o.modalidade || '').toString().toUpperCase();
+      if (slot === 'PPP') countsOrdered.ppp += 1;
+      else if (slot === 'PCD') countsOrdered.pcd += 1;
       else countsOrdered.ampla += 1;
     }
 
@@ -168,4 +165,3 @@ export default async function handler(req, res) {
     });
   }
 }
-

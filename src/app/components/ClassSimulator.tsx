@@ -100,12 +100,19 @@ const isPPPSlotPos = (pos: number) => pos >= 3 && (pos - 3) % 5 === 0;
 const isPCDSlotPos = (pos: number) => pos === 5 || (pos > 5 && (pos - 1) % 20 === 0);
 
 const classifyT1Bucket = (item: any, fallbackCand?: any): 'AMPLA' | 'PPP' | 'PCD' => {
+  const slotMod = (item?.modalidade || '').toString().toUpperCase();
+  // Para a T1 ordenada, o campo `modalidade` da lista já representa a lista/slot da chamada.
+  if (!fallbackCand && /^(AMPLA|PPP|PCD)$/.test(slotMod)) {
+    if (slotMod === 'PPP') return 'PPP';
+    if (slotMod === 'PCD') return 'PCD';
+    return 'AMPLA';
+  }
   const flags = fallbackCand?.__modCat || fallbackCand?.__modalidadeParsed || null;
   const mod = (
     fallbackCand?.modalidadeOriginal ??
     fallbackCand?.modalidade ??
-    item?.modalidade_classificacao ??
     item?.modalidade ??
+    item?.modalidade_classificacao ??
     ''
   ).toString().toUpperCase();
   const hasAmpla = flags ? !!flags.hasAmpla : /AMPLA/.test(mod);
