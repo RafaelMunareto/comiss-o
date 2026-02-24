@@ -173,8 +173,12 @@ const baseQuery = (table) => `
       ${table === 'perito_pf' ? "(to_jsonb(src) ->> 'prova_titulos')::numeric AS prova_titulos" : 'NULL::numeric AS prova_titulos'},
       CASE
         WHEN LOWER(COALESCE(to_jsonb(src) ->> 'modalidade', '')) LIKE '%indig%' THEN 'Indigena'
-        WHEN LOWER(COALESCE(to_jsonb(src) ->> 'modalidade', '')) LIKE '%pcd%' THEN 'PCD'
-        WHEN LOWER(COALESCE(to_jsonb(src) ->> 'modalidade', '')) LIKE '%ppp%' THEN 'PPP'
+        WHEN LOWER(COALESCE(to_jsonb(src) ->> 'modalidade', '')) LIKE '%pcd%'
+          OR LOWER(COALESCE(to_jsonb(src) ->> 'modalidade', '')) LIKE '%defic%' THEN 'PCD'
+        WHEN LOWER(COALESCE(to_jsonb(src) ->> 'modalidade', '')) LIKE '%ppp%'
+          OR LOWER(COALESCE(to_jsonb(src) ->> 'modalidade', '')) LIKE '%negro%'
+          OR LOWER(COALESCE(to_jsonb(src) ->> 'modalidade', '')) LIKE '%pret%'
+          OR LOWER(COALESCE(to_jsonb(src) ->> 'modalidade', '')) LIKE '%pard%' THEN 'PPP'
         ELSE 'Ampla'
       END AS modalidade_base
     FROM ${table} src
@@ -212,8 +216,8 @@ const baseQuery = (table) => `
 const normalizeModalidade = (value) => {
   const normalized = (value || '').toLowerCase();
   if (normalized.includes('indig')) return 'Indigena';
-  if (normalized.includes('ppp')) return 'PPP';
-  if (normalized.includes('pcd')) return 'PCD';
+  if (normalized.includes('ppp') || normalized.includes('negro') || normalized.includes('pret') || normalized.includes('pard')) return 'PPP';
+  if (normalized.includes('pcd') || normalized.includes('defic')) return 'PCD';
   return 'Ampla';
 };
 
@@ -235,9 +239,9 @@ const parseModalidade = (value) => {
   const parts = normalized.split(/[+/]/).map((p) => p.trim()).filter(Boolean);
   const set = new Set(parts);
   return {
-    hasAmpla: set.has('AMPLA'),
-    hasPPP: set.has('PPP'),
-    hasPCD: set.has('PCD'),
+    hasAmpla: set.has('AMPLA') || set.has('AC'),
+    hasPPP: set.has('PPP') || set.has('NEGRO') || set.has('PRETO') || set.has('PRETA') || set.has('PARDO') || set.has('PARDA'),
+    hasPCD: set.has('PCD') || set.has('DEFICIENTE') || set.has('DEFICIENCIA'),
   };
 };
 
@@ -257,8 +261,8 @@ const mapCargo = (table, area) => {
 };
 
 const hasAmpla = (mod) => /ampla/i.test(mod || '');
-const hasPPP = (mod) => /ppp/i.test(mod || '');
-const hasPCD = (mod) => /pcd/i.test(mod || '');
+const hasPPP = (mod) => /(ppp|negro|pret|pard)/i.test(mod || '');
+const hasPCD = (mod) => /(pcd|defic)/i.test(mod || '');
 
 // Normaliza nome de área de Perito para padrão "Área X"
 const normalizeArea = (area) => {
@@ -390,9 +394,9 @@ const mapRow = (row, config) => {
   const modalidadeBase = normalizeModalidade(row.modalidade);
   const areaNormalized = config.table === 'perito_pf' ? normalizeArea(row.area) : row.area;
   const rawModalidade = row.modalidade || '';
-  const hasAmpla = /ampla/i.test(rawModalidade);
-  const hasPPP = /ppp/i.test(rawModalidade);
-  const hasPCD = /pcd/i.test(rawModalidade);
+  const hasAmpla = /(ampla|\bac\b)/i.test(rawModalidade);
+  const hasPPP = /(ppp|negro|pret|pard)/i.test(rawModalidade);
+  const hasPCD = /(pcd|defic)/i.test(rawModalidade);
   const heteroVal = flagVal(row.hetero);
   const hasPPPComHetero = hasPPP && Number(heteroVal) === 1;
 
@@ -729,6 +733,7 @@ app.get('/api/turmas', async (req, res) => {
         t.inscricao,
         COALESCE(t.nome, ag.nome) AS nome,
         COALESCE(t.modalidade, ag.modalidade) AS modalidade,
+        ag.modalidade AS modalidade_classificacao,
         t.chamada,
         t.subjudice,
         t.final_fila,
@@ -819,6 +824,7 @@ app.get('/api/turmas/ordenada', async (req, res) => {
         inscricao: r.inscricao != null ? r.inscricao.toString() : '',
         nome: r.nome,
         modalidade: r.modalidade,
+        modalidade_classificacao: r.modalidade_classificacao,
         subjudice: isSub,
         classificacao_ampla: parseNum(r.classificacao_ampla),
         classificacao_ppp: parseNum(r.classificacao_ppp),
@@ -898,9 +904,14 @@ app.get('/api/turmas/ordenada', async (req, res) => {
     // Contagens finais baseadas na lista ordenada (não inclui subjudice nas modalidades)
     const countsOrdered = { ampla: 0, ppp: 0, pcd: 0, subjudice: Array.from(subMap.values()).filter(Boolean).length };
     ordered.forEach((o) => {
-      const mod = (o.modalidade || '').toString().toUpperCase();
-      if (mod.includes('PCD')) countsOrdered.pcd += 1;
-      else if (mod.includes('PPP')) countsOrdered.ppp += 1;
+      const mod = ((o.modalidade_classificacao ?? o.modalidade) || '').toString().toUpperCase();
+      const hasAmpla = mod.includes('AMPLA');
+      const hasPPP = mod.includes('PPP');
+      const hasPCD = mod.includes('PCD');
+      // Para totalizador: combos com AMPLA contam como ampla (PPP+AMPLA, PCD+AMPLA, etc.)
+      if (hasAmpla) countsOrdered.ampla += 1;
+      else if (hasPPP) countsOrdered.ppp += 1;
+      else if (hasPCD) countsOrdered.pcd += 1;
       else countsOrdered.ampla += 1;
     });
 

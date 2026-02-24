@@ -160,7 +160,18 @@ export default function App() {
   }, [page, isAuthenticated]);
 
   const approvedCandidates = useMemo(() => {
-    return candidates.filter((c) => c.situacaoFinal === 'Aprovado');
+    // O simulador não pode depender só de `situacaoFinal`, porque em alguns registros
+    // a API local marca "Reprovado" apesar de o candidato já vir com classificação oficial.
+    // Isso derrubava o APF de 1079 para 1074 no simulador.
+    return candidates.filter((c: any) => {
+      if (c.situacaoFinal === 'Aprovado') return true;
+      return (
+        c.classificacaoGeral !== null && c.classificacaoGeral !== undefined ||
+        c.classificacaoAmpla !== null && c.classificacaoAmpla !== undefined ||
+        c.classificacaoPPP !== null && c.classificacaoPPP !== undefined ||
+        c.classificacaoPCD !== null && c.classificacaoPCD !== undefined
+      );
+    });
   }, [candidates]);
 
   const handleLogout = () => {

@@ -64,6 +64,55 @@ const CARGO_LABEL: Record<Cargo, string> = {
   'Papiloscopista Policial Federal': 'PPF'
 };
 
+// Referência dos totais de classificação do APF (produção), usada para o totalizador do simulador.
+// O backend local nem sempre retorna a base completa (alguns ambientes já vêm com T1 abatida).
+const APF_CLASSIFICACAO_BASE = {
+  total: 1709,
+  ampla: 1275,
+  ppp: 376,
+  pcd: 64,
+};
+
+// T1 (APF) é histórica/fixa. Para o totalizador do topo, usamos os números auditados
+// da classificação (sem subjudice) para evitar variação do endpoint local.
+const APF_T1_BASE = {
+  total: 630,
+  ampla: 405,
+  ppp: 192,
+  pcd: 33,
+};
+
+const isPPPSlotPos = (pos: number) => pos >= 3 && (pos - 3) % 5 === 0;
+const isPCDSlotPos = (pos: number) => pos >= 5 && (pos - 5) % 20 === 0;
+
+const classifyT1Bucket = (item: any, fallbackCand?: any): 'AMPLA' | 'PPP' | 'PCD' => {
+  const flags = fallbackCand?.__modCat || fallbackCand?.__modalidadeParsed || null;
+  const mod = (
+    fallbackCand?.modalidadeOriginal ??
+    fallbackCand?.modalidade ??
+    item?.modalidade_classificacao ??
+    item?.modalidade ??
+    ''
+  ).toString().toUpperCase();
+  const hasAmpla = flags ? !!flags.hasAmpla : /AMPLA/.test(mod);
+  // A base histórica da T1 pode trazer rótulos como NEGRO/PRETO/PARDO em vez de "PPP".
+  const hasPPP = flags ? !!flags.hasPPP : /(PPP|NEGRO|PRET|PARD)/.test(mod);
+  const hasPCD = flags ? !!flags.hasPCD : /(PCD|DEFIC)/.test(mod);
+
+  if (hasAmpla) return 'AMPLA';
+  if (hasPPP && hasPCD) {
+    const posNum = Number(item?.posicao);
+    if (Number.isFinite(posNum)) {
+      if (isPCDSlotPos(posNum)) return 'PCD';
+      if (isPPPSlotPos(posNum)) return 'PPP';
+    }
+    return 'PPP';
+  }
+  if (hasPPP) return 'PPP';
+  if (hasPCD) return 'PCD';
+  return 'AMPLA';
+};
+
 class AlternatingCaller {
   private ampla: Candidate[] = [];
   private ppp: Candidate[] = [];
@@ -78,8 +127,7 @@ class AlternatingCaller {
       const flags = flagsOrDefault(c);
       const hasP = !!flags.hasPPP;
       const hasD = !!flags.hasPCD;
-      // Todos concorrem também na Ampla
-      this.ampla.push(c);
+      if (flags.hasAmpla || (!hasP && !hasD)) this.ampla.push(c);
       if (hasP) this.ppp.push(c);
       if (hasD) this.pcd.push(c);
     });
@@ -169,6 +217,7 @@ export function ClassSimulator({
   const [turmaPages, setTurmaPages] = useState<Record<number, number>>({});
   const [turmaPageSizes, setTurmaPageSizes] = useState<Record<number, number>>({});
   const [turmaSearch, setTurmaSearch] = useState<Record<number, string>>({});
+  const [turmaSort, setTurmaSort] = useState<Record<number, { field: 'pos' | 'inscricao' | 'nome' | 'nota' | 'cargo' | 'modalidade'; dir: 'asc' | 'desc' }>>({});
   const [turmasConfig, setTurmasConfig] = useState<TurmaConfig[]>([
     {
       id: 1,
@@ -190,22 +239,19 @@ export function ClassSimulator({
     const subjudiceByCargo: Record<Cargo, number> = {} as Record<Cargo, number>;
 
     const parseFlags = (c: any) => {
-    const flags = { hasAmpla: false, hasPPP: false, hasPCD: false };
+      const flags = { hasAmpla: false, hasPPP: false, hasPCD: false };
       // Prioridade: campos de classificação específicos
-      const classGeralNum = Number(c.classificacaoGeral);
-      const classAmplaNum = Number(c.classificacaoAmpla);
-      const classPPPNum = Number(c.classificacaoPPP);
-      const classPCDNum = Number(c.classificacaoPCD);
+      const hasNum = (v: any) => v !== null && v !== undefined && Number.isFinite(Number(v));
 
-      if (Number.isFinite(classPPPNum)) flags.hasPPP = true;
-      if (Number.isFinite(classPCDNum)) flags.hasPCD = true;
-      if (Number.isFinite(classGeralNum) || Number.isFinite(classAmplaNum)) flags.hasAmpla = true;
+      if (hasNum(c.classificacaoPPP)) flags.hasPPP = true;
+      if (hasNum(c.classificacaoPCD)) flags.hasPCD = true;
+      if (hasNum(c.classificacaoAmpla)) flags.hasAmpla = true;
 
-      // Fallback pela modalidade
+      // Fallback pela modalidade (quando os campos não vierem completos)
       const modStr = ((c.modalidadeOriginal ?? c.modalidade) || '').toString().toUpperCase();
-      if (/PCD/.test(modStr)) flags.hasPCD = true;
-      if (/PPP/.test(modStr)) flags.hasPPP = true;
-      if (/AMPLA/.test(modStr)) flags.hasAmpla = true;
+      if (/(PCD|DEFIC)/.test(modStr)) flags.hasPCD = true;
+      if (/(PPP|NEGRO|PRET|PARD)/.test(modStr)) flags.hasPPP = true;
+      if (/(AMPLA|(^|[^A-Z])AC([^A-Z]|$))/.test(modStr)) flags.hasAmpla = true;
 
       // Se ainda nada marcado, cai em Ampla por padrão
       if (!flags.hasAmpla && !flags.hasPPP && !flags.hasPCD) flags.hasAmpla = true;
@@ -351,7 +397,7 @@ export function ClassSimulator({
       }
       remov.totalNonSub += 1;
       if (flags.hasAmpla) remov.ampla += 1;
-      else if (flags.hasPPP && flags.hasPCD) remov.ppp += 1; // flex vai primeiro em PPP
+      else if (flags.hasPPP && flags.hasPCD) remov.ppp += 1;
       else if (flags.hasPPP) remov.ppp += 1;
       else if (flags.hasPCD) remov.pcd += 1;
       else remov.ampla += 1;
@@ -414,13 +460,22 @@ export function ClassSimulator({
   // Calcular candidatos restantes por cargo ANTES da turma atual
   const getCandidatosRestantesAte = (turmaId: number) => {
     const usados = new Set<number>();
+    let usadosApfSimulados = 0;
     
     turmasFormadas.slice(0, turmaId - 1).forEach(turma => {
-      turma.candidatos.forEach(c => usados.add(c.id));
+      turma.candidatos.forEach(c => {
+        usados.add(c.id);
+        if (c.cargo === 'Agente de Polícia Federal') usadosApfSimulados += 1;
+      });
     });
 
     const restantes: Record<Cargo, number> = {} as Record<Cargo, number>;
     CARGOS_DISPONIVEIS.forEach(cargo => {
+      if (cargo === 'Agente de Polícia Federal') {
+        // Mantém o card de configuração alinhado com o totalizador do topo (base da classificação - T1 fixa).
+        restantes[cargo] = Math.max(0, (APF_CLASSIFICACAO_BASE.total - APF_T1_BASE.total) - usadosApfSimulados);
+        return;
+      }
       restantes[cargo] = candidatesByCargo[cargo]
         .filter(c => {
           if (cargo === 'Agente de Polícia Federal' && apfExcluidos.has((c.inscricao || '').toString())) {
@@ -437,13 +492,21 @@ export function ClassSimulator({
   // Calcular candidatos restantes por cargo
   const candidatosRestantes = useMemo(() => {
     const usados = new Set<number>();
+    let usadosApfSimulados = 0;
     
     turmasFormadas.forEach(turma => {
-      turma.candidatos.forEach(c => usados.add(c.id));
+      turma.candidatos.forEach(c => {
+        usados.add(c.id);
+        if (c.cargo === 'Agente de Polícia Federal') usadosApfSimulados += 1;
+      });
     });
 
     const restantes: Record<Cargo, number> = {} as Record<Cargo, number>;
     CARGOS_DISPONIVEIS.forEach(cargo => {
+      if (cargo === 'Agente de Polícia Federal') {
+        restantes[cargo] = Math.max(0, (APF_CLASSIFICACAO_BASE.total - APF_T1_BASE.total) - usadosApfSimulados);
+        return;
+      }
       restantes[cargo] = candidatesByCargo[cargo]
         .filter(c => {
           if (cargo === 'Agente de Polícia Federal' && apfExcluidos.has((c.inscricao || '').toString())) {
@@ -467,10 +530,12 @@ export function ClassSimulator({
     const calcFromOrdenada = () => {
       const counts = { ampla: 0, ppp: 0, pcd: 0, subjudice: 0 } as any;
       (turmaApfOrdenada || []).forEach((item: any) => {
-        const mod = (item.modalidade || '').toString().toUpperCase();
         if (item.subjudice) counts.subjudice += 1;
-        if (mod.includes('PCD')) counts.pcd += 1;
-        else if (mod.includes('PPP')) counts.ppp += 1;
+        // Conta exatamente pela mesma base da tabela da T1 (turmaApfOrdenada),
+        // para o resumo "APF — ..." bater com o que está visível.
+        const bucket = classifyT1Bucket(item);
+        if (bucket === 'PPP') counts.ppp += 1;
+        else if (bucket === 'PCD') counts.pcd += 1;
         else counts.ampla += 1;
       });
       return counts;
@@ -485,9 +550,10 @@ export function ClassSimulator({
     if (hasApi) {
       const base = calcFromOrdenada();
       return {
-        ampla: apiCont.ampla !== undefined ? toNum(apiCont.ampla) : base.ampla,
-        ppp: apiCont.ppp !== undefined ? toNum(apiCont.ppp) : base.ppp,
-        pcd: apiCont.pcd !== undefined ? toNum(apiCont.pcd) : base.pcd,
+        // Modalidades recalculadas localmente para evitar divergência de regra de combos na API.
+        ampla: base.ampla,
+        ppp: base.ppp,
+        pcd: base.pcd,
         subjudice: apiCont.subjudice !== undefined ? toNum(apiCont.subjudice) : base.subjudice,
       };
     }
@@ -537,12 +603,11 @@ export function ClassSimulator({
       porCargo[cargo] = candidatesByCargo[cargo].length;
       modalidades[cargo] = { ampla: 0, ppp: 0, pcd: 0, subjudice: subjudiceByCargo[cargo] || 0 };
       candidatesByCargo[cargo].forEach((cand) => {
-        const flags = (cand as any).__modCat || { hasAmpla: true, hasPPP: false, hasPCD: false };
-        if (flags.hasAmpla) modalidades[cargo].ampla += 1;
-        else if (flags.hasPPP && flags.hasPCD) modalidades[cargo].ppp += 1; // flex conta como PPP na base
-        else if (flags.hasPPP) modalidades[cargo].ppp += 1;
-        else if (flags.hasPCD) modalidades[cargo].pcd += 1;
-        else modalidades[cargo].ampla += 1;
+        // Totalizadores do topo devem refletir a tabela de classificação (listas),
+        // então contamos diretamente pelas classificações retornadas pela API.
+        if (cand.classificacaoAmpla !== null && cand.classificacaoAmpla !== undefined) modalidades[cargo].ampla += 1;
+        if (cand.classificacaoPPP !== null && cand.classificacaoPPP !== undefined) modalidades[cargo].ppp += 1;
+        if (cand.classificacaoPCD !== null && cand.classificacaoPCD !== undefined) modalidades[cargo].pcd += 1;
       });
     });
     return { porCargo, modalidades };
@@ -574,6 +639,45 @@ export function ClassSimulator({
 
     return { porCargo, modalidades };
   }, [turmasFormadas]);
+
+  // Resumo APF por turma simulada (T2+), com consumo exclusivo sequencial:
+  // cap de PPP/PCD conforme saldo após T1, e o restante da turma conta como Ampla.
+  const apfResumoPorTurma = useMemo(() => {
+    const out: Record<number, { ampla: number; ppp: number; pcd: number; sj: number }> = {};
+    let remPPP = Math.max(0, APF_CLASSIFICACAO_BASE.ppp - (turma1Contagens?.ppp ?? APF_T1_BASE.ppp));
+    let remPCD = Math.max(0, APF_CLASSIFICACAO_BASE.pcd - (turma1Contagens?.pcd ?? APF_T1_BASE.pcd));
+
+    turmasFormadas
+      .filter((t) => t.config.id !== 1)
+      .forEach((t) => {
+        const apfList = t.porCargo['Agente de Polícia Federal'] || [];
+        const raw = apfList.reduce(
+          (acc, c) => {
+            if (c.subjudice) {
+              acc.sj += 1;
+              return acc;
+            }
+            const slot = (c as any).__slot || 'AMPLA';
+            if (slot === 'PCD') acc.pcd += 1;
+            else if (slot === 'PPP') acc.ppp += 1;
+            else acc.ampla += 1;
+            return acc;
+          },
+          { ampla: 0, ppp: 0, pcd: 0, sj: 0 }
+        );
+
+        const ppp = Math.min(raw.ppp, remPPP);
+        const pcd = Math.min(raw.pcd, remPCD);
+        const ampla = Math.max(0, apfList.length - ppp - pcd - raw.sj);
+
+        out[t.config.id] = { ampla, ppp, pcd, sj: raw.sj };
+
+        remPPP = Math.max(0, remPPP - ppp);
+        remPCD = Math.max(0, remPCD - pcd);
+      });
+
+    return out;
+  }, [turmasFormadas, turma1Contagens]);
 
   // Paginação da T1
   useEffect(() => {
@@ -614,31 +718,51 @@ export function ClassSimulator({
           {CARGOS_DISPONIVEIS.map(cargo => {
             const totalRaw = stats.porCargo[cargo];
             const sim = simSelecionados.porCargo[cargo] || 0;
+            const alreadyWithoutT1 = cargo === 'Agente de Polícia Federal' && totalRaw < 1600; // dataset já veio sem T1
+            const isApf = cargo === 'Agente de Polícia Federal';
+            const t1BaseTotal = isApf ? APF_T1_BASE.total : (turmaApfResumo?.preenchidas ?? apfRemocoes.totalNonSub);
+            const t1Ampla = isApf ? (turma1Contagens?.ampla ?? APF_T1_BASE.ampla) : (turma1Contagens?.ampla ?? apfRemocoes.ampla);
+            const t1PPP = isApf ? (turma1Contagens?.ppp ?? APF_T1_BASE.ppp) : (turma1Contagens?.ppp ?? apfRemocoes.ppp);
+            const t1PCD = isApf ? (turma1Contagens?.pcd ?? APF_T1_BASE.pcd) : (turma1Contagens?.pcd ?? apfRemocoes.pcd);
 
-            const baseTotal = cargo === 'Agente de Polícia Federal'
-              ? Math.max(0, totalRaw - apfRemocoes.totalNonSub)
+            const baseTotal = isApf
+              ? Math.max(0, APF_CLASSIFICACAO_BASE.total - t1BaseTotal)
               : totalRaw;
 
-            const usados = sim;
+            const usadosTotal = sim;
             const total = baseTotal;
-            const restantesEfetivos = Math.max(0, baseTotal - usados);
+            const restantesEfetivos = Math.max(0, baseTotal - usadosTotal);
 
             // Abate por modalidade usando os selecionados reais
-            const baseAmpla = cargo === 'Agente de Polícia Federal'
-              ? Math.max(0, stats.modalidades[cargo].ampla - apfRemocoes.ampla)
+            const baseAmpla = isApf
+              ? Math.max(0, APF_CLASSIFICACAO_BASE.ampla - t1Ampla)
               : stats.modalidades[cargo].ampla;
-            const basePPP = cargo === 'Agente de Polícia Federal'
-              ? Math.max(0, stats.modalidades[cargo].ppp - apfRemocoes.ppp)
+            const basePPP = isApf
+              ? Math.max(0, APF_CLASSIFICACAO_BASE.ppp - t1PPP)
               : stats.modalidades[cargo].ppp;
-            const basePCD = cargo === 'Agente de Polícia Federal'
-              ? Math.max(0, stats.modalidades[cargo].pcd - apfRemocoes.pcd)
+            const basePCD = isApf
+              ? Math.max(0, APF_CLASSIFICACAO_BASE.pcd - t1PCD)
               : stats.modalidades[cargo].pcd;
 
-            const selAmpla = Math.min(simSelecionados.modalidades[cargo].ampla, baseAmpla);
-            const selPPP = Math.min(simSelecionados.modalidades[cargo].ppp, basePPP);
-            const selPCD = Math.min(simSelecionados.modalidades[cargo].pcd, basePCD);
+            const simAmpla = simSelecionados.modalidades[cargo].ampla;
+            const simPPP = simSelecionados.modalidades[cargo].ppp;
+            const simPCD = simSelecionados.modalidades[cargo].pcd;
 
-            const amplaTotal = baseAmpla;
+            let selPPP = Math.min(simPPP, basePPP);
+            let selPCD = Math.min(simPCD, basePCD);
+            let selAmpla: number;
+
+            if (isApf) {
+              // Para o APF, as vagas são exclusivas no total: distribuímos o total usado,
+              // priorizando PPP e PCD dentro dos limites e o restante vira Ampla.
+              const sobraParaAmpla = Math.max(0, baseTotal - selPPP - selPCD);
+              const usadosRestantes = Math.max(0, usadosTotal - selPPP - selPCD);
+              selAmpla = Math.min(usadosRestantes, sobraParaAmpla);
+            } else {
+              selAmpla = Math.min(simAmpla, baseAmpla);
+            }
+
+            const amplaTotal = isApf ? Math.max(0, baseTotal - basePPP - basePCD) : baseAmpla;
             const pppTotal = basePPP;
             const pcdTotal = basePCD;
 
@@ -655,7 +779,7 @@ export function ClassSimulator({
                 <p className="text-[11px] text-yellow-500/90 font-bold mb-1 tracking-tight uppercase">{CARGO_LABEL[cargo]}</p>
                 <p className="text-xl font-extrabold text-yellow-400 leading-tight">{restantesEfetivos}</p>
                 <p className="text-[11px] text-yellow-500/80 leading-tight font-semibold">
-                  de {total}{usados > 0 && ` (${usados} alocados)`}
+                  de {total}{usadosTotal > 0 && ` (${usadosTotal} alocados)`}
                 </p>
                 <div className="mt-2 space-y-0.5">
                   <div className={badgeCls}>Ampla: {amplaDisp.toLocaleString('pt-BR')}/{amplaTotal.toLocaleString('pt-BR')} {selAmpla > 0 && `(aloc ${selAmpla})`}</div>
@@ -791,8 +915,9 @@ export function ClassSimulator({
                           <input
                             type="number"
                             min="0"
-                            value={turma.vagasPorCargo[cargo]}
+                            value={turma.vagasPorCargo[cargo] === 0 ? '' : turma.vagasPorCargo[cargo]}
                             onChange={(e) => updateVagasCargo(turma.id, cargo, parseInt(e.target.value) || 0)}
+                            onFocus={(e) => e.currentTarget.select()}
                             className={`w-full px-2 py-1 bg-black border rounded text-sm focus:outline-none focus:ring-2 ${
                               excedeu
                                 ? 'border-red-600 text-red-400 focus:ring-red-500'
@@ -886,11 +1011,13 @@ export function ClassSimulator({
                           <th className="px-2 py-1 text-left font-semibold text-yellow-400">Nome</th>
                           <th className="px-2 py-1 text-right font-semibold text-yellow-400">Nota Final</th>
                           <th className="px-2 py-1 text-center font-semibold text-yellow-400">Modalidade</th>
+                          <th className="px-2 py-1 text-center font-semibold text-yellow-400">Conta em</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-yellow-600/20">
                         {pagedTurmaApf.map((cand: any) => {
-                          const mod = (cand.modalidade || '').toString();
+                          const mod = ((cand.modalidade_classificacao ?? cand.modalidade) || '').toString();
+                          const bucket = cand.subjudice ? 'SJ' : classifyT1Bucket(cand);
                           return (
                             <tr key={`${cand.inscricao}-${cand.posicao}`} className="hover:bg-yellow-400/5 transition-colors">
                               <td className="px-2 py-1 text-yellow-300 font-semibold">{cand.posicao}</td>
@@ -906,6 +1033,19 @@ export function ClassSimulator({
                                     : 'bg-blue-500/20 text-blue-300 border border-blue-500/30'
                                 }`}>
                                   {mod || 'Ampla'}
+                                </span>
+                              </td>
+                              <td className="px-2 py-1 text-center">
+                                <span className={`inline-flex px-2 py-0.5 rounded text-[10px] font-semibold ${
+                                  bucket === 'SJ'
+                                    ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
+                                    : bucket === 'PCD'
+                                    ? 'bg-green-500/20 text-green-300 border border-green-500/30'
+                                    : bucket === 'PPP'
+                                    ? 'bg-purple-500/20 text-purple-300 border border-purple-500/30'
+                                    : 'bg-blue-500/20 text-blue-300 border border-blue-500/30'
+                                }`}>
+                                  {bucket}
                                 </span>
                               </td>
                             </tr>
@@ -958,21 +1098,8 @@ export function ClassSimulator({
           const page = turmaPages[turma.config.id] || 1;
           const pageSize = turmaPageSizes[turma.config.id] || 10;
           const search = turmaSearch[turma.config.id] || '';
-          const apfList = turma.porCargo['Agente de Polícia Federal'] || [];
-          const apfCounts = apfList.reduce(
-            (acc, c) => {
-              if (c.subjudice) {
-                acc.sj += 1;
-                return acc;
-              }
-              const slot = (c as any).__slot || 'AMPLA';
-              if (slot === 'PCD') acc.pcd += 1;
-              else if (slot === 'PPP') acc.ppp += 1;
-              else acc.ampla += 1;
-              return acc;
-            },
-            { ampla: 0, ppp: 0, pcd: 0, sj: 0 }
-          );
+          const sort = turmaSort[turma.config.id] || { field: 'pos', dir: 'asc' as const };
+          const apfCounts = apfResumoPorTurma[turma.config.id] || { ampla: 0, ppp: 0, pcd: 0, sj: 0 };
           const term = search.trim().toLowerCase();
           const filtered = orderByAlternancia(
             (turma.candidatos || []).filter((c) => {
@@ -980,10 +1107,54 @@ export function ClassSimulator({
               return c.nome.toLowerCase().includes(term) || (c.inscricao || '').toString().includes(term);
             })
           );
+
+          const sorted = filtered
+            .map((c, idx) => ({ c, idx }))
+            .sort((a, b) => {
+              const dir = sort.dir === 'asc' ? 1 : -1;
+              const slotLabel = (cand: any) => {
+                const slot = cand.__slot || 'AMPLA';
+                return slot === 'PCD' ? 'PCD' : slot === 'PPP' ? 'PPP' : 'AMPLA';
+              };
+              const val = (field: typeof sort.field, obj: typeof a) => {
+                switch (field) {
+                  case 'pos':
+                    return obj.idx;
+                  case 'inscricao':
+                    return (obj.c.inscricao || '').toString();
+                  case 'nome':
+                    return (obj.c.nome || '').toString().toLowerCase();
+                  case 'nota':
+                    return Number((obj.c as any).nota_total ?? obj.c.notaTotal ?? -Infinity);
+                  case 'cargo':
+                    return CARGO_LABEL[obj.c.cargo] || obj.c.cargo;
+                  case 'modalidade':
+                    return slotLabel(obj.c);
+                  default:
+                    return obj.idx;
+                }
+              };
+              const va = val(sort.field, a);
+              const vb = val(sort.field, b);
+              if (va === vb) return a.idx - b.idx;
+              if (typeof va === 'number' && typeof vb === 'number') return dir * (va - vb);
+              return dir * String(va).localeCompare(String(vb));
+            })
+            .map((x) => x.c);
+
           const start = (page - 1) * pageSize;
           const end = start + pageSize;
-          const paged = filtered.slice(start, end);
-          const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+          const paged = sorted.slice(start, end);
+          const totalPages = Math.max(1, Math.ceil(sorted.length / pageSize));
+
+          const toggleSort = (field: typeof sort.field) => {
+            setTurmaSort((prev) => {
+              const cur = prev[turma.config.id] || { field: 'pos', dir: 'asc' as const };
+              const dir = cur.field === field && cur.dir === 'asc' ? 'desc' : 'asc';
+              return { ...prev, [turma.config.id]: { field, dir } };
+            });
+            setTurmaPages((p) => ({ ...p, [turma.config.id]: 1 }));
+          };
 
           return (
             <div key={turma.config.id} className="bg-zinc-950 border border-yellow-600 rounded-lg p-6">
@@ -1054,12 +1225,30 @@ export function ClassSimulator({
                   <table className="w-full text-[11px]">
                     <thead className="bg-yellow-400/10 border-b border-yellow-600/30">
                       <tr>
-                        <th className="px-2 py-1 text-left font-semibold text-yellow-400">Colocação</th>
-                        <th className="px-2 py-1 text-left font-semibold text-yellow-400">Inscrição</th>
-                        <th className="px-2 py-1 text-left font-semibold text-yellow-400">Nome</th>
-                        <th className="px-2 py-1 text-right font-semibold text-yellow-400">Nota Final</th>
-                        <th className="px-2 py-1 text-left font-semibold text-yellow-400">Cargo</th>
-                        <th className="px-2 py-1 text-center font-semibold text-yellow-400">Modalidade</th>
+                        {[
+                          { key: 'pos', label: 'Colocação', align: 'text-left' },
+                          { key: 'inscricao', label: 'Inscrição', align: 'text-left' },
+                          { key: 'nome', label: 'Nome', align: 'text-left' },
+                          { key: 'nota', label: 'Nota Final', align: 'text-right' },
+                          { key: 'cargo', label: 'Cargo', align: 'text-left' },
+                          { key: 'modalidade', label: 'Modalidade', align: 'text-center' },
+                        ].map((col) => {
+                          const isActive = sort.field === col.key;
+                          const dirArrow = isActive ? (sort.dir === 'asc' ? '↑' : '↓') : '';
+                          const alignClass = col.align;
+                          return (
+                            <th
+                              key={col.key}
+                              className={`px-2 py-1 font-semibold text-yellow-400 cursor-pointer select-none ${alignClass}`}
+                              onClick={() => toggleSort(col.key as any)}
+                            >
+                              <span className="inline-flex items-center gap-1">
+                                {col.label}
+                                <span className="text-yellow-500/70 text-[10px]">{dirArrow}</span>
+                              </span>
+                            </th>
+                          );
+                        })}
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-yellow-600/20">
