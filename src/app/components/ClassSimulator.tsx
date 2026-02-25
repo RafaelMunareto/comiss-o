@@ -110,6 +110,10 @@ const parseModalidadeFlags = (value: any) => {
 
 const classifyT1Bucket = (item: any, fallbackCand?: any): 'AMPLA' | 'PPP' | 'PCD' => {
   const slotMod = (item?.modalidade || '').toString().toUpperCase();
+  const contaEm = (item?.conta_em || item?.contaEm || '').toString().toUpperCase();
+  if (contaEm === 'PPP') return 'PPP';
+  if (contaEm === 'PCD') return 'PCD';
+  if (contaEm === 'AMPLA' || contaEm === 'AC') return 'AMPLA';
   // Para a T1 ordenada, o campo `modalidade` da lista já representa a lista/slot da chamada.
   if (!fallbackCand && /^(AMPLA|PPP|PCD)$/.test(slotMod)) {
     if (slotMod === 'PPP') return 'PPP';
@@ -129,13 +133,16 @@ const classifyT1Bucket = (item: any, fallbackCand?: any): 'AMPLA' | 'PPP' | 'PCD
   const hasPPP = flags ? !!flags.hasPPP : parsed.hasPPP;
   const hasPCD = flags ? !!flags.hasPCD : parsed.hasPCD;
 
+  const posNum = Number(item?.posicao);
+  if (Number.isFinite(posNum)) {
+    // Quando a API local traz `modalidade` como a classificação original (ex.: PPP+AMPLA),
+    // o slot histórico da T1 precisa ser inferido pela posição de chamada.
+    if (isPCDSlotPos(posNum) && hasPCD) return 'PCD';
+    if (isPPPSlotPos(posNum) && hasPPP) return 'PPP';
+  }
+
   if (hasAmpla) return 'AMPLA';
   if (hasPPP && hasPCD) {
-    const posNum = Number(item?.posicao);
-    if (Number.isFinite(posNum)) {
-      if (isPCDSlotPos(posNum)) return 'PCD';
-      if (isPPPSlotPos(posNum)) return 'PPP';
-    }
     return 'PPP';
   }
   if (hasPPP) return 'PPP';
@@ -173,20 +180,88 @@ const classifyCandidateBucket = (cand: any): 'AMPLA' | 'PPP' | 'PCD' => {
   return 'AMPLA';
 };
 
-const countApfComboCompensacao = (lista: any[]) => {
+const toValidRank = (v: any): number | null => {
+  if (v === null || v === undefined) return null;
+  const s = String(v).trim();
+  if (!s) return null;
+  const n = Number(s);
+  if (!Number.isFinite(n)) return null;
+  if (n >= Number.MAX_SAFE_INTEGER) return null;
+  return n;
+};
+
+const toNotaFinal = (cand: any): number | null => {
+  const raw = cand?.nota_total ?? cand?.notaTotal;
+  if (raw === null || raw === undefined || String(raw).trim() === '') return null;
+  const n = Number(raw);
+  return Number.isFinite(n) ? n : null;
+};
+
+const countComboCompensacaoByNextAmplaCut = (listaAnterior: any[], listaAtualBase: any[]) => {
+  const atualBase = (listaAtualBase || []).filter((c: any) => Number(c?.subjudice ?? 0) !== 1);
+  const amplaBase = atualBase.filter((c: any) => getSlotLabel(c) === 'AMPLA');
+  if (amplaBase.length === 0) return { extraPPP: 0, extraPCD: 0 };
+
+  const anteriores = (listaAnterior || []).filter((c: any) => Number(c?.subjudice ?? 0) !== 1);
+
+  const elegiveisPPP = anteriores.filter((c: any) => {
+    const flags = (c as any).__modCat || parseModalidadeFlags((c as any).modalidadeOriginal ?? (c as any).modalidade);
+    return flags.hasAmpla && flags.hasPPP && getSlotLabel(c) === 'PPP';
+  });
+
+  const elegiveisPCD = anteriores.filter((c: any) => {
+    const flags = (c as any).__modCat || parseModalidadeFlags((c as any).modalidadeOriginal ?? (c as any).modalidade);
+    return flags.hasAmpla && flags.hasPCD && getSlotLabel(c) === 'PCD';
+  });
+
+  const entrouNoCorte = (cand: any, cutoffCand: any) => {
+    const cutoffNota = toNotaFinal(cutoffCand);
+    const nota = toNotaFinal(cand);
+    if (cutoffNota !== null && nota !== null) return nota >= cutoffNota;
+
+    const cutoffRankAmpla =
+      toValidRank((cutoffCand as any)?.classificacaoAmpla) ??
+      toValidRank((cutoffCand as any)?.classificacaoGeral);
+    const rankAmpla = toValidRank(cand?.classificacaoAmpla) ?? toValidRank(cand?.classificacaoGeral);
+    if (cutoffRankAmpla !== null && rankAmpla !== null) return rankAmpla <= cutoffRankAmpla;
+    return false;
+  };
+
   let extraPPP = 0;
   let extraPCD = 0;
-  (lista || []).forEach((c: any) => {
-    if (Number(c?.subjudice ?? 0) === 1) return;
-    const flags =
-      (c as any).__modCat ||
-      parseModalidadeFlags((c as any).modalidadeOriginal ?? (c as any).modalidade);
-    const slot = (c as any).__slot || ((c?.posicao || c?.modalidade_classificacao) ? classifyT1Bucket(c) : 'AMPLA');
-    // Compensa apenas a(s) cota(s) que o candidato NÃO consumiu na chamada.
-    // Ex.: PPP+AMPLA chamado em AMPLA -> +1 PPP; chamado em PPP -> não compensa PPP.
-    if (flags.hasAmpla && flags.hasPPP && slot !== 'PPP') extraPPP += 1;
-    if (flags.hasAmpla && flags.hasPCD && slot !== 'PCD') extraPCD += 1;
-  });
+
+  // Ponto fixo: a compensação reduz vagas de ampla, elevando o corte da ampla.
+  // Recalcula até estabilizar.
+  for (let i = 0; i < 10; i++) {
+    const totalExtrasPrev = extraPPP + extraPCD;
+    const amplaRestante = Math.max(0, amplaBase.length - totalExtrasPrev);
+    if (amplaRestante <= 0) {
+      extraPPP = 0;
+      extraPCD = 0;
+      break;
+    }
+
+    const cutoffCand = amplaBase[amplaRestante - 1];
+    const novoPPP = elegiveisPPP.filter((c: any) => entrouNoCorte(c, cutoffCand)).length;
+    const novoPCD = elegiveisPCD.filter((c: any) => entrouNoCorte(c, cutoffCand)).length;
+
+    // A compensação total não pode superar as vagas de ampla da base.
+    let ajustPPP = novoPPP;
+    let ajustPCD = novoPCD;
+    const excesso = ajustPPP + ajustPCD - amplaBase.length;
+    if (excesso > 0) {
+      // Preserva proporção simples, cortando primeiro PPP e depois PCD apenas se necessário.
+      const cortarPPP = Math.min(excesso, ajustPPP);
+      ajustPPP -= cortarPPP;
+      const restante = excesso - cortarPPP;
+      if (restante > 0) ajustPCD = Math.max(0, ajustPCD - restante);
+    }
+
+    if (ajustPPP === extraPPP && ajustPCD === extraPCD) break;
+    extraPPP = ajustPPP;
+    extraPCD = ajustPCD;
+  }
+
   return { extraPPP, extraPCD };
 };
 
@@ -332,7 +407,9 @@ export function ClassSimulator({
         v !== null &&
         v !== undefined &&
         String(v).trim() !== '' &&
-        Number.isFinite(Number(v));
+        Number.isFinite(Number(v)) &&
+        Number(v) > 0 &&
+        Number(v) < Number.MAX_SAFE_INTEGER;
 
       if (hasNum(c.classificacaoPPP)) flags.hasPPP = true;
       if (hasNum(c.classificacaoPCD)) flags.hasPCD = true;
@@ -508,41 +585,27 @@ export function ClassSimulator({
     return set;
   }, [turmaApfOrdenada]);
 
-  const turma1CompensacaoApf = useMemo(() => {
-    return countApfComboCompensacao(
-      (turmaApfOrdenada || []).map((item: any) => ({
-        ...item,
-        modalidadeOriginal: item?.modalidade_classificacao ?? item?.modalidade,
-        __slot: classifyT1Bucket(item),
-      }))
-    );
-  }, [turmaApfOrdenada]);
+  const apfCandidatesByInscricao = useMemo(() => {
+    const map = new Map<string, any>();
+    (candidatesByCargo['Agente de Polícia Federal'] || []).forEach((c: any) => {
+      map.set((c?.inscricao || '').toString(), c);
+    });
+    return map;
+  }, [candidatesByCargo]);
 
-  const calcCompensacaoApfT1Prefix = (qtd: number) => {
-    const limite = Math.max(0, Number(qtd) || 0);
-    return countApfComboCompensacao(
-      (turmaApfOrdenada || []).slice(0, limite).map((item: any) => ({
-        ...item,
-        modalidadeOriginal: item?.modalidade_classificacao ?? item?.modalidade,
-        __slot: classifyT1Bucket(item),
-      }))
-    );
-  };
+  const apfT1ReferenciaSimulada = useMemo(() => {
+    const base = (candidatesByCargo['Agente de Polícia Federal'] || []).map((c: any) => ({ ...c }));
+    return orderByAlternancia(base as any[]);
+  }, [candidatesByCargo]);
 
   // Formar turmas sequencialmente
   const turmasFormadas = useMemo((): TurmaFormada[] => {
     const resultado: TurmaFormada[] = [];
     const candidatosUsados = new Set<number>();
-    // Compensação em cascata por cargo:
-    // - APF inicia com os combos já usados na T1 fixa.
-    // - Demais cargos começam em zero e passam a gerar compensação de uma turma para a próxima.
-    let compensacaoPendentePorCargo = Object.fromEntries(
-      CARGOS_DISPONIVEIS.map((c) => [c, { extraPPP: 0, extraPCD: 0 }])
-    ) as Record<Cargo, { extraPPP: number; extraPCD: number }>;
-    compensacaoPendentePorCargo['Agente de Polícia Federal'] = {
-      extraPPP: turma1CompensacaoApf.extraPPP,
-      extraPCD: turma1CompensacaoApf.extraPCD,
-    };
+    // Histórico da turma imediatamente anterior por cargo (para calcular a compensação na turma seguinte).
+    let ultimaTurmaPorCargo = Object.fromEntries(
+      CARGOS_DISPONIVEIS.map((c) => [c, [] as any[]])
+    ) as Record<Cargo, any[]>;
     let apfPrimeiraTurmaSimuladaProcessada = false;
 
     turmasConfig.forEach(config => {
@@ -568,13 +631,48 @@ export function ClassSimulator({
           let selecionados = candidatosDisponiveis.slice(0, vagasNecessarias);
 
           if (config.id >= 2) {
-            let compensacaoPendente = compensacaoPendentePorCargo[cargo] || { extraPPP: 0, extraPCD: 0 };
+            let listaAnteriorParaCompensar: any[] = ultimaTurmaPorCargo[cargo] || [];
             if (cargo === 'Agente de Polícia Federal' && !apfPrimeiraTurmaSimuladaProcessada) {
-              // Para APF, a compensação que alimenta a primeira turma simulada (T2 ou posterior)
-              // deve considerar apenas os N primeiros da T1, onde N = vagas configuradas nesta turma.
-              compensacaoPendente = calcCompensacaoApfT1Prefix(vagasNecessarias);
+              // Para APF, a primeira turma simulada usa como "CFP1" os N primeiros da T1 histórica.
+              const limite = Math.max(0, vagasNecessarias);
+              if ((apfT1ReferenciaSimulada || []).length > 0) {
+                listaAnteriorParaCompensar = (apfT1ReferenciaSimulada || [])
+                  .slice(0, limite)
+                  .map((c: any) => ({
+                    ...c,
+                    modalidadeOriginal: c?.modalidadeOriginal ?? c?.modalidade,
+                    __slot: getSlotLabel(c),
+                  }));
+              } else {
+              const t1PorPosicao = [...(turmaApfOrdenada || [])]
+                .filter((item: any) => {
+                  const pos = Number(item?.posicao);
+                  return Number.isFinite(pos);
+                })
+                .sort((a: any, b: any) => Number(a.posicao) - Number(b.posicao));
+
+              const t1Prefixo =
+                t1PorPosicao.filter((item: any) => Number(item.posicao) <= limite).length > 0
+                  ? t1PorPosicao.filter((item: any) => Number(item.posicao) <= limite)
+                  : t1PorPosicao.slice(0, limite);
+
+              listaAnteriorParaCompensar = t1Prefixo.map((item: any) => {
+                const fallbackCand = apfCandidatesByInscricao.get((item?.inscricao || '').toString()) || null;
+                return {
+                  ...(fallbackCand || {}),
+                  ...item,
+                  modalidadeOriginal:
+                    item?.modalidade_classificacao ??
+                    fallbackCand?.modalidadeOriginal ??
+                    fallbackCand?.modalidade ??
+                    item?.modalidade,
+                  __slot: classifyT1Bucket(item, fallbackCand),
+                };
+              });
+              }
               apfPrimeiraTurmaSimuladaProcessada = true;
             }
+            const compensacaoPendente = countComboCompensacaoByNextAmplaCut(listaAnteriorParaCompensar, selecionados as any[]);
             const idsJaSelecionados = new Set(selecionados.map((c) => c.id));
             const extrasBase = candidatesByCargo[cargo].filter((c: any) => {
               if (candidatosUsados.has(c.id)) return false;
@@ -644,10 +742,10 @@ export function ClassSimulator({
               selecionados = [...baseMantidos, ...extrasPPP, ...extrasPCD];
             }
 
-            // O que foi usado nesta turma (combos com AMPLA) vira compensação para a próxima turma do mesmo cargo.
-            compensacaoPendentePorCargo = {
-              ...compensacaoPendentePorCargo,
-              [cargo]: countApfComboCompensacao(selecionados as any[]),
+            // Esta turma passa a ser a referência para a compensação da próxima turma do mesmo cargo.
+            ultimaTurmaPorCargo = {
+              ...ultimaTurmaPorCargo,
+              [cargo]: [...selecionados],
             };
           }
 
@@ -666,7 +764,7 @@ export function ClassSimulator({
     });
 
     return resultado;
-  }, [turmasConfig, candidatesByCargo, apfExcluidos, turma1CompensacaoApf, turmaApfOrdenada]);
+  }, [turmasConfig, candidatesByCargo, apfExcluidos, turmaApfOrdenada, apfCandidatesByInscricao, apfT1ReferenciaSimulada]);
 
   // Calcular candidatos restantes por cargo ANTES da turma atual
   const getCandidatosRestantesAte = (turmaId: number) => {
