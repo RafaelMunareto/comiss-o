@@ -203,14 +203,16 @@ const countComboCompensacaoByNextAmplaCut = (listaAnterior: any[], listaAtualBas
   if (amplaBase.length === 0) return { extraPPP: 0, extraPCD: 0 };
 
   const anteriores = (listaAnterior || []).filter((c: any) => Number(c?.subjudice ?? 0) !== 1);
+  const flagsCompensacao = (c: any) =>
+    parseModalidadeFlags((c as any).modalidadeOriginal ?? (c as any).modalidade ?? '');
 
   const elegiveisPPP = anteriores.filter((c: any) => {
-    const flags = (c as any).__modCat || parseModalidadeFlags((c as any).modalidadeOriginal ?? (c as any).modalidade);
+    const flags = flagsCompensacao(c);
     return flags.hasAmpla && flags.hasPPP && getSlotLabel(c) === 'PPP';
   });
 
   const elegiveisPCD = anteriores.filter((c: any) => {
-    const flags = (c as any).__modCat || parseModalidadeFlags((c as any).modalidadeOriginal ?? (c as any).modalidade);
+    const flags = flagsCompensacao(c);
     return flags.hasAmpla && flags.hasPCD && getSlotLabel(c) === 'PCD';
   });
 
@@ -641,6 +643,7 @@ export function ClassSimulator({
                   .map((c: any) => ({
                     ...c,
                     modalidadeOriginal: c?.modalidadeOriginal ?? c?.modalidade,
+                    __modCat: parseModalidadeFlags(c?.modalidadeOriginal ?? c?.modalidade),
                     __slot: getSlotLabel(c),
                   }));
               } else {
@@ -666,6 +669,12 @@ export function ClassSimulator({
                     fallbackCand?.modalidadeOriginal ??
                     fallbackCand?.modalidade ??
                     item?.modalidade,
+                  __modCat: parseModalidadeFlags(
+                    item?.modalidade_classificacao ??
+                      fallbackCand?.modalidadeOriginal ??
+                      fallbackCand?.modalidade ??
+                      item?.modalidade
+                  ),
                   __slot: classifyT1Bucket(item, fallbackCand),
                 };
               });
@@ -742,11 +751,6 @@ export function ClassSimulator({
               selecionados = [...baseMantidos, ...extrasPPP, ...extrasPCD];
             }
 
-            // Esta turma passa a ser a referência para a compensação da próxima turma do mesmo cargo.
-            ultimaTurmaPorCargo = {
-              ...ultimaTurmaPorCargo,
-              [cargo]: [...selecionados],
-            };
           }
 
           selecionados.forEach(c => {
@@ -755,6 +759,13 @@ export function ClassSimulator({
           });
           
           turma.porCargo[cargo] = selecionados;
+          // Toda turma formada vira referência para a próxima turma do mesmo cargo.
+          // Para cargos sem T1 histórica (todos exceto APF), isso faz a T2 se comportar
+          // como "primeira turma" e a compensação começar corretamente da T2 -> T3.
+          ultimaTurmaPorCargo = {
+            ...ultimaTurmaPorCargo,
+            [cargo]: [...selecionados],
+          };
         } else {
           turma.porCargo[cargo] = [];
         }
