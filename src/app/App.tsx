@@ -92,7 +92,7 @@ export default function App() {
           });
           const url = `${base}/api/candidates?${params.toString()}`;
           console.log('[candidates] fetching', url);
-          const res = await fetch(url, { signal: controller.signal });
+          const res = await fetch(url, { signal: controller.signal, cache: 'no-store' });
           if (!res.ok) throw new Error(`Erro ao carregar candidatos (${cargo})`);
           const payload = await res.json();
           const data = Array.isArray(payload) ? payload : payload.data;
@@ -134,14 +134,14 @@ export default function App() {
             : '';
         const params = new URLSearchParams({ turma: '1', cargo: 'apf' });
         const url = `${base}/api/turmas?${params.toString()}`;
-        const res = await fetch(url, { signal: controller.signal });
+        const res = await fetch(url, { signal: controller.signal, cache: 'no-store' });
         if (!res.ok) throw new Error('Erro ao carregar turmas');
         const payload = await res.json();
         setTurmas(Array.isArray(payload) ? payload : []);
 
         // Ordenada com quotas
         const urlOrd = `${base}/api/turmas/ordenada?${params.toString()}`;
-        const resOrd = await fetch(urlOrd, { signal: controller.signal });
+        const resOrd = await fetch(urlOrd, { signal: controller.signal, cache: 'no-store' });
         if (resOrd.ok) {
           const json = await resOrd.json();
           setTurmaApfOrdenada(json.aprovados || []);

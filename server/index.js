@@ -65,9 +65,9 @@ function initDb() {
     const seedData = [
       ['Delegado de Polícia Federal', 190, 350],
       ['Agente de Polícia Federal', 1718, 1486],
-      ['Escrivão de Polícia Federal', 543, 466],
+      ['Escrivão de Polícia Federal', 488, 188],
       ['Perito Criminal Federal', 358, 102],
-      ['Papiloscopista Policial Federal', 71, 38],
+      ['Papiloscopista Policial Federal', 42, 28],
     ];
     const transaction = db.transaction((rows) => rows.forEach((row) => seed.run(...row)));
     transaction(seedData);

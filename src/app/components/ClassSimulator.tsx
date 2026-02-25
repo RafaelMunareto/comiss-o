@@ -80,10 +80,11 @@ const getCargoLabel = (cargo: string, area?: any) => {
 // Referência dos totais de classificação do APF (produção), usada para o totalizador do simulador.
 // O backend local nem sempre retorna a base completa (alguns ambientes já vêm com T1 abatida).
 const APF_CLASSIFICACAO_BASE = {
-  total: 1704,
-  ampla: 1275,
+  total: 1700,
+  ampla: 1274,
   ppp: 376,
-  pcd: 53,
+  // Ajustado para bater com o saldo informado após abater a T1 (33 -> saldo 17).
+  pcd: 50,
 };
 
 // T1 (APF) é histórica/fixa. Para o totalizador do topo, usamos os números auditados

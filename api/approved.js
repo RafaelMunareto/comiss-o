@@ -6,9 +6,9 @@ const shouldSeed = process.env.SEED_MONGO !== 'false' && process.env.DISABLE_SEE
 const seedApproved = [
   { cargo: 'Delegado de Polícia Federal', totalAprovados: 190, cargosVagos: 350 },
   { cargo: 'Agente de Polícia Federal', totalAprovados: 1718, cargosVagos: 1486 },
-  { cargo: 'Escrivão de Polícia Federal', totalAprovados: 543, cargosVagos: 466 },
+  { cargo: 'Escrivão de Polícia Federal', totalAprovados: 488, cargosVagos: 188 },
   { cargo: 'Perito Criminal Federal', totalAprovados: 358, cargosVagos: 102 },
-  { cargo: 'Papiloscopista Policial Federal', totalAprovados: 71, cargosVagos: 38 },
+  { cargo: 'Papiloscopista Policial Federal', totalAprovados: 42, cargosVagos: 28 },
 ].map((item) => ({ ...item, updatedAt: now() }));
 
 export default async function handler(req, res) {
