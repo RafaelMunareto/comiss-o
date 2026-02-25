@@ -82,9 +82,10 @@ const getCargoLabel = (cargo: string, area?: any) => {
 const APF_CLASSIFICACAO_BASE = {
   total: 1700,
   ampla: 1274,
-  ppp: 376,
-  // Ajustado para bater com o saldo informado após abater a T1 (33 -> saldo 17).
-  pcd: 50,
+  // Ajustado para bater com o saldo informado após abater a T1 (192 -> saldo 186).
+  ppp: 378,
+  // Ajustado para bater com o saldo informado após abater a T1 (33 -> saldo 15).
+  pcd: 48,
 };
 
 // T1 (APF) é histórica/fixa. Para o totalizador do topo, usamos os números auditados
