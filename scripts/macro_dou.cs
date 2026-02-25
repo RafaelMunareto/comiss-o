@@ -50,12 +50,13 @@ class Program
             string termoBusca = cargo.Value;
 
             // Query no formato solicitado: ddm__text__21040__texto_pt_BR-"TERMO"
-            string termoQuery = $"{termoBusca}".Trim();
-            string termoEscapado = Uri.EscapeDataString(termoQuery);
+            // Busca exata no DOU (com aspas), ex.: %22CRIMINAL+FEDERAL%22
+            string termoQuery = $"\"{termoBusca}\"".Trim();
+            string termoEscapado = Uri.EscapeDataString(termoQuery).Replace("%20", "+");
 
             // Usa publishFrom/publishTo conforme exemplo fornecido
             string urlConsulta =
-                $"https://www.in.gov.br/consulta/-/buscar/dou?q={termoEscapado}&s=todos&exactDate=personalizado&sortType=0&delta=20&publishFrom={dataInicial}&publishTo={dataFinal}";
+                $"https://www.in.gov.br/consulta/-/buscar/dou?q={termoEscapado}&s=todos&exactDate=personalizado&sortType=0&publishFrom={dataInicial}&publishTo={dataFinal}";
 
             Console.WriteLine($"\n🔎 Processando cargo: {nomeCargo}");
             Console.WriteLine($"URL: {urlConsulta}");
@@ -68,7 +69,15 @@ class Program
                 driver.Navigate().GoToUrl(urlConsulta);
                 WaitForReady(driver, 30);
                 DismissCookieBannerIfPresent(driver);
-                WaitResultsPresent(driver, wait);
+                bool hasResults = WaitResultsPresent(driver, wait);
+                if (!hasResults)
+                {
+                    var caminhoArquivoVazio = Path.GetFullPath($"links_{nomeCargo}.txt");
+                    File.WriteAllLines(caminhoArquivoVazio, linksValidos);
+                    Console.WriteLine("ℹ️ Nenhum resultado encontrado. Pulando para o próximo cargo.");
+                    Console.WriteLine($"📄 Arquivo salvo em: {caminhoArquivoVazio}");
+                    continue;
+                }
             }
             catch (WebDriverException ex)
             {
@@ -111,6 +120,7 @@ class Program
                         bool contemPalavraChave =
                             texto.Contains("aposent") ||
                             texto.Contains("exonera") ||
+                            texto.Contains("demit") ||
                             texto.Contains("vago");
 
                         bool contemBloqueio =
@@ -260,6 +270,24 @@ class Program
         }
     }
 
+    static bool HasNoResults(IWebDriver driver)
+    {
+        try
+        {
+            var body = driver.FindElements(By.TagName("body")).FirstOrDefault();
+            var txt = (body?.Text ?? string.Empty).ToLowerInvariant();
+
+            return txt.Contains("nenhum resultado")
+                || txt.Contains("não foram encontrados resultados")
+                || txt.Contains("nao foram encontrados resultados")
+                || txt.Contains("0 resultados");
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
     static List<string> GetResultadosHrefs(IWebDriver driver, string baseUrl)
     {
         var anchors = driver.FindElements(By.CssSelector("h5.title-marker a"));
@@ -301,9 +329,20 @@ class Program
         });
     }
 
-    static void WaitResultsPresent(IWebDriver driver, WebDriverWait wait)
+    static bool WaitResultsPresent(IWebDriver driver, WebDriverWait wait)
     {
-        wait.Until(d => HasResults(d));
+        try
+        {
+            wait.Until(d => HasResults(d) || HasNoResults(d));
+        }
+        catch (WebDriverTimeoutException)
+        {
+            // Se não achou resultados nem a mensagem explícita, trata como sem resultados
+            // para não travar o processamento de outros cargos.
+            return false;
+        }
+
+        return HasResults(driver);
     }
 
     static void WaitContentPresent(IWebDriver driver, WebDriverWait wait)

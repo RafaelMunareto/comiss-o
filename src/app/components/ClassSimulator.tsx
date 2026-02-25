@@ -181,8 +181,11 @@ const countApfComboCompensacao = (lista: any[]) => {
     const flags =
       (c as any).__modCat ||
       parseModalidadeFlags((c as any).modalidadeOriginal ?? (c as any).modalidade);
-    if (flags.hasAmpla && flags.hasPPP) extraPPP += 1;
-    if (flags.hasAmpla && flags.hasPCD) extraPCD += 1;
+    const slot = (c as any).__slot || ((c?.posicao || c?.modalidade_classificacao) ? classifyT1Bucket(c) : 'AMPLA');
+    // Compensa apenas a(s) cota(s) que o candidato NÃO consumiu na chamada.
+    // Ex.: PPP+AMPLA chamado em AMPLA -> +1 PPP; chamado em PPP -> não compensa PPP.
+    if (flags.hasAmpla && flags.hasPPP && slot !== 'PPP') extraPPP += 1;
+    if (flags.hasAmpla && flags.hasPCD && slot !== 'PCD') extraPCD += 1;
   });
   return { extraPPP, extraPCD };
 };
@@ -510,9 +513,21 @@ export function ClassSimulator({
       (turmaApfOrdenada || []).map((item: any) => ({
         ...item,
         modalidadeOriginal: item?.modalidade_classificacao ?? item?.modalidade,
+        __slot: classifyT1Bucket(item),
       }))
     );
   }, [turmaApfOrdenada]);
+
+  const calcCompensacaoApfT1Prefix = (qtd: number) => {
+    const limite = Math.max(0, Number(qtd) || 0);
+    return countApfComboCompensacao(
+      (turmaApfOrdenada || []).slice(0, limite).map((item: any) => ({
+        ...item,
+        modalidadeOriginal: item?.modalidade_classificacao ?? item?.modalidade,
+        __slot: classifyT1Bucket(item),
+      }))
+    );
+  };
 
   // Formar turmas sequencialmente
   const turmasFormadas = useMemo((): TurmaFormada[] => {
@@ -528,6 +543,7 @@ export function ClassSimulator({
       extraPPP: turma1CompensacaoApf.extraPPP,
       extraPCD: turma1CompensacaoApf.extraPCD,
     };
+    let apfPrimeiraTurmaSimuladaProcessada = false;
 
     turmasConfig.forEach(config => {
       const turma: TurmaFormada = {
@@ -552,7 +568,13 @@ export function ClassSimulator({
           let selecionados = candidatosDisponiveis.slice(0, vagasNecessarias);
 
           if (config.id >= 2) {
-            const compensacaoPendente = compensacaoPendentePorCargo[cargo] || { extraPPP: 0, extraPCD: 0 };
+            let compensacaoPendente = compensacaoPendentePorCargo[cargo] || { extraPPP: 0, extraPCD: 0 };
+            if (cargo === 'Agente de Polícia Federal' && !apfPrimeiraTurmaSimuladaProcessada) {
+              // Para APF, a compensação que alimenta a primeira turma simulada (T2 ou posterior)
+              // deve considerar apenas os N primeiros da T1, onde N = vagas configuradas nesta turma.
+              compensacaoPendente = calcCompensacaoApfT1Prefix(vagasNecessarias);
+              apfPrimeiraTurmaSimuladaProcessada = true;
+            }
             const idsJaSelecionados = new Set(selecionados.map((c) => c.id));
             const extrasBase = candidatesByCargo[cargo].filter((c: any) => {
               if (candidatosUsados.has(c.id)) return false;
@@ -577,32 +599,50 @@ export function ClassSimulator({
                 return String(a.inscricao || '').localeCompare(String(b.inscricao || ''));
               });
 
-            const pppPuros = sortByCota('classificacaoPPP').filter((c: any) => {
+            const pppElegiveis = sortByCota('classificacaoPPP').filter((c: any) => {
               const f = (c as any).__modCat || { hasAmpla: false, hasPPP: false, hasPCD: false };
-              return !!f.hasPPP && !f.hasAmpla && !f.hasPCD;
+              return !!f.hasPPP;
             });
-            const extrasPPP = pppPuros.slice(0, compensacaoPendente.extraPPP).map((c: any) => {
+            const extrasPPP = pppElegiveis.slice(0, compensacaoPendente.extraPPP).map((c: any) => {
               c.__slot = 'PPP';
               c.__extraCompensacao = true;
               return c;
             });
 
             const idsExtrasPPP = new Set(extrasPPP.map((c) => c.id));
-            const pcdPuros = sortByCota('classificacaoPCD').filter((c: any) => {
+            const pcdElegiveis = sortByCota('classificacaoPCD').filter((c: any) => {
               const f = (c as any).__modCat || { hasAmpla: false, hasPPP: false, hasPCD: false };
-              return !!f.hasPCD && !f.hasAmpla && !f.hasPPP && !idsExtrasPPP.has(c.id);
+              return !!f.hasPCD && !idsExtrasPPP.has(c.id);
             });
-            const extrasPCD = pcdPuros.slice(0, compensacaoPendente.extraPCD).map((c: any) => {
+            const extrasPCD = pcdElegiveis.slice(0, compensacaoPendente.extraPCD).map((c: any) => {
               c.__slot = 'PCD';
               c.__extraCompensacao = true;
               return c;
             });
 
-            // Mantém o total da turma/cargo exatamente no número configurado:
-            // extras de compensação entram no final substituindo os últimos da chamada normal.
+            // Mantém o total exatamente no configurado, mas a compensação deve aumentar PPP/PCD
+            // sem "consumir" slots PPP/PCD já existentes na chamada normal. Portanto removemos
+            // primeiro vagas de AMPLA do fim da lista-base; só se faltar AMPLA removemos o restante.
             const totalExtrasAplicados = extrasPPP.length + extrasPCD.length;
-            const baseMantidos = selecionados.slice(0, Math.max(0, vagasNecessarias - totalExtrasAplicados));
-            selecionados = [...baseMantidos, ...extrasPPP, ...extrasPCD];
+            if (totalExtrasAplicados > 0) {
+              const baseMantidos = [...selecionados];
+              let paraRemover = totalExtrasAplicados;
+
+              for (let i = baseMantidos.length - 1; i >= 0 && paraRemover > 0; i--) {
+                const slot = getSlotLabel(baseMantidos[i] as any);
+                if (slot === 'AMPLA') {
+                  baseMantidos.splice(i, 1);
+                  paraRemover -= 1;
+                }
+              }
+
+              while (paraRemover > 0 && baseMantidos.length > 0) {
+                baseMantidos.pop();
+                paraRemover -= 1;
+              }
+
+              selecionados = [...baseMantidos, ...extrasPPP, ...extrasPCD];
+            }
 
             // O que foi usado nesta turma (combos com AMPLA) vira compensação para a próxima turma do mesmo cargo.
             compensacaoPendentePorCargo = {
@@ -626,7 +666,7 @@ export function ClassSimulator({
     });
 
     return resultado;
-  }, [turmasConfig, candidatesByCargo, apfExcluidos, turma1CompensacaoApf]);
+  }, [turmasConfig, candidatesByCargo, apfExcluidos, turma1CompensacaoApf, turmaApfOrdenada]);
 
   // Calcular candidatos restantes por cargo ANTES da turma atual
   const getCandidatosRestantesAte = (turmaId: number) => {
