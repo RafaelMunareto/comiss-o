@@ -1,0 +1,8 @@
+Usando período: 01-01-2026 até 26-02-2026 (env override se definido)
+
+🔎 Processando cargo: AGENTE
+URL: https://in.gov.br/consulta/-/buscar/dou?q=%22AGENTE+DE+POLICIA+FEDERAL%22&s=todos&exactDate=personalizado&sortType=0&publishFrom=01-01-2026&publishTo=26-02-2026
+❌ Erro ao acessar URL para AGENTE: Timed out after 30 seconds
+
+🎯 Todos os cargos processados com sucesso.
+15:33:49.425  WARN DriverService: Driver service did not exit within 10 seconds. Forcing termination.

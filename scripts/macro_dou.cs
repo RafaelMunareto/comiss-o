@@ -9,12 +9,72 @@ using OpenQA.Selenium.Chrome;
 using OpenQA.Selenium.Support.UI;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Text;
 using System.Threading;
 
 class Program
 {
+    // Termos de vacância (Lei 8.112 e atos correlatos) normalizados sem acento.
+    static readonly string[] TermosVacancia = new[]
+    {
+        "vacancia",
+        "declara vacancia",
+        "declara vago",
+        "cargo vago",
+        "vago",
+        "aposent",
+        "exonera",
+        "demit",
+        "demiss",
+        "falec",
+        "obito",
+        "readapt",
+        "posse em outro cargo",
+        "inacumul",
+    };
+
+    // Falsos positivos frequentes (atos que não geram vaga aproveitável para excedente).
+    static readonly string[] TermosBloqueio = new[]
+    {
+        "pensao",
+        "pensionista",
+        "suspender",
+        "suspensao",
+        "concede promocao",
+        "conceder promocao",
+        "promocao da terceira para a segunda classe",
+        "promocao da segunda para a primeira classe",
+        "promocao da primeira para a classe especial",
+        "pedido de reconsideracao",
+        "recurso administrativo",
+        "nao conheco do recurso",
+        "nao conheco",
+        "indefer",
+        "indefiro o pedido",
+        "indeferir o pedido",
+        "cargo em comissao",
+        "funcao comissionada",
+        "funcao de confianca",
+        "dispensa de funcao",
+        "dispensa da funcao",
+        "dispensa de cargo em comissao",
+        "designa",
+        "designacao",
+        "remocao",
+        "remove",
+        "cessao",
+        "reconducao",
+        "reintegracao",
+        "reversao",
+        "aproveitamento",
+        "Dispensar",
+        "Designar",
+        "promo"
+    };
+
     static void Main()
     {
         var options = new ChromeOptions();
@@ -24,7 +84,7 @@ class Program
         var wait = new WebDriverWait(driver, TimeSpan.FromSeconds(30));
         var shortWait = new WebDriverWait(driver, TimeSpan.FromSeconds(10));
 
-        string baseUrl = "https://www.in.gov.br";
+        string baseUrl = "https://in.gov.br";
 
         // Janela automática: ontem → hoje (ex.: em 20/02/2026 => 19/02/2026 a 20/02/2026)
         // Permite sobrescrever via variáveis de ambiente START_DATE e END_DATE (formato dd-MM-yyyy)
@@ -44,6 +104,20 @@ class Program
             { "PAPILOSCOPISTA",  "PAPILOSCOPISTA POLICIAL FEDERAL" },
         };
 
+        var onlyCargo = (Environment.GetEnvironmentVariable("ONLY_CARGO") ?? string.Empty).Trim();
+        if (!string.IsNullOrWhiteSpace(onlyCargo))
+        {
+            cargos = cargos
+                .Where(kv => string.Equals(kv.Key, onlyCargo, StringComparison.OrdinalIgnoreCase))
+                .ToDictionary(kv => kv.Key, kv => kv.Value, StringComparer.OrdinalIgnoreCase);
+
+            if (cargos.Count == 0)
+            {
+                Console.WriteLine($"⚠️ ONLY_CARGO='{onlyCargo}' não corresponde a nenhum cargo conhecido.");
+                return;
+            }
+        }
+
         foreach (var cargo in cargos)
         {
             string nomeCargo = cargo.Key;
@@ -56,7 +130,7 @@ class Program
 
             // Usa publishFrom/publishTo conforme exemplo fornecido
             string urlConsulta =
-                $"https://www.in.gov.br/consulta/-/buscar/dou?q={termoEscapado}&s=todos&exactDate=personalizado&sortType=0&publishFrom={dataInicial}&publishTo={dataFinal}";
+                $"https://in.gov.br/consulta/-/buscar/dou?q={termoEscapado}&s=todos&exactDate=personalizado&sortType=0&publishFrom={dataInicial}&publishTo={dataFinal}";
 
             Console.WriteLine($"\n🔎 Processando cargo: {nomeCargo}");
             Console.WriteLine($"URL: {urlConsulta}");
@@ -101,6 +175,13 @@ class Program
                 Console.WriteLine($"\n🧿 Processando página {page}/{totalPages}...");
 
                 var hrefs = GetResultadosHrefs(driver, baseUrl);
+                if (hrefs.Count == 0 && page > 1)
+                {
+                    // Fallback: algumas páginas perdem o seletor principal após navegação/back.
+                    Thread.Sleep(250);
+                    EnsureOnPage(driver, page, shortWait);
+                    hrefs = GetResultadosHrefs(driver, baseUrl);
+                }
                 Console.WriteLine($"- {hrefs.Count} links encontrados nesta página");
 
                 foreach (var link in hrefs)
@@ -114,18 +195,13 @@ class Program
                         WaitForReady(driver, 30);
                         WaitContentPresent(driver, shortWait);
 
-                        string texto = ReadContentText(driver).ToLowerInvariant();
+                        string texto = ReadContentText(driver);
+                        string textoNorm = NormalizeForMatch(texto);
 
                         // regras do print
-                        bool contemPalavraChave =
-                            texto.Contains("aposent") ||
-                            texto.Contains("exonera") ||
-                            texto.Contains("demit") ||
-                            texto.Contains("vago");
+                        bool contemPalavraChave = ContainsAny(textoNorm, TermosVacancia);
 
-                        bool contemBloqueio =
-                            texto.Contains("suspender") ||
-                            texto.Contains("pensão");
+                        bool contemBloqueio = ContainsAny(textoNorm, TermosBloqueio);
 
                         if (contemPalavraChave && !contemBloqueio)
                         {
@@ -225,8 +301,14 @@ class Program
 
         try
         {
-            var btn = driver.FindElements(By.CssSelector($"ul.pagination li.page-item button#page{page}btn"))
+            var btn = driver.FindElements(By.CssSelector($"ul.pagination li.page-item button#{page}btn"))
                 .FirstOrDefault();
+
+            if (btn == null)
+            {
+                btn = driver.FindElements(By.CssSelector($"ul.pagination li.page-item button#page{page}btn"))
+                    .FirstOrDefault();
+            }
 
             if (btn == null)
             {
@@ -261,8 +343,7 @@ class Program
     {
         try
         {
-            return driver.FindElements(By.CssSelector("h5.title-marker a")).Count > 0
-                || driver.FindElements(By.CssSelector("a.title")).Count > 0;
+            return CountResultadoAnchors(driver) > 0;
         }
         catch
         {
@@ -290,9 +371,35 @@ class Program
 
     static List<string> GetResultadosHrefs(IWebDriver driver, string baseUrl)
     {
-        var anchors = driver.FindElements(By.CssSelector("h5.title-marker a"));
+        var anchors = driver.FindElements(By.CssSelector("h5.title-marker a, a.title, a[href*='/web/dou/-/']"));
+
+        // Fallback JS: em algumas páginas o markup muda e o seletor acima falha.
         if (anchors.Count == 0)
-            anchors = driver.FindElements(By.CssSelector("a.title"));
+        {
+            try
+            {
+                var raw = ((IJavaScriptExecutor)driver).ExecuteScript(@"
+                    return Array.from(document.querySelectorAll('a[href*=""'/web/dou/-/'""]'))
+                      .map(a => a.href || a.getAttribute('href'))
+                      .filter(Boolean);
+                ");
+
+                if (raw is IEnumerable<object> jsArr)
+                {
+                    return jsArr
+                        .Select(v => v?.ToString() ?? string.Empty)
+                        .Where(h => !string.IsNullOrWhiteSpace(h))
+                        .Select(h =>
+                            h.StartsWith("http", StringComparison.OrdinalIgnoreCase)
+                                ? h
+                                : (baseUrl.TrimEnd('/') + "/" + h.TrimStart('/')))
+                        .Where(h => h.Contains("/web/dou/-/", StringComparison.OrdinalIgnoreCase))
+                        .Distinct(StringComparer.OrdinalIgnoreCase)
+                        .ToList();
+                }
+            }
+            catch { /* ignora */ }
+        }
 
         var hrefs = anchors
             .Select(a => a.GetAttribute("href"))
@@ -301,10 +408,21 @@ class Program
                 h.StartsWith("http", StringComparison.OrdinalIgnoreCase)
                     ? h
                     : (baseUrl.TrimEnd('/') + "/" + h.TrimStart('/')))
+            .Where(h => h.Contains("/web/dou/-/", StringComparison.OrdinalIgnoreCase))
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
 
         return hrefs;
+    }
+
+    static int CountResultadoAnchors(IWebDriver driver)
+    {
+        try
+        {
+            var els = driver.FindElements(By.CssSelector("h5.title-marker a, a.title, a[href*='/web/dou/-/']"));
+            return els.Count;
+        }
+        catch { return 0; }
     }
 
     // =========================
@@ -379,6 +497,38 @@ class Program
         {
             try { return driver.PageSource ?? string.Empty; } catch { return string.Empty; }
         }
+    }
+
+    static string NormalizeForMatch(string value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            return string.Empty;
+
+        var formD = value.Normalize(NormalizationForm.FormD);
+        var sb = new StringBuilder(formD.Length);
+
+        foreach (char ch in formD)
+        {
+            if (CharUnicodeInfo.GetUnicodeCategory(ch) == UnicodeCategory.NonSpacingMark)
+                continue;
+            sb.Append(char.ToLowerInvariant(ch));
+        }
+
+        return sb.ToString().Normalize(NormalizationForm.FormC);
+    }
+
+    static bool ContainsAny(string text, IEnumerable<string> terms)
+    {
+        if (string.IsNullOrEmpty(text))
+            return false;
+
+        foreach (var term in terms)
+        {
+            if (!string.IsNullOrWhiteSpace(term) && text.Contains(term))
+                return true;
+        }
+
+        return false;
     }
 
     // =========================

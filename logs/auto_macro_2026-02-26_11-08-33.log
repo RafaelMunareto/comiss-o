@@ -1,0 +1,59 @@
+[Thu Feb 26 11:08:33 -03 2026] início
+Usando período: 01-01-2026 até 26-02-2026 (env override se definido)
+
+🔎 Processando cargo: PERITO_CRIMINAL
+URL: https://in.gov.br/consulta/-/buscar/dou?q=%22CRIMINAL+FEDERAL%22&s=todos&exactDate=personalizado&sortType=0&publishFrom=01-01-2026&publishTo=26-02-2026
+Página ativa inicial: 1 | Total de páginas: 4
+
+🧿 Processando página 1/4...
+- 20 links encontrados nesta página
+✅ Link salvo (PERITO_CRIMINAL): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-453-de-4-de-fevereiro-de-2026-688450688
+✅ Link salvo (PERITO_CRIMINAL): https://in.gov.br/web/dou/-/portaria-dgp-n-378-de-4-de-fevereiro-de-2026-685752500
+✅ Link salvo (PERITO_CRIMINAL): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-271-de-27-de-janeiro-de-2026-684551665
+
+🧿 Processando página 2/4...
+- 20 links encontrados nesta página
+✅ Link salvo (PERITO_CRIMINAL): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-158-de-16-de-janeiro-de-2026-682831457
+✅ Link salvo (PERITO_CRIMINAL): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-204-de-20-de-janeiro-de-2026-682764787
+
+🧿 Processando página 3/4...
+- 20 links encontrados nesta página
+✅ Link salvo (PERITO_CRIMINAL): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-130-de-14-de-janeiro-de-2026-681781787
+⚠️ Erro ao processar link https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-65-de-9-de-janeiro-de-2026-681197444: unknown error: net::ERR_INTERNET_DISCONNECTED
+  (Session info: chrome=145.0.7632.117)
+⚠️ Erro ao processar link https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-105-de-12-de-janeiro-de-2026-680921444: unknown error: net::ERR_INTERNET_DISCONNECTED
+  (Session info: chrome=145.0.7632.117)
+⚠️ Erro ao processar link https://www.in.gov.br/web/dou/-/portaria-dgp-n-4-de-5-de-janeiro-de-2026-680444398: Timed out after 30 seconds
+⚠️ Erro ao processar link https://www.in.gov.br/web/dou/-/edital-n-16-pf-policial-de-8-de-janeiro-de-2026-680379250: no such window: target window already closed
+from unknown error: web view not found
+  (Session info: chrome=145.0.7632.117)
+⚠️ Erro ao processar link https://www.in.gov.br/web/dou/-/despacho-n-1-de-6-de-janeiro-de-2026-680176211: no such window: target window already closed
+from unknown error: web view not found
+  (Session info: chrome=145.0.7632.117)
+⚠️ Erro ao processar link https://www.in.gov.br/web/dou/-/portaria-dg/pf-n-4-de-8-de-janeiro-de-2026-680167395: no such window: target window already closed
+from unknown error: web view not found
+  (Session info: chrome=145.0.7632.117)
+⚠️ Erro ao processar link https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-11-de-5-de-janeiro-de-2026-680165462: no such window: target window already closed
+from unknown error: web view not found
+  (Session info: chrome=145.0.7632.117)
+⚠️ Erro ao processar link https://www.in.gov.br/web/dou/-/portaria-dg/pf-de-30-de-dezembro-de-2025-680157212: no such window: target window already closed
+from unknown error: web view not found
+  (Session info: chrome=145.0.7632.117)
+⚠️ Erro ao processar link https://www.in.gov.br/web/dou/-/portaria-dg/pf-n-5-de-8-de-janeiro-de-2026-680131780: no such window: target window already closed
+from unknown error: web view not found
+  (Session info: chrome=145.0.7632.117)
+⚠️ Erro ao processar link https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-5.483-de-23-de-dezembro-de-2025-679891415: no such window: target window already closed
+from unknown error: web view not found
+  (Session info: chrome=145.0.7632.117)
+⚠️ Erro ao processar link https://www.in.gov.br/web/dou/-/despachos-de-6-de-janeiro-de-2026-679851660: no such window: target window already closed
+from unknown error: web view not found
+  (Session info: chrome=145.0.7632.117)
+⚠️ Erro ao processar link https://www.in.gov.br/web/dou/-/portaria-dg/pf-n-1.038-de-29-de-dezembro-de-2025-679173917: no such window: target window already closed
+from unknown error: web view not found
+  (Session info: chrome=145.0.7632.117)
+⚠️ Erro ao processar link https://www.in.gov.br/web/dou/-/despacho-de-30-de-dezembro-de-2025-679167350: no such window: target window already closed
+from unknown error: web view not found
+  (Session info: chrome=145.0.7632.117)
+
+🧿 Processando página 4/4...
+{"message":"Dados atualizados com sucesso."}[Thu Feb 26 11:14:27 -03 2026] fim

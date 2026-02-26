@@ -1,0 +1,7 @@
+Usando período: 01-01-2026 até 26-02-2026 (env override se definido)
+
+🔎 Processando cargo: PERITO_CRIMINAL
+URL: https://in.gov.br/consulta/-/buscar/dou?q=%22CRIMINAL+FEDERAL%22&s=todos&exactDate=personalizado&sortType=0&publishFrom=01-01-2026&publishTo=26-02-2026
+❌ Erro ao acessar URL para PERITO_CRIMINAL: The HTTP request to the remote WebDriver server for URL http://localhost:53905/session/48f0438739d44c5ba8d84577c686ba3a/url timed out after 60 seconds.
+
+🎯 Todos os cargos processados com sucesso.

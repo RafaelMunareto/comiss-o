@@ -1,0 +1,8 @@
+Usando período: 01-01-2026 até 26-02-2026 (env override se definido)
+
+🔎 Processando cargo: PAPILOSCOPISTA
+URL: https://in.gov.br/consulta/-/buscar/dou?q=%22PAPILOSCOPISTA+POLICIAL+FEDERAL%22&s=todos&exactDate=personalizado&sortType=0&publishFrom=01-01-2026&publishTo=26-02-2026
+❌ Erro ao acessar URL para PAPILOSCOPISTA: The HTTP request to the remote WebDriver server for URL http://localhost:54654/session/7d16600b46c63e1ac39c938c4469cdbe/url timed out after 60 seconds.
+
+🎯 Todos os cargos processados com sucesso.
+15:45:42.227  WARN DriverService: Driver service did not exit within 10 seconds. Forcing termination.

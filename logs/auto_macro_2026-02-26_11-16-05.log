@@ -1,0 +1,28 @@
+[Thu Feb 26 11:16:05 -03 2026] início
+Usando período: 01-01-2026 até 26-02-2026 (env override se definido)
+
+🔎 Processando cargo: PERITO_CRIMINAL
+URL: https://in.gov.br/consulta/-/buscar/dou?q=%22CRIMINAL+FEDERAL%22&s=todos&exactDate=personalizado&sortType=0&publishFrom=01-01-2026&publishTo=26-02-2026
+Página ativa inicial: 1 | Total de páginas: 4
+
+🧿 Processando página 1/4...
+- 20 links encontrados nesta página
+✅ Link salvo (PERITO_CRIMINAL): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-453-de-4-de-fevereiro-de-2026-688450688
+✅ Link salvo (PERITO_CRIMINAL): https://in.gov.br/web/dou/-/portaria-dgp-n-378-de-4-de-fevereiro-de-2026-685752500
+✅ Link salvo (PERITO_CRIMINAL): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-271-de-27-de-janeiro-de-2026-684551665
+
+🧿 Processando página 2/4...
+- 0 links encontrados nesta página
+
+🧿 Processando página 3/4...
+- 0 links encontrados nesta página
+
+🧿 Processando página 4/4...
+- 0 links encontrados nesta página
+
+✅ Finalizado para PERITO_CRIMINAL
+🔗 Total de links válidos: 3
+📄 Arquivo salvo em: /Users/munareto/Documents/codes/comissao/scripts/links_PERITO_CRIMINAL.txt
+
+🔎 Processando cargo: ESCRIVAO
+URL: https://in.gov.br/consulta/-/buscar/dou?q=%22ESCRIVAO+DE+POLICIA+FEDERAL%22&s=todos&exactDate=personalizado&sortType=0&publishFrom=01-01-2026&publishTo=26-02-2026

@@ -1,0 +1,59 @@
+Usando período: 01-01-2026 até 26-02-2026 (env override se definido)
+
+🔎 Processando cargo: AGENTE
+URL: https://in.gov.br/consulta/-/buscar/dou?q=%22AGENTE+DE+POLICIA+FEDERAL%22&s=todos&exactDate=personalizado&sortType=0&publishFrom=01-01-2026&publishTo=26-02-2026
+Página ativa inicial: 1 | Total de páginas: 11
+
+🧿 Processando página 1/11...
+- 20 links encontrados nesta página
+✅ Link salvo (AGENTE): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-644-de-23-de-fevereiro-de-2026-688737698
+✅ Link salvo (AGENTE): https://in.gov.br/web/dou/-/portaria-de-pessoal-n-29-de-23-de-fevereiro-de-2026-688724289
+
+🧿 Processando página 2/11...
+- 20 links encontrados nesta página
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-620-de-20-de-fevereiro-de-2026-688191728
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-590-de-18-de-fevereiro-de-2026-688184857
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-de-pessoal-n-19-de-12-de-fevereiro-de-2026-687483246
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-de-pessoal-n-14-de-12-de-fevereiro-de-2026-687478899
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-518-de-10-de-fevereiro-de-2026-687453910
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-517-de-10-de-fevereiro-de-2026-687429860
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-472-de-6-de-fevereiro-de-2026-687415452
+
+🧿 Processando página 3/11...
+- 20 links encontrados nesta página
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-478-de-6-de-fevereiro-de-2026-686851732
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-451-de-4-de-fevereiro-de-2026-686045738
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-450-de-4-de-fevereiro-de-2026-686031807
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-367-de-4-de-fevereiro-de-2026-686020995
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-476-de-6-de-fevereiro-de-2026-686013621
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-369-de-4-de-fevereiro-de-2026-685995549
+
+🧿 Processando página 4/11...
+- 20 links encontrados nesta página
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-355-de-2-de-fevereiro-de-2026-685750213
+
+🧿 Processando página 5/11...
+- 20 links encontrados nesta página
+⚠️ Erro ao processar link https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-416-de-4-de-fevereiro-de-2026-685427223: Timed out after 30 seconds
+⚠️ Erro ao processar link https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-431-de-4-de-fevereiro-de-2026-685426014: invalid session id
+⚠️ Erro ao processar link https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-422-de-4-de-fevereiro-de-2026-685424355: invalid session id
+⚠️ Erro ao processar link https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-419-de-4-de-fevereiro-de-2026-685422900: invalid session id
+⚠️ Erro ao processar link https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-447-de-4-de-fevereiro-de-2026-685422750: invalid session id
+⚠️ Erro ao processar link https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-416-de-4-de-fevereiro-de-2026-685422691: invalid session id
+⚠️ Erro ao processar link https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-411-de-4-de-fevereiro-de-2026-685420617: invalid session id
+⚠️ Erro ao processar link https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-445-de-4-de-fevereiro-de-2026-685420459: invalid session id
+⚠️ Erro ao processar link https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-428-de-4-de-fevereiro-de-2026-685411402: invalid session id
+⚠️ Erro ao processar link https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-418-de-4-de-fevereiro-de-2026-685408392: invalid session id
+⚠️ Erro ao processar link https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-408-de-4-de-fevereiro-de-2026-685408313: invalid session id
+⚠️ Erro ao processar link https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-400-de-4-de-fevereiro-de-2026-685403323: invalid session id
+⚠️ Erro ao processar link https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-420-de-4-de-fevereiro-de-2026-685399034: invalid session id
+⚠️ Erro ao processar link https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-356-de-2-de-fevereiro-de-2026-685371854: invalid session id
+
+🧿 Processando página 6/11...
+Unhandled exception. OpenQA.Selenium.WebDriverException: invalid session id
+   at OpenQA.Selenium.WebDriver.UnpackAndThrowOnError(Response errorResponse, String commandToExecute)
+   at OpenQA.Selenium.WebDriver.ExecuteAsync(String driverCommandToExecute, Dictionary`2 parameters)
+   at OpenQA.Selenium.WebDriver.FindElements(By by)
+   at Program.GetResultadosHrefs(IWebDriver driver, String baseUrl) in /private/tmp/macro_dou_proj/Program.cs:line 372
+   at Program.Main() in /private/tmp/macro_dou_proj/Program.cs:line 175
+./scripts/auto_macro_parallel.sh: line 105: 47023 Abort trap: 6           dotnet "$DLL"

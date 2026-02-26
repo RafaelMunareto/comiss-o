@@ -1,0 +1,27 @@
+[Thu Feb 26 15:29:31 -03 2026] início
+PARALLEL_JOBS=3
+Período (env): START_DATE=01-01-2026 END_DATE=26-02-2026
+[build] compilando macro...
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  MacroDouTmp -> /tmp/macro_dou_proj/bin/Debug/net9.0/MacroDouTmp.dll
+
+Compilação com êxito.
+    0 Aviso(s)
+    0 Erro(s)
+
+Tempo Decorrido 00:00:01.46
+[run] iniciando PERITO_CRIMINAL -> logs/auto_macro_parallel_2026-02-26_15-29-31/PERITO_CRIMINAL.log
+[run] iniciando ESCRIVAO -> logs/auto_macro_parallel_2026-02-26_15-29-31/ESCRIVAO.log
+[run] iniciando ESCRIVA -> logs/auto_macro_parallel_2026-02-26_15-29-31/ESCRIVA.log
+[run] iniciando AGENTE -> logs/auto_macro_parallel_2026-02-26_15-29-31/AGENTE.log
+[run] iniciando DELEGADO -> logs/auto_macro_parallel_2026-02-26_15-29-31/DELEGADO.log
+[run] iniciando PAPILOSCOPISTA -> logs/auto_macro_parallel_2026-02-26_15-29-31/PAPILOSCOPISTA.log
+[resumo] links gerados:
+  - PERITO_CRIMINAL: 7
+  - ESCRIVAO: 11
+  - ESCRIVA: 2
+  - AGENTE: 44
+  - DELEGADO: 10
+  - PAPILOSCOPISTA: 4
+{"message":"Dados atualizados com sucesso."}[Thu Feb 26 15:29:34 -03 2026] fim

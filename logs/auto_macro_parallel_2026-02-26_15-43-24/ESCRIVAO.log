@@ -1,0 +1,8 @@
+Usando período: 01-01-2026 até 26-02-2026 (env override se definido)
+
+🔎 Processando cargo: ESCRIVAO
+URL: https://in.gov.br/consulta/-/buscar/dou?q=%22ESCRIVAO+DE+POLICIA+FEDERAL%22&s=todos&exactDate=personalizado&sortType=0&publishFrom=01-01-2026&publishTo=26-02-2026
+❌ Erro ao acessar URL para ESCRIVAO: The HTTP request to the remote WebDriver server for URL http://localhost:54650/session/2f87f3d85a70767f2cbaeebc3e61e3d3/url timed out after 60 seconds.
+
+🎯 Todos os cargos processados com sucesso.
+15:45:42.739  WARN DriverService: Driver service did not exit within 10 seconds. Forcing termination.
