@@ -31,7 +31,6 @@ class Program
         "demiss",
         "falec",
         "obito",
-        "readapt",
         "posse em outro cargo",
         "inacumul",
     };
@@ -52,6 +51,8 @@ class Program
         "recurso administrativo",
         "nao conheco do recurso",
         "nao conheco",
+        "cassar",
+        "cassacao",
         "indefer",
         "indefiro o pedido",
         "indeferir o pedido",

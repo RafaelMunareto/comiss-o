@@ -12,8 +12,11 @@ RUN_DIR="$LOG_DIR/auto_macro_parallel_$TS"
 mkdir -p "$RUN_DIR"
 RUN_DIR_ABS="$ROOT_DIR/$RUN_DIR"
 
-# Quantos cargos em paralelo (6 = todos ao mesmo tempo).
-PARALLEL_JOBS="${PARALLEL_JOBS:-6}"
+# Quantos cargos em paralelo.
+# Default = 5 para manter 1 browser por cargo "principal"
+# (PERITO / ESCRIVAO / AGENTE / DELEGADO / PAPILOSCOPISTA).
+# ESCRIVA roda depois, usando a vaga liberada de ESCRIVAO.
+PARALLEL_JOBS="${PARALLEL_JOBS:-5}"
 
 # Respeita override do chamador; se vazio, a macro usa o padrão interno (ontem -> hoje).
 START_DATE="${START_DATE:-}"
@@ -22,10 +25,10 @@ END_DATE="${END_DATE:-}"
 cargos=(
   "PERITO_CRIMINAL"
   "ESCRIVAO"
-  "ESCRIVA"
   "AGENTE"
   "DELEGADO"
   "PAPILOSCOPISTA"
+  "ESCRIVA"
 )
 
 {
@@ -45,10 +48,12 @@ cargos=(
   else
     declare -a pids=()
     declare -a names=()
+    escrivao_pid=""
 
     launch_cargo() {
       local cargo="$1"
       local cargo_log="$RUN_DIR_ABS/${cargo}.log"
+      local pid
       rm -f "links_${cargo}.txt"
       echo "[run] iniciando $cargo -> $cargo_log"
       (
@@ -57,8 +62,12 @@ cargos=(
         [[ -n "$END_DATE" ]] && export END_DATE
         dotnet "$DLL"
       ) >"$cargo_log" 2>&1 &
-      pids+=("$!")
+      pid="$!"
+      pids+=("$pid")
       names+=("$cargo")
+      if [[ "$cargo" == "ESCRIVAO" ]]; then
+        escrivao_pid="$pid"
+      fi
     }
 
     cargo_finished_ok() {
@@ -70,7 +79,15 @@ cargos=(
     for cargo in "${cargos[@]}"; do
       while true; do
         running=$(jobs -rp | wc -l | tr -d ' ')
-        if [[ "${running:-0}" -lt "$PARALLEL_JOBS" ]]; then
+        escriva_waiting_escrivao=0
+        # Garante que ESCRIVA reutilize a mesma vaga de paralelismo do ESCRIVAO.
+        # Em bash jobs não existe "thread fixa", então usamos dependência de término.
+        if [[ "$cargo" == "ESCRIVA" && -n "$escrivao_pid" ]]; then
+          if kill -0 "$escrivao_pid" 2>/dev/null; then
+            escriva_waiting_escrivao=1
+          fi
+        fi
+        if [[ "${running:-0}" -lt "$PARALLEL_JOBS" && "$escriva_waiting_escrivao" -eq 0 ]]; then
           break
         fi
         sleep 1
