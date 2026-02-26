@@ -797,6 +797,7 @@ app.get('/api/turmas/ordenada', async (req, res) => {
     const modalityFlags = (mod) => {
       const v = (mod || '').toString().toUpperCase();
       return {
+        hasAmpla: /(AMPLA|(^|[^A-Z])AC([^A-Z]|$))/.test(v),
         hasPPP: v.includes('PPP'),
         hasPCD: v.includes('PCD'),
       };
@@ -857,7 +858,21 @@ app.get('/api/turmas/ordenada', async (req, res) => {
     ppp.sort(sortBy('classificacao_ppp'));
     pcd.sort(sortBy('classificacao_pcd'));
 
-    const totalTargets = ampla.length + ppp.length + pcd.length;
+    const totalTargets = ampla.length;
+    const nominalAmplaSlots = Array.from({ length: totalTargets }, (_, i) => i + 1).filter(
+      (pos) => desiredPPPAt(pos) === desiredPPPAt(pos - 1) && desiredPCDAt(pos) === desiredPCDAt(pos - 1)
+    ).length;
+    const entraNaAmplaNominal = (c) => {
+      const flags = modalityFlags(c.modalidade_classificacao ?? c.modalidade);
+      if (!flags.hasAmpla || (!flags.hasPPP && !flags.hasPCD)) return false;
+      const r = Number(c.classificacao_ampla);
+      return Number.isFinite(r) && r > 0 && r < Number.MAX_SAFE_INTEGER && r <= nominalAmplaSlots;
+    };
+
+    const amplaQueue = [...ampla];
+    const pppQueue = ppp.filter((c) => !entraNaAmplaNominal(c));
+    const pcdQueue = pcd.filter((c) => !entraNaAmplaNominal(c));
+
     const ordered = [];
     const used = new Set();
     let calledPPP = 0;
@@ -881,17 +896,17 @@ app.get('/api/turmas/ordenada', async (req, res) => {
       let cand = null;
 
       if (calledPPP < reqPPP) {
-        cand = pickNext(ppp);
+        cand = pickNext(pppQueue);
         if (cand) calledPPP += 1;
       }
 
       if (!cand && calledPCD < reqPCD) {
-        cand = pickNext(pcd);
+        cand = pickNext(pcdQueue);
         if (cand) calledPCD += 1;
       }
 
       if (!cand) {
-        cand = pickNext(ampla) || pickNext(ppp) || pickNext(pcd);
+        cand = pickNext(amplaQueue);
       }
       if (!cand) break;
 

@@ -96,10 +96,14 @@ const APF_T1_BASE = {
   ppp: 192,
   pcd: 33,
 };
+const APF_T1_NOTA_CORTE_AMPLA = 106;
 
 const isPPPSlotPos = (pos: number) => pos >= 3 && (pos - 3) % 5 === 0;
 // PCD: 5a chamada e, depois, a cada 20 (21a, 41a, 61a...)
 const isPCDSlotPos = (pos: number) => pos === 5 || (pos > 5 && (pos - 1) % 20 === 0);
+const desiredPPPAt = (n: number) => (n >= 3 ? Math.floor((n - 3) / 5) + 1 : 0);
+const desiredPCDAt = (n: number) => (n < 5 ? 0 : n < 21 ? 1 : Math.floor((n - 1) / 20) + 1);
+const apfT1RowKey = (item: any) => `${String(item?.inscricao ?? '')}|${String(item?.posicao ?? '')}`;
 
 const parseModalidadeFlags = (value: any) => {
   const mod = (value || '').toString().toUpperCase();
@@ -113,27 +117,37 @@ const parseModalidadeFlags = (value: any) => {
 const classifyT1Bucket = (item: any, fallbackCand?: any): 'AMPLA' | 'PPP' | 'PCD' => {
   const slotMod = (item?.modalidade || '').toString().toUpperCase();
   const contaEm = (item?.conta_em || item?.contaEm || '').toString().toUpperCase();
-  if (contaEm === 'PPP') return 'PPP';
-  if (contaEm === 'PCD') return 'PCD';
-  if (contaEm === 'AMPLA' || contaEm === 'AC') return 'AMPLA';
-  // Para a T1 ordenada, o campo `modalidade` da lista já representa a lista/slot da chamada.
-  if (!fallbackCand && /^(AMPLA|PPP|PCD)$/.test(slotMod)) {
-    if (slotMod === 'PPP') return 'PPP';
-    if (slotMod === 'PCD') return 'PCD';
-    return 'AMPLA';
-  }
   const flags = fallbackCand?.__modCat || fallbackCand?.__modalidadeParsed || null;
   const mod = (
     fallbackCand?.modalidadeOriginal ??
     fallbackCand?.modalidade ??
-    item?.modalidade ??
     item?.modalidade_classificacao ??
+    item?.modalidade ??
     ''
   ).toString().toUpperCase();
   const parsed = parseModalidadeFlags(mod);
   const hasAmpla = flags ? !!flags.hasAmpla : parsed.hasAmpla;
   const hasPPP = flags ? !!flags.hasPPP : parsed.hasPPP;
   const hasPCD = flags ? !!flags.hasPCD : parsed.hasPCD;
+
+  // T1 fixa de APF: concomitante com classificação ampla dentro do corte nominal
+  // (405 vagas de ampla na T1 histórica) não deve consumir slot PPP/PCD.
+  const rankAmplaT1 = toValidRank(
+    fallbackCand?.classificacaoAmpla ?? item?.classificacao_ampla ?? item?.classificacaoAmpla
+  );
+  if (hasAmpla && (hasPPP || hasPCD) && rankAmplaT1 !== null && rankAmplaT1 <= APF_T1_BASE.ampla) {
+    return 'AMPLA';
+  }
+
+  if (contaEm === 'PPP') return 'PPP';
+  if (contaEm === 'PCD') return 'PCD';
+  if (contaEm === 'AMPLA' || contaEm === 'AC') return 'AMPLA';
+  // Para a T1 ordenada, o campo `modalidade` da lista pode representar a lista/slot da chamada.
+  if (!fallbackCand && /^(AMPLA|PPP|PCD)$/.test(slotMod)) {
+    if (slotMod === 'PPP') return 'PPP';
+    if (slotMod === 'PCD') return 'PCD';
+    return 'AMPLA';
+  }
 
   const posNum = Number(item?.posicao);
   if (Number.isFinite(posNum)) {
@@ -367,41 +381,25 @@ class AlternatingCaller {
       let slot: 'AMPLA' | 'PPP' | 'PCD' = 'AMPLA';
 
       if (isSlotPPP(pos)) {
-        // Slot PPP: tenta PPP; se não houver, reverte para ampla.
+        // Slot PPP: tenta PPP; se não houver, reverte para ampla (somente fila ampla/concomitantes).
         cand = pickPPPOnly();
         if (cand) slot = 'PPP';
         if (!cand) {
           cand = pickAmpla();
           if (cand) slot = 'AMPLA';
         }
-        if (!cand) {
-          cand = pickPCDOnly();
-          if (cand) slot = 'AMPLA';
-        }
       } else if (isSlotPCD(pos)) {
-        // Slot PCD: tenta PCD; se não houver, reverte para ampla.
+        // Slot PCD: tenta PCD; se não houver, reverte para ampla (somente fila ampla/concomitantes).
         cand = pickPCDOnly();
         if (cand) slot = 'PCD';
         if (!cand) {
           cand = pickAmpla();
           if (cand) slot = 'AMPLA';
         }
-        if (!cand) {
-          cand = pickPPPOnly();
-          if (cand) slot = 'AMPLA';
-        }
       } else {
-        // Slot de ampla permanece AMPLA, mesmo quando preenchido por fallback.
+        // Slot de ampla só pode ser preenchido pela fila ampla/concomitantes.
         cand = pickAmpla();
         if (cand) slot = 'AMPLA';
-        if (!cand) {
-          cand = pickPPPOnly();
-          if (cand) slot = 'AMPLA';
-        }
-        if (!cand) {
-          cand = pickPCDOnly();
-          if (cand) slot = 'AMPLA';
-        }
       }
 
       if (!cand) {
@@ -668,6 +666,66 @@ export function ClassSimulator({
     return map;
   }, [candidatesByCargo]);
 
+  const apfT1ContaMap = useMemo(() => {
+    const out = new Map<string, 'AMPLA' | 'PPP' | 'PCD'>();
+    const rows = [...(turmaApfOrdenada || [])]
+      .filter((item: any) => Number.isFinite(Number(item?.posicao)))
+      .sort((a: any, b: any) => Number(a.posicao) - Number(b.posicao));
+
+    let calledPPP = 0;
+    let calledPCD = 0;
+
+    rows.forEach((item: any) => {
+      if (Number(item?.subjudice ?? 0) === 1) return;
+
+      const fallbackCand = apfCandidatesByInscricao.get((item?.inscricao || '').toString()) || null;
+      const flags =
+        fallbackCand?.__modCat ??
+        parseModalidadeFlags(
+          fallbackCand?.modalidadeOriginal ??
+            fallbackCand?.modalidade ??
+            item?.modalidade_classificacao ??
+            item?.modalidade ??
+            ''
+        );
+      const hasAmpla = !!flags.hasAmpla;
+      const hasPPP = !!flags.hasPPP;
+      const hasPCD = !!flags.hasPCD;
+
+      const rankAmpla = toValidRank(
+        fallbackCand?.classificacaoAmpla ?? item?.classificacao_ampla ?? item?.classificacaoAmpla
+      );
+      const nota = toNotaFinal(fallbackCand ?? item);
+      const temCorteAmplaT1 =
+        hasAmpla &&
+        (hasPPP || hasPCD) &&
+        (
+          (rankAmpla !== null && rankAmpla <= APF_T1_BASE.ampla) ||
+          (nota !== null && nota >= APF_T1_NOTA_CORTE_AMPLA)
+        );
+
+      const pos = Number(item.posicao);
+      const reqPPP = desiredPPPAt(pos);
+      const reqPCD = desiredPCDAt(pos);
+
+      let bucket: 'AMPLA' | 'PPP' | 'PCD' = 'AMPLA';
+      if (calledPPP < reqPPP && hasPPP && !temCorteAmplaT1) {
+        bucket = 'PPP';
+        calledPPP += 1;
+      } else if (calledPCD < reqPCD && hasPCD && !temCorteAmplaT1) {
+        bucket = 'PCD';
+        calledPCD += 1;
+      }
+
+      out.set(apfT1RowKey(item), bucket);
+    });
+
+    return out;
+  }, [turmaApfOrdenada, apfCandidatesByInscricao]);
+
+  const classifyApfT1Bucket = (item: any, fallbackCand?: any): 'AMPLA' | 'PPP' | 'PCD' =>
+    apfT1ContaMap.get(apfT1RowKey(item)) ?? classifyT1Bucket(item, fallbackCand);
+
   const apfT1ReferenciaSimulada = useMemo(() => {
     const base = (candidatesByCargo['Agente de Polícia Federal'] || []).map((c: any) => ({ ...c }));
     return orderByAlternancia(base as any[]);
@@ -753,7 +811,7 @@ export function ClassSimulator({
                       fallbackCand?.modalidade ??
                       item?.modalidade
                   ),
-                  __slot: classifyT1Bucket(item, fallbackCand),
+                  __slot: classifyApfT1Bucket(item, fallbackCand),
                 };
               });
               }
@@ -930,7 +988,7 @@ export function ClassSimulator({
         if (item.subjudice) counts.subjudice += 1;
         // Conta exatamente pela mesma base da tabela da T1 (turmaApfOrdenada),
         // para o resumo "APF — ..." bater com o que está visível.
-        const bucket = classifyT1Bucket(item);
+        const bucket = classifyApfT1Bucket(item);
         if (bucket === 'PPP') counts.ppp += 1;
         else if (bucket === 'PCD') counts.pcd += 1;
         else counts.ampla += 1;
@@ -956,7 +1014,7 @@ export function ClassSimulator({
     }
 
     return calcFromOrdenada();
-  }, [turmaApfResumo, turmaApfOrdenada]);
+  }, [turmaApfResumo, turmaApfOrdenada, classifyApfT1Bucket]);
 
   // Adicionar turma
   const addTurma = () => {
@@ -1112,7 +1170,7 @@ export function ClassSimulator({
       const rows = (turmaApfOrdenada || [])
         .map((cand: any) => {
           const mod = ((cand.modalidade_classificacao ?? cand.modalidade) || '').toString();
-          const bucket = cand.subjudice ? 'SJ' : classifyT1Bucket(cand);
+          const bucket = cand.subjudice ? 'SJ' : classifyApfT1Bucket(cand);
           return `
             <tr>
               <td>${escapeHtml(cand.posicao)}</td>
@@ -1601,7 +1659,7 @@ export function ClassSimulator({
                       <tbody className="divide-y divide-yellow-600/20">
                         {pagedTurmaApf.map((cand: any) => {
                           const mod = ((cand.modalidade_classificacao ?? cand.modalidade) || '').toString();
-                          const bucket = cand.subjudice ? 'SJ' : classifyT1Bucket(cand);
+                          const bucket = cand.subjudice ? 'SJ' : classifyApfT1Bucket(cand);
                           return (
                             <tr key={`${cand.inscricao}-${cand.posicao}`} className="hover:bg-yellow-400/5 transition-colors">
                               <td className="px-2 py-1 text-yellow-300 font-semibold">{cand.posicao}</td>
