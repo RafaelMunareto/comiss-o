@@ -11,6 +11,8 @@ LOG="$LOG_DIR/auto_macro_parallel_$TS.log"
 RUN_DIR="$LOG_DIR/auto_macro_parallel_$TS"
 mkdir -p "$RUN_DIR"
 RUN_DIR_ABS="$ROOT_DIR/$RUN_DIR"
+SYNC_APPROVED_TO_PROD="${SYNC_APPROVED_TO_PROD:-false}"
+APPROVED_API_URL="${APPROVED_API_URL:-https://www.comissaoaprovadospf.com.br/api/approved}"
 
 # Quantos cargos em paralelo.
 # Default = 5 para manter 1 browser por cargo "principal"
@@ -165,17 +167,30 @@ cargos=(
     fi
   fi
 
-  # Mantém o comportamento do wrapper original após a coleta
-  npm run macro:update || echo "macro:update falhou" >&2
+  # Mantém atualização local e só sincroniza produção com opt-in explícito.
+  macro_update_ok=0
+  if npm run macro:update; then
+    macro_update_ok=1
+  else
+    echo "macro:update falhou" >&2
+  fi
 
-  curl -s -X PUT https://www.comissaoaprovadospf.com.br/api/approved -H 'Content-Type: application/json' \
-    -d @<(node - <<'JS'
+  if [[ "$SYNC_APPROVED_TO_PROD" == "true" ]]; then
+    if [[ "$macro_update_ok" -ne 1 ]]; then
+      echo "[skip] sync de /api/approved ignorado porque macro:update falhou" >&2
+    else
+      curl -s -X PUT "$APPROVED_API_URL" -H 'Content-Type: application/json' \
+      -d @<(node - <<'JS'
 const path = require('path');
 const db = new (require('better-sqlite3'))(path.join(__dirname, '..', 'data', 'app.db'));
 const rows = db.prepare('SELECT cargo, total_aprovados as totalAprovados, cargos_vagos as cargosVagos, bi, macro FROM approved_by_cargo').all();
 console.log(JSON.stringify(rows));
 JS
-    ) || echo "curl PUT falhou" >&2
+      ) || echo "curl PUT falhou" >&2
+    fi
+  else
+    echo "[skip] sync de /api/approved desativado (SYNC_APPROVED_TO_PROD=false)"
+  fi
 
   echo "[$(date)] fim"
 } | tee "$LOG"

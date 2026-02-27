@@ -218,8 +218,11 @@ const countComboCompensacaoByNextAmplaCut = (listaAnterior: any[], listaAtualBas
   const amplaBase = atualBase.filter((c: any) => getSlotLabel(c) === 'AMPLA');
   if (amplaBase.length === 0) return { extraPPP: 0, extraPCD: 0 };
 
-  const anteriores = (listaAnterior || []).filter((c: any) => {
+  const anterioresComExtras = (listaAnterior || []).filter((c: any) => {
     if (Number(c?.subjudice ?? 0) === 1) return false;
+    return true;
+  });
+  const anteriores = anterioresComExtras.filter((c: any) => {
     // Evita efeito cascata: vaga extra de compensação em uma turma
     // não gera nova compensação na turma seguinte.
     if ((c as any).__extraCompensacao) return false;
@@ -230,23 +233,18 @@ const countComboCompensacaoByNextAmplaCut = (listaAnterior: any[], listaAtualBas
     parseModalidadeFlags((c as any).modalidadeOriginal ?? (c as any).modalidade ?? '');
 
   // Regra: só gera "pagamento" se o concomitante (cota + ampla) usado em slot de cota
-  // NÃO teria entrado pela ampla na própria turma anterior.
-  const corteAmplaAnterior = (() => {
-    let maiorRank: number | null = null;
-    anteriores.forEach((c: any) => {
-      if (getSlotLabel(c) !== 'AMPLA') return;
-      const rankAmpla = toValidRank((c as any).classificacaoAmpla);
-      if (rankAmpla === null) return;
-      if (maiorRank === null || rankAmpla > maiorRank) maiorRank = rankAmpla;
-    });
-    return maiorRank;
-  })();
+  // NÃO teria entrado pela ampla no corte NOMINAL da turma anterior.
+  // Usa o tamanho da turma anterior (final) para calcular quantas posições são de ampla
+  // pela alternância base, e não quantas amplas sobraram após compensação.
+  const vagasNominaisAmplaAnterior = Array.from(
+    { length: Math.max(0, anterioresComExtras.length) },
+    (_, i) => i + 1
+  ).filter((pos) => !isPPPSlotPos(pos) && !isPCDSlotPos(pos)).length;
 
   const tinhaNotaParaAmplaNaTurmaAnterior = (c: any) => {
     const rankAmpla = toValidRank((c as any).classificacaoAmpla);
     if (rankAmpla === null) return false;
-    if (corteAmplaAnterior === null) return false;
-    return rankAmpla <= corteAmplaAnterior;
+    return rankAmpla <= vagasNominaisAmplaAnterior;
   };
 
   const elegiveisPPP = anteriores.filter((c: any) => {
