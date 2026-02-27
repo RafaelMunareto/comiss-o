@@ -80,7 +80,7 @@ export function AdminApprovedPage({ onLogout }: AdminApprovedPageProps) {
     );
   }, [data]);
 
-  const handleChange = (index: number, field: keyof Pick<ApprovedItem, 'totalAprovados' | 'bi' | 'macro'>, value: number) => {
+  const handleChange = (index: number, field: keyof Pick<ApprovedItem, 'bi' | 'macro'>, value: number) => {
     setData((prev) => {
       const copy = [...prev];
       const current = { ...copy[index], [field]: value };
@@ -118,7 +118,7 @@ export function AdminApprovedPage({ onLogout }: AdminApprovedPageProps) {
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-xl md:text-2xl font-black uppercase tracking-tight">Admin - Aprovados</h1>
-            <p className="text-gray-400 mt-1 text-sm">Atualize os números e salve para persistir no banco.</p>
+            <p className="text-gray-400 mt-1 text-sm">Total de aprovados é automático pela classificação. Edite apenas BI e MACRO.</p>
           </div>
           {onLogout && (
             <button
@@ -176,9 +176,11 @@ export function AdminApprovedPage({ onLogout }: AdminApprovedPageProps) {
                     type="number"
                     min={0}
                     value={item.totalAprovados}
-                    onChange={(e) => handleChange(idx, 'totalAprovados', Number(e.target.value))}
-                    className="mt-1 px-3 py-2 rounded bg-neutral-950 border border-neutral-800 text-white focus:border-yellow-500 focus:outline-none"
+                    readOnly
+                    disabled
+                    className="mt-1 px-3 py-2 rounded bg-neutral-900 border border-neutral-800 text-gray-300 opacity-80 cursor-not-allowed"
                   />
+                  <span className="text-[11px] text-gray-500 mt-1">Automático (classificação)</span>
                 </label>
                 <label className="flex flex-col text-sm text-gray-300 font-bold">
                   BI

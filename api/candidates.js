@@ -332,6 +332,38 @@ const getTableColumnFlags = async (sql, table) => {
   };
 };
 
+export const countAprovadosByCargoFromClassificacao = async (sql) => {
+  const approvedCargoTables = [
+    { cargo: 'Delegado de Polícia Federal', table: 'delegado_pf' },
+    { cargo: 'Agente de Polícia Federal', table: 'agente_pf' },
+    { cargo: 'Escrivão de Polícia Federal', table: 'escrivao_pf' },
+    { cargo: 'Perito Criminal Federal', table: 'perito_pf' },
+    { cargo: 'Papiloscopista Policial Federal', table: 'papiloscopista_pf' },
+  ];
+
+  const tableFlagsByTable = new Map();
+  await Promise.all(
+    approvedCargoTables.map(async ({ table }) => {
+      const flags = await getTableColumnFlags(sql, table);
+      tableFlagsByTable.set(table, flags);
+    })
+  );
+
+  const pairs = await Promise.all(
+    approvedCargoTables.map(async ({ cargo, table }) => {
+      const flags = tableFlagsByTable.get(table) || { hasCbColumn: false };
+      const rows = await sql.query(`SELECT * FROM (${baseQuery(table, flags)}) t`);
+      const cfg = tableConfigs.find((c) => c.table === table) || { table, cargo, offset: 0 };
+      const aprovados = rows
+        .map((row) => mapRow(row, cfg))
+        .filter((c) => ((c.situacaoFinal ?? c.situacao) || '') === 'Aprovado').length;
+      return [cargo, aprovados];
+    })
+  );
+
+  return Object.fromEntries(pairs);
+};
+
 const mapRow = (row, config) => {
   const modalidadeBase = normalizeModalidade(row.modalidade);
   const areaNormalized = config.table === 'perito_pf' ? normalizeArea(row.area) : row.area;
@@ -398,11 +430,13 @@ const mapRow = (row, config) => {
   const falhaPsico = !Number.isFinite(psicoVal) || psicoVal === 0;
   const isSubjudice = Number(subjudiceVal) === 1;
   const falhaCb = cbVal === null || cbVal === undefined || Number(cbVal) !== 1;
+  const aprovadoPorCb = Number(cbVal) === 1;
 
-  // Modalidades combinadas: basta uma trilha (Ampla, PPP ou PCD) estar válida.
-  const trilhaPPP = (hasPPPComHetero && !falhaTaf && !falhaExame && !falhaPsico && !falhaCb) || isSubjudice;
-  const trilhaPCD = (hasPCD && !falhaTaf && !falhaExame && !falhaBiopsico && !falhaPsico && !falhaCb) || isSubjudice;
-  const trilhaAmpla = (hasAmpla && !falhaTaf && !falhaExame && !falhaPsico && !falhaCb) || isSubjudice;
+  // Regra solicitada: cb = 1 aprova sem exceção.
+  // Mantemos as trilhas por modalidade para preservar classificações/lists.
+  const trilhaPPP = (hasPPPComHetero && !falhaTaf && !falhaExame && !falhaPsico && !falhaCb) || (aprovadoPorCb && hasPPP) || isSubjudice;
+  const trilhaPCD = (hasPCD && !falhaTaf && !falhaExame && !falhaBiopsico && !falhaPsico && !falhaCb) || (aprovadoPorCb && hasPCD) || isSubjudice;
+  const trilhaAmpla = (hasAmpla && !falhaTaf && !falhaExame && !falhaPsico && !falhaCb) || (aprovadoPorCb && hasAmpla) || isSubjudice;
   const situacaoCalc = isSubjudice || trilhaPPP || trilhaPCD || trilhaAmpla ? 'Aprovado' : 'Reprovado';
 
   // Escolhe classificação conforme a trilha válida.
