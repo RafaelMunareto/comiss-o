@@ -435,6 +435,58 @@ const toNonNegativeInt = (v, fallback = 0) => {
 };
 
 const fetchApprovedTotalsFromClassificacao = async () => {
+  const intFlagToBool = (value) => {
+    if (value === null || value === undefined) return null;
+    const raw = value.toString().trim();
+    const n = Number(raw.replace(',', '.'));
+    if (Number.isFinite(n) && n === 1) return true;
+    if (Number.isFinite(n) && n === 0) return null;
+    const norm = raw.toLowerCase();
+    if (['sim', 's', 'yes', 'y', 'true', '1'].includes(norm)) return true;
+    if (['nao', 'não', 'n', 'no', 'false', '0'].includes(norm)) return null;
+    return null;
+  };
+  const phaseApproved = (v) => {
+    if (v === undefined || v === null) return false;
+    if (typeof v === 'boolean') return v;
+    const normalized = v.toString().trim().toLowerCase();
+    if (normalized === '1' || normalized === 'true') return true;
+    if (normalized.includes('aprov')) return true;
+    const num = Number(normalized);
+    if (Number.isFinite(num) && num !== 0) return true;
+    return false;
+  };
+  const parseModalidadeForStats = (value) => {
+    const normalized = (value || 'Ampla').toString().toUpperCase();
+    const parts = normalized
+      .split(/[+/]/)
+      .map((p) => p.trim())
+      .filter(Boolean);
+    const set = new Set(parts);
+    return {
+      hasAmpla: set.has('AMPLA'),
+      hasPPP: set.has('PPP'),
+      hasPCD: set.has('PCD'),
+    };
+  };
+  const getDerivedStatusForStats = (c) => {
+    const tafOk = phaseApproved(c.fases?.taf?.status ?? c.taf);
+    const exameOk = phaseApproved(c.fases?.examesMedicos?.status ?? c.exame_medico);
+    const { hasAmpla, hasPCD, hasPPP } = parseModalidadeForStats(c.modalidadeOriginal ?? c.modalidade);
+    const biopsicoOk = !hasPCD || intFlagToBool(c.biopisico) === true;
+    const heteroOk = !hasPPP || intFlagToBool(c.hetero) === true;
+    const psicoOk = phaseApproved(c.fases?.psicotecnico?.status ?? c.psicotecnico);
+    const subjudiceOk = intFlagToBool(c.subjudice) === true;
+    const cbOk = intFlagToBool(c.cb) === true;
+
+    const trilhaPPP = hasPPP && heteroOk && tafOk && exameOk && psicoOk && cbOk;
+    const trilhaPCD = hasPCD && biopsicoOk && tafOk && exameOk && psicoOk && cbOk;
+    const trilhaAmpla = hasAmpla && tafOk && exameOk && psicoOk && cbOk;
+
+    if (subjudiceOk || trilhaPPP || trilhaPCD || trilhaAmpla) return 'Aprovado';
+    return 'Reprovado';
+  };
+
   if (!connectionString) return null;
   const normalized = connectionString.replace(/^postgresql:\/\//i, 'postgres://');
   const sql = neon(normalized);
@@ -450,9 +502,11 @@ const fetchApprovedTotalsFromClassificacao = async () => {
       const flags = tableFlagsByTable.get(table) || { hasCbColumn: false };
       const rows = await sql.query(`SELECT * FROM (${baseQuery(table, flags)}) t`);
       const cfg = tableConfigs.find((c) => c.table === table) || { table, cargo, offset: 0 };
-      const aprovados = rows
-        .map((row) => mapRow(row, cfg))
-        .filter((c) => ((c.situacaoFinal ?? c.situacao) || '') === 'Aprovado').length;
+      const aprovados = rows.map((row) => mapRow(row, cfg)).reduce((acc, c) => {
+        const isSubjudice = intFlagToBool(c.subjudice) === true;
+        if (isSubjudice) return acc;
+        return acc + (getDerivedStatusForStats(c) === 'Aprovado' ? 1 : 0);
+      }, 0);
       return [cargo, toNonNegativeInt(aprovados)];
     })
   );
