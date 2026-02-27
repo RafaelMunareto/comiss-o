@@ -15,6 +15,15 @@ import { Skeleton } from '@/app/components/ui/skeleton';
 import type { Candidate } from '@/app/data/candidates';
 import { clearAuthSession, hasValidAuthSession, persistAuthSession } from '@/app/utils/auth';
 
+type Page = 'home' | 'admin' | 'classificacao' | 'simulador';
+
+const pageFromPath = (pathname: string): Page => {
+  if (pathname === '/admin') return 'admin';
+  if (pathname === '/classificacao') return 'classificacao';
+  if (pathname === '/simulador') return 'simulador';
+  return 'home';
+};
+
 function SimulatorLoadingSkeleton() {
   const cargoCards = [
     'DPF',
@@ -83,7 +92,7 @@ function SimulatorLoadingSkeleton() {
 }
 
 export default function App() {
-  const [page, setPage] = useState<'home' | 'admin' | 'classificacao' | 'simulador'>('home');
+  const [page, setPage] = useState<Page>(() => pageFromPath(window.location.pathname));
   const [isAuthenticated, setIsAuthenticated] = useState(() => hasValidAuthSession());
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -101,17 +110,13 @@ export default function App() {
   const [turmaApfResumo, setTurmaApfResumo] = useState<{ configuradas: number; preenchidas: number; contagens?: any } | null>(null);
 
   useEffect(() => {
-    const path = window.location.pathname;
-    if (path === '/admin') {
-      setPage('admin');
-    } else if (path === '/classificacao') {
-      setPage('classificacao');
-    } else if (path === '/simulador') {
-      setPage('simulador');
-    } else {
-      setPage('home');
-    }
+    const syncPage = () => setPage(pageFromPath(window.location.pathname));
+    window.addEventListener('popstate', syncPage);
+    syncPage();
     setIsAuthenticated(hasValidAuthSession());
+    return () => {
+      window.removeEventListener('popstate', syncPage);
+    };
   }, []);
 
   useEffect(() => {

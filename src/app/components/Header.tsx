@@ -12,6 +12,19 @@ interface HeaderProps {
 export function Header({ currentPage, isAuthenticated = false, onLogout }: HeaderProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
+  const scrollToSectionWhenAvailable = (id: string, attempt = 0) => {
+    const element = document.getElementById(id);
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth' });
+      setIsMenuOpen(false);
+      return;
+    }
+    if (attempt >= 60) return;
+    window.requestAnimationFrame(() => {
+      scrollToSectionWhenAvailable(id, attempt + 1);
+    });
+  };
+
   const scrollToSection = (id: string) => {
     const element = document.getElementById(id);
     if (element) {
@@ -20,8 +33,14 @@ export function Header({ currentPage, isAuthenticated = false, onLogout }: Heade
     }
   };
 
-  const handleNav = (path: string) => {
-    window.location.href = path;
+  const handleNav = (path: string, scrollTop = true) => {
+    if (window.location.pathname !== path) {
+      window.history.pushState({}, '', path);
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    }
+    if (scrollTop) {
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    }
     setIsMenuOpen(false);
   };
 
@@ -29,7 +48,14 @@ export function Header({ currentPage, isAuthenticated = false, onLogout }: Heade
     if (currentPage === 'home') {
       scrollToSection(section);
     } else {
-      handleNav('/');
+      if (window.location.pathname !== '/') {
+        window.history.pushState({}, '', `/#${section}`);
+        window.dispatchEvent(new PopStateEvent('popstate'));
+      } else {
+        window.history.replaceState({}, '', `/#${section}`);
+      }
+      scrollToSectionWhenAvailable(section);
+      setIsMenuOpen(false);
     }
   };
 
