@@ -99,10 +99,10 @@ const APF_T1_BASE = {
 const APF_T1_NOTA_CORTE_AMPLA = 106;
 
 const isPPPSlotPos = (pos: number) => pos >= 3 && (pos - 3) % 5 === 0;
-// PCD: 5a chamada e, depois, a cada 20 (21a, 41a, 61a...)
-const isPCDSlotPos = (pos: number) => pos === 5 || (pos > 5 && (pos - 1) % 20 === 0);
+// PCD: 5a chamada e, depois, a cada 20 (25a, 45a, 65a...)
+const isPCDSlotPos = (pos: number) => pos === 5 || (pos > 5 && (pos - 5) % 20 === 0);
 const desiredPPPAt = (n: number) => (n >= 3 ? Math.floor((n - 3) / 5) + 1 : 0);
-const desiredPCDAt = (n: number) => (n < 5 ? 0 : n < 21 ? 1 : Math.floor((n - 1) / 20) + 1);
+const desiredPCDAt = (n: number) => (n < 5 ? 0 : n < 25 ? 1 : Math.floor((n - 5) / 20) + 1);
 const apfT1RowKey = (item: any) => `${String(item?.inscricao ?? '')}|${String(item?.posicao ?? '')}`;
 
 const parseModalidadeFlags = (value: any) => {
@@ -232,31 +232,37 @@ const countComboCompensacaoByNextAmplaCut = (listaAnterior: any[], listaAtualBas
     (c as any)?.__modCat ??
     parseModalidadeFlags((c as any).modalidadeOriginal ?? (c as any).modalidade ?? '');
 
-  // Regra: só gera "pagamento" se o concomitante (cota + ampla) usado em slot de cota
-  // NÃO teria entrado pela ampla no corte NOMINAL da turma anterior.
-  // Usa o tamanho da turma anterior (final) para calcular quantas posições são de ampla
-  // pela alternância base, e não quantas amplas sobraram após compensação.
-  const vagasNominaisAmplaAnterior = Array.from(
-    { length: Math.max(0, anterioresComExtras.length) },
-    (_, i) => i + 1
-  ).filter((pos) => !isPPPSlotPos(pos) && !isPCDSlotPos(pos)).length;
+  // Regra da compensação sequencial:
+  // a turma atual paga a turma anterior.
+  // Conta dual usado em cota na turma anterior (PPP+AMPLA em PPP / PCD+AMPLA em PCD)
+  // quando sua nota é MAIOR que a nota do último AMPLA da turma atual.
+  const corteNotaAmplaAtual = (() => {
+    let menor: number | null = null;
+    for (const c of amplaBase) {
+      const nota = toNotaFinal(c);
+      if (nota === null) continue;
+      if (menor === null || nota < menor) menor = nota;
+    }
+    return menor;
+  })();
 
-  const tinhaNotaParaAmplaNaTurmaAnterior = (c: any) => {
-    const rankAmpla = toValidRank((c as any).classificacaoAmpla);
-    if (rankAmpla === null) return false;
-    return rankAmpla <= vagasNominaisAmplaAnterior;
+  const tinhaNotaParaAmplaNaAtual = (c: any) => {
+    if (corteNotaAmplaAtual === null) return false;
+    const nota = toNotaFinal(c);
+    if (nota === null) return false;
+    return nota > corteNotaAmplaAtual;
   };
 
   const elegiveisPPP = anteriores.filter((c: any) => {
     const flags = flagsCompensacao(c);
     if (!(flags.hasAmpla && flags.hasPPP && getSlotLabel(c) === 'PPP')) return false;
-    return !tinhaNotaParaAmplaNaTurmaAnterior(c);
+    return tinhaNotaParaAmplaNaAtual(c);
   });
 
   const elegiveisPCD = anteriores.filter((c: any) => {
     const flags = flagsCompensacao(c);
     if (!(flags.hasAmpla && flags.hasPCD && getSlotLabel(c) === 'PCD')) return false;
-    return !tinhaNotaParaAmplaNaTurmaAnterior(c);
+    return tinhaNotaParaAmplaNaAtual(c);
   });
 
   // A reversão é gerada pelos concomitantes que ocuparam slot de cota
@@ -328,7 +334,7 @@ class AlternatingCaller {
     const ordered: Candidate[] = [];
     const used = new Set<number>();
     const isSlotPPP = (pos: number) => pos >= 3 && (pos - 3) % 5 === 0;
-    const isSlotPCD = (pos: number) => pos === 5 || (pos > 5 && (pos - 1) % 20 === 0);
+    const isSlotPCD = (pos: number) => pos === 5 || (pos > 5 && (pos - 5) % 20 === 0);
     const totalTargets =
       limitSlots !== undefined ? Math.min(this.total, Math.max(0, limitSlots)) : this.total;
 
@@ -370,9 +376,33 @@ class AlternatingCaller {
     const pickAmpla = () => pick(amplaQueue);
     const pickPPPOnly = () => pick(pppQueue);
     const pickPCDOnly = () => pick(pcdQueue);
+    const remainingFrom = (arr: Candidate[]) => arr.filter((c) => !used.has(c.id)).length;
+
+    const targetPPP = desiredPPPAt(totalTargets);
+    const targetPCD = desiredPCDAt(totalTargets);
+    let calledPPP = 0;
+    let calledPCD = 0;
+
+    const pickFallbackForAmplaSlot = () => {
+      // Tenta consumir primeiro o excedente de cota (o que não compromete
+      // o cumprimento dos slots PPP/PCD restantes da turma).
+      const remPPP = remainingFrom(pppQueue);
+      const remPCD = remainingFrom(pcdQueue);
+      const needPPP = Math.max(0, targetPPP - calledPPP);
+      const needPCD = Math.max(0, targetPCD - calledPCD);
+      const surplusPPP = remPPP - needPPP;
+      const surplusPCD = remPCD - needPCD;
+
+      if (surplusPPP > 0) return pickPPPOnly();
+      if (surplusPCD > 0) return pickPCDOnly();
+
+      // Último recurso para completar turma.
+      return pickPPPOnly() || pickPCDOnly();
+    };
     let consecutiveMisses = 0;
-    const maxPositionsScanned =
-      limitSlots !== undefined ? Math.max(200, limitSlots * 10) : Math.max(200, totalTargets * 25);
+    // Não deve varrer posições além do tamanho nominal da turma.
+    // Isso evita criar slots de cota "extras" (ex.: 28ª, 33ª...) em turmas de 24 vagas.
+    const maxPositionsScanned = totalTargets;
 
     for (let pos = 1; ordered.length < totalTargets && pos <= maxPositionsScanned; pos++) {
       let cand: Candidate | null = null;
@@ -381,23 +411,45 @@ class AlternatingCaller {
       if (isSlotPPP(pos)) {
         // Slot PPP: tenta PPP; se não houver, reverte para ampla (somente fila ampla/concomitantes).
         cand = pickPPPOnly();
-        if (cand) slot = 'PPP';
+        if (cand) {
+          slot = 'PPP';
+          calledPPP += 1;
+        }
         if (!cand) {
           cand = pickAmpla();
-          if (cand) slot = 'AMPLA';
+          if (cand) {
+            slot = 'AMPLA';
+          } else {
+            cand = pickFallbackForAmplaSlot();
+            if (cand) slot = 'AMPLA';
+          }
         }
       } else if (isSlotPCD(pos)) {
         // Slot PCD: tenta PCD; se não houver, reverte para ampla (somente fila ampla/concomitantes).
         cand = pickPCDOnly();
-        if (cand) slot = 'PCD';
+        if (cand) {
+          slot = 'PCD';
+          calledPCD += 1;
+        }
         if (!cand) {
           cand = pickAmpla();
-          if (cand) slot = 'AMPLA';
+          if (cand) {
+            slot = 'AMPLA';
+          } else {
+            cand = pickFallbackForAmplaSlot();
+            if (cand) slot = 'AMPLA';
+          }
         }
       } else {
-        // Slot de ampla só pode ser preenchido pela fila ampla/concomitantes.
+        // Slot de ampla: prioriza fila ampla/concomitantes.
+        // Se a ampla acabar, usa excedente de PPP/PCD sem alterar o slot.
         cand = pickAmpla();
-        if (cand) slot = 'AMPLA';
+        if (cand) {
+          slot = 'AMPLA';
+        } else {
+          cand = pickFallbackForAmplaSlot();
+          if (cand) slot = 'AMPLA';
+        }
       }
 
       if (!cand) {
@@ -815,7 +867,6 @@ export function ClassSimulator({
               }
               apfPrimeiraTurmaSimuladaProcessada = true;
             }
-            const compensacaoPendente = countComboCompensacaoByNextAmplaCut(listaAnteriorParaCompensar, selecionadosBaseDaTurma as any[]);
             const idsJaSelecionados = new Set(selecionados.map((c) => c.id));
             const extrasBase = candidatesByCargo[cargo].filter((c: any) => {
               if (candidatosUsados.has(c.id)) return false;
@@ -839,34 +890,48 @@ export function ClassSimulator({
                 if (ag !== bg) return ag - bg;
                 return String(a.inscricao || '').localeCompare(String(b.inscricao || ''));
               });
+            const aplicarCompensacao = (baseSelecionados: Candidate[], req: { extraPPP: number; extraPCD: number }) => {
+              // Prioriza preencher PCD primeiro (fila mais restrita) para evitar
+              // que um dual (PPP+PCD) seja consumido em PPP e falte no PCD.
+              const pcdElegiveis = sortByCota('classificacaoPCD').filter((c: any) => {
+                const flags =
+                  (c as any)?.__modCat ??
+                  parseModalidadeFlags((c as any).modalidadeOriginal ?? (c as any).modalidade ?? '');
+                return !!flags.hasPCD;
+              });
+              const extrasPCD = pcdElegiveis.slice(0, Math.max(0, req.extraPCD)).map((c: any) => ({
+                ...c,
+                __slot: 'PCD',
+                __extraCompensacao: true,
+              }));
 
-            const pppElegiveis = sortByCota('classificacaoPPP').filter((c: any) => {
-              // A geração da reversão é restrita aos concomitantes da turma anterior.
-              // O preenchimento da vaga extra segue a fila PPP (pode ser PPP puro).
-              return rankVal((c as any).classificacaoPPP) !== Number.MAX_SAFE_INTEGER;
-            });
-            const extrasPPP = pppElegiveis.slice(0, compensacaoPendente.extraPPP).map((c: any) => ({
-              ...c,
-              __slot: 'PPP',
-              __extraCompensacao: true,
-            }));
+              const idsExtrasPCD = new Set(extrasPCD.map((c) => c.id));
+              const pppElegiveis = sortByCota('classificacaoPPP').filter((c: any) => {
+                // A geração da reversão é restrita aos concomitantes da turma anterior.
+                // O preenchimento da vaga extra segue a fila PPP (pode ser PPP puro).
+                const flags =
+                  (c as any)?.__modCat ??
+                  parseModalidadeFlags((c as any).modalidadeOriginal ?? (c as any).modalidade ?? '');
+                return !!flags.hasPPP && !idsExtrasPCD.has(c.id);
+              });
+              const extrasPPP = pppElegiveis.slice(0, Math.max(0, req.extraPPP)).map((c: any) => ({
+                ...c,
+                __slot: 'PPP',
+                __extraCompensacao: true,
+              }));
 
-            const idsExtrasPPP = new Set(extrasPPP.map((c) => c.id));
-            const pcdElegiveis = sortByCota('classificacaoPCD').filter((c: any) => {
-              return rankVal((c as any).classificacaoPCD) !== Number.MAX_SAFE_INTEGER && !idsExtrasPPP.has(c.id);
-            });
-            const extrasPCD = pcdElegiveis.slice(0, compensacaoPendente.extraPCD).map((c: any) => ({
-              ...c,
-              __slot: 'PCD',
-              __extraCompensacao: true,
-            }));
+              // Mantém o total exatamente no configurado, mas a compensação deve aumentar PPP/PCD
+              // sem "consumir" slots PPP/PCD já existentes na chamada normal. Portanto removemos
+              // primeiro vagas de AMPLA do fim da lista-base; só se faltar AMPLA removemos o restante.
+              const totalExtrasAplicados = extrasPPP.length + extrasPCD.length;
+              if (totalExtrasAplicados <= 0) {
+                return {
+                  lista: [...baseSelecionados],
+                  aplicados: { extraPPP: 0, extraPCD: 0 },
+                };
+              }
 
-            // Mantém o total exatamente no configurado, mas a compensação deve aumentar PPP/PCD
-            // sem "consumir" slots PPP/PCD já existentes na chamada normal. Portanto removemos
-            // primeiro vagas de AMPLA do fim da lista-base; só se faltar AMPLA removemos o restante.
-            const totalExtrasAplicados = extrasPPP.length + extrasPCD.length;
-            if (totalExtrasAplicados > 0) {
-              const baseMantidos = [...selecionados];
+              const baseMantidos = [...baseSelecionados];
               let paraRemover = totalExtrasAplicados;
 
               for (let i = baseMantidos.length - 1; i >= 0 && paraRemover > 0; i--) {
@@ -882,8 +947,34 @@ export function ClassSimulator({
                 paraRemover -= 1;
               }
 
-              selecionados = [...baseMantidos, ...extrasPPP, ...extrasPCD];
+              return {
+                lista: [...baseMantidos, ...extrasPPP, ...extrasPCD],
+                aplicados: { extraPPP: extrasPPP.length, extraPCD: extrasPCD.length },
+              };
+            };
+
+            // A quantidade de compensação depende do corte AMPLA da própria turma corrente.
+            // Como os extras alteram esse corte, iteramos até estabilizar.
+            let compensacaoPendente = countComboCompensacaoByNextAmplaCut(
+              listaAnteriorParaCompensar,
+              selecionadosBaseDaTurma as any[]
+            );
+            let selecionadosComComp = aplicarCompensacao(selecionadosBaseDaTurma, compensacaoPendente);
+            for (let i = 0; i < 8; i++) {
+              const recalculada = countComboCompensacaoByNextAmplaCut(
+                listaAnteriorParaCompensar,
+                selecionadosComComp.lista as any[]
+              );
+              if (
+                recalculada.extraPPP === compensacaoPendente.extraPPP &&
+                recalculada.extraPCD === compensacaoPendente.extraPCD
+              ) {
+                break;
+              }
+              compensacaoPendente = recalculada;
+              selecionadosComComp = aplicarCompensacao(selecionadosBaseDaTurma, compensacaoPendente);
             }
+            selecionados = selecionadosComComp.lista;
 
           }
 

@@ -1,0 +1,34 @@
+[Fri Feb 27 07:38:25 -03 2026] início
+PARALLEL_JOBS=5
+Período (env): START_DATE=01-01-2026 END_DATE=27-02-2026
+[build] compilando macro...
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  MacroDouTmp -> /tmp/macro_dou_proj/bin/Debug/net9.0/MacroDouTmp.dll
+
+Compilação com êxito.
+    0 Aviso(s)
+    0 Erro(s)
+
+Tempo Decorrido 00:00:01.60
+[run] iniciando PERITO_CRIMINAL -> /Users/munareto/Documents/codes/comissao/logs/auto_macro_parallel_2026-02-27_07-38-25/PERITO_CRIMINAL.log
+[run] iniciando ESCRIVAO -> /Users/munareto/Documents/codes/comissao/logs/auto_macro_parallel_2026-02-27_07-38-25/ESCRIVAO.log
+[run] iniciando AGENTE -> /Users/munareto/Documents/codes/comissao/logs/auto_macro_parallel_2026-02-27_07-38-25/AGENTE.log
+[run] iniciando DELEGADO -> /Users/munareto/Documents/codes/comissao/logs/auto_macro_parallel_2026-02-27_07-38-25/DELEGADO.log
+[run] iniciando PAPILOSCOPISTA -> /Users/munareto/Documents/codes/comissao/logs/auto_macro_parallel_2026-02-27_07-38-25/PAPILOSCOPISTA.log
+[run] iniciando ESCRIVA -> /Users/munareto/Documents/codes/comissao/logs/auto_macro_parallel_2026-02-27_07-38-25/ESCRIVA.log
+[ok] PERITO_CRIMINAL concluído (links=5)
+[ok] ESCRIVAO concluído (links=7)
+[ok] AGENTE concluído (links=33)
+[ok] DELEGADO concluído (links=9)
+[ok] PAPILOSCOPISTA concluído (links=4)
+[ok] ESCRIVA concluído (links=2)
+[resumo] links gerados:
+  - PERITO_CRIMINAL: 5
+  - ESCRIVAO: 7
+  - AGENTE: 33
+  - DELEGADO: 9
+  - PAPILOSCOPISTA: 4
+  - ESCRIVA: 2
+[skip] sync de /api/approved desativado (SYNC_APPROVED_TO_PROD=false)
+[Fri Feb 27 07:49:57 -03 2026] fim

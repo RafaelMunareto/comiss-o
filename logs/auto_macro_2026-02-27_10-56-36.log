@@ -1,0 +1,74 @@
+[Sex 27 Fev 2026 10:56:36 -03] início
+Usando período: 26-02-2026 até 27-02-2026 (env override se definido)
+
+🔎 Processando cargo: PERITO_CRIMINAL
+URL: https://in.gov.br/consulta/-/buscar/dou?q=%22CRIMINAL+FEDERAL%22&s=todos&exactDate=personalizado&sortType=0&publishFrom=26-02-2026&publishTo=27-02-2026
+Página ativa inicial: 1 | Total de páginas: 1
+
+🧿 Processando página 1/1...
+- 1 links encontrados nesta página
+
+✅ Finalizado para PERITO_CRIMINAL
+🔗 Total de links válidos: 0
+📄 Arquivo salvo em: /Users/munareto/Documents/codes/comissao/scripts/links_PERITO_CRIMINAL.txt
+
+🔎 Processando cargo: ESCRIVAO
+URL: https://in.gov.br/consulta/-/buscar/dou?q=%22ESCRIVAO+DE+POLICIA+FEDERAL%22&s=todos&exactDate=personalizado&sortType=0&publishFrom=26-02-2026&publishTo=27-02-2026
+Página ativa inicial: 1 | Total de páginas: 1
+
+🧿 Processando página 1/1...
+- 1 links encontrados nesta página
+
+✅ Finalizado para ESCRIVAO
+🔗 Total de links válidos: 0
+📄 Arquivo salvo em: /Users/munareto/Documents/codes/comissao/scripts/links_ESCRIVAO.txt
+
+🔎 Processando cargo: ESCRIVA
+URL: https://in.gov.br/consulta/-/buscar/dou?q=%22ESCRIVA+DE+POLICIA+FEDERAL%22&s=todos&exactDate=personalizado&sortType=0&publishFrom=26-02-2026&publishTo=27-02-2026
+Página ativa inicial: 1 | Total de páginas: 1
+
+🧿 Processando página 1/1...
+- 1 links encontrados nesta página
+
+✅ Finalizado para ESCRIVA
+🔗 Total de links válidos: 0
+📄 Arquivo salvo em: /Users/munareto/Documents/codes/comissao/scripts/links_ESCRIVA.txt
+
+🔎 Processando cargo: AGENTE
+URL: https://in.gov.br/consulta/-/buscar/dou?q=%22AGENTE+DE+POLICIA+FEDERAL%22&s=todos&exactDate=personalizado&sortType=0&publishFrom=26-02-2026&publishTo=27-02-2026
+Página ativa inicial: 1 | Total de páginas: 1
+
+🧿 Processando página 1/1...
+- 4 links encontrados nesta página
+
+✅ Finalizado para AGENTE
+🔗 Total de links válidos: 0
+📄 Arquivo salvo em: /Users/munareto/Documents/codes/comissao/scripts/links_AGENTE.txt
+
+🔎 Processando cargo: DELEGADO
+URL: https://in.gov.br/consulta/-/buscar/dou?q=%22DELEGADO+DE+POLICIA+FEDERAL%22&s=todos&exactDate=personalizado&sortType=0&publishFrom=26-02-2026&publishTo=27-02-2026
+Página ativa inicial: 1 | Total de páginas: 1
+
+🧿 Processando página 1/1...
+- 10 links encontrados nesta página
+✅ Link salvo (DELEGADO): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-657-de-23-de-fevereiro-de-2026-689020355
+
+✅ Finalizado para DELEGADO
+🔗 Total de links válidos: 1
+📄 Arquivo salvo em: /Users/munareto/Documents/codes/comissao/scripts/links_DELEGADO.txt
+
+🔎 Processando cargo: PAPILOSCOPISTA
+URL: https://in.gov.br/consulta/-/buscar/dou?q=%22PAPILOSCOPISTA+POLICIAL+FEDERAL%22&s=todos&exactDate=personalizado&sortType=0&publishFrom=26-02-2026&publishTo=27-02-2026
+Página ativa inicial: 1 | Total de páginas: 1
+
+🧿 Processando página 1/1...
+- 1 links encontrados nesta página
+✅ Link salvo (PAPILOSCOPISTA): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-591-de-18-de-fevereiro-de-2026-688988345
+
+✅ Finalizado para PAPILOSCOPISTA
+🔗 Total de links válidos: 1
+📄 Arquivo salvo em: /Users/munareto/Documents/codes/comissao/scripts/links_PAPILOSCOPISTA.txt
+
+🎯 Todos os cargos processados com sucesso.
+[skip] sync de /api/approved desativado (SYNC_APPROVED_TO_PROD=false)
+[Sex 27 Fev 2026 10:57:34 -03] fim
