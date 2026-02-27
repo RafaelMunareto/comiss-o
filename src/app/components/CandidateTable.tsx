@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react';
 import { Candidate, Cargo, Modalidade } from '../App';
 import { Search, Filter, CheckCircle2, XCircle, Clock, Minus, Users, Award, TrendingUp } from 'lucide-react';
 import { useEffect } from 'react';
+import { getDerivedStatus, intFlagToBool, parseModalidade, phaseApproved } from '@/app/utils/candidateStatus';
 
 interface Props {
   candidates: Candidate[];
@@ -31,35 +32,7 @@ const phaseToBool = (value: any): boolean | null => {
   return null;
 };
 
-const intFlagToBool = (value: any): boolean | null => {
-  if (value === null || value === undefined) return null;
-  const raw = value.toString().trim();
-  const n = Number(raw.replace(',', '.'));
-  if (Number.isFinite(n) && n === 1) return true;
-  if (Number.isFinite(n) && n === 0) return null;
-  const norm = raw.toLowerCase();
-  if (['sim', 's', 'yes', 'y', 'true', '1'].includes(norm)) return true;
-  if (['nao', 'não', 'n', 'no', 'false', '0'].includes(norm)) return null;
-  return null;
-};
-
 const fmt = (n: number) => Number(n || 0).toLocaleString('pt-BR');
-
-const parseModalidade = (value: string | null | undefined) => {
-  const normalized = (value || 'Ampla').toString().toUpperCase();
-  // Suporta separadores "+" ou "/" entre modalidades combinadas
-  const parts = normalized
-    .split(/[+/]/)
-    .map((p) => p.trim())
-    .filter(Boolean);
-  const set = new Set(parts);
-  return {
-    hasAmpla: set.has('AMPLA'),
-    hasPPP: set.has('PPP'),
-    hasPCD: set.has('PCD'),
-    isCombo: set.size > 1,
-  };
-};
 
 const toNumberOrNull = (v: any) => {
   if (v === null || v === undefined) return null;
@@ -80,34 +53,6 @@ const areaNumber = (area: string | null | undefined) => {
   return Number.isFinite(n) && n > 0 ? n : null;
 };
 
-const phaseApproved = (v: any): boolean => {
-  if (v === undefined || v === null) return false;
-  if (typeof v === 'boolean') return v;
-  const normalized = v.toString().trim().toLowerCase();
-  if (normalized === '1' || normalized === 'true') return true;
-  if (normalized.includes('aprov')) return true;
-  const num = Number(normalized);
-  if (Number.isFinite(num) && num !== 0) return true;
-  return false;
-};
-
-const getDerivedStatus = (c: any) => {
-  const tafOk = phaseApproved(c.fases?.taf?.status ?? (c as any).taf);
-  const exameOk = phaseApproved(c.fases?.examesMedicos?.status ?? (c as any).exame_medico);
-  const { hasAmpla, hasPCD, hasPPP } = parseModalidade((c as any).modalidadeOriginal ?? c.modalidade as string);
-  const biopsicoOk = !hasPCD || intFlagToBool((c as any).biopisico) === true;
-  const heteroOk = !hasPPP || intFlagToBool((c as any).hetero) === true;
-  const psicoOk = phaseApproved(c.fases?.psicotecnico?.status ?? (c as any).psicotecnico);
-  const subjudiceOk = intFlagToBool((c as any).subjudice) === true;
-  const cbOk = intFlagToBool((c as any).cb) === true;
-
-  const trilhaPPP = hasPPP && heteroOk && tafOk && exameOk && psicoOk && cbOk;
-  const trilhaPCD = hasPCD && biopsicoOk && tafOk && exameOk && psicoOk && cbOk;
-  const trilhaAmpla = hasAmpla && tafOk && exameOk && psicoOk && cbOk;
-
-  if (subjudiceOk || trilhaPPP || trilhaPCD || trilhaAmpla) return 'Aprovado';
-  return 'Reprovado';
-};
 
 export function CandidateTable({
   candidates,

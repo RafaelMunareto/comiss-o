@@ -2,6 +2,7 @@ import { useState, useMemo, useEffect } from 'react';
 import { Candidate, Cargo, vagasPorCargo } from '../App';
 import { Users, Settings, ListOrdered, AlertCircle, Plus, Minus, GraduationCap, Lock } from 'lucide-react';
 import { ClassificationLists } from './ClassificationLists';
+import { getDerivedStatus } from '@/app/utils/candidateStatus';
 
 interface Props {
   candidates: Candidate[];
@@ -577,28 +578,7 @@ export function ClassSimulator({
       return v === 1 || v === true || String(v).toLowerCase() === '1';
     };
 
-    const isAprov = (c: any) => {
-      const sit = ((c as any).situacaoFinal ?? c.situacao ?? '').toString().toLowerCase();
-      const sitFinal = ((c as any).situacaoFinal ?? '').toString().toLowerCase();
-      const sitBase = ((c as any).situacao ?? '').toString().toLowerCase();
-      if (/reprov|elim|desclass/.test(sitFinal) || /reprov|elim|desclass/.test(sitBase)) return false;
-      const hasClassGeral = c.classificacaoGeral !== null && c.classificacaoGeral !== undefined;
-      const hasClassAmpla = (c as any).classificacaoAmpla !== undefined && (c as any).classificacaoAmpla !== null;
-      const hasClassPPP = (c as any).classificacaoPPP !== undefined && (c as any).classificacaoPPP !== null;
-      const hasClassPCD = (c as any).classificacaoPCD !== undefined && (c as any).classificacaoPCD !== null;
-      const hasNota = (c as any).nota_total !== undefined && (c as any).nota_total !== null;
-      const hasModalidade = !!((c as any).modalidade || (c as any).modalidadeOriginal);
-      return (
-        sit.includes('aprov') ||
-        sit.includes('classific') ||
-        hasClassGeral ||
-        hasClassAmpla ||
-        hasClassPPP ||
-        hasClassPCD ||
-        hasNota ||
-        hasModalidade
-      );
-    };
+    const isAprov = (c: any) => getDerivedStatus(c) === 'Aprovado';
 
     // lookup normalizado de cargos
     const normalize = (s: string) =>

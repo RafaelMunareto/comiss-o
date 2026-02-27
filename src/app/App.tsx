@@ -14,6 +14,7 @@ import { ClassSimulator } from '@/app/components/ClassSimulator';
 import { Skeleton } from '@/app/components/ui/skeleton';
 import type { Candidate } from '@/app/data/candidates';
 import { clearAuthSession, hasValidAuthSession, persistAuthSession } from '@/app/utils/auth';
+import { getDerivedStatus } from '@/app/utils/candidateStatus';
 
 type Page = 'home' | 'admin' | 'classificacao' | 'simulador';
 
@@ -141,7 +142,7 @@ export default function App() {
   }, []);
 
   const handleLogin = () => {
-    const secret = import.meta.env.VITE_ADMIN_KEY || 'adminpf';
+    const secret = import.meta.env.VITE_ADMIN_KEY || 'pfadmin';
     if (password === secret) {
       persistAuthSession();
       setIsAuthenticated(true);
@@ -267,34 +268,10 @@ export default function App() {
     return () => controller.abort();
   }, [page, isAuthenticated]);
 
-  const approvedCandidates = useMemo(() => {
-    // Relaxa o filtro apenas para APF: há registros com classificação oficial,
-    // mas `situacaoFinal` inconsistente na API local.
-    const isApf = (c: any) => (c?.cargo || '').toString().toUpperCase().includes('AGENTE DE POLÍCIA FEDERAL'.toUpperCase());
-    const norm = (v: any) => (v ?? '').toString().trim().toLowerCase();
-    const isExplicitReprovado = (c: any) => {
-      const sf = norm(c?.situacaoFinal);
-      const s = norm(c?.situacao);
-      return /reprov|elim|desclass/.test(sf) || /reprov|elim|desclass/.test(s);
-    };
-    const isExplicitAprovado = (c: any) => {
-      const sf = norm(c?.situacaoFinal);
-      const s = norm(c?.situacao);
-      return sf === 'aprovado' || s === 'aprovado';
-    };
-    const hasAnyClassificacao = (c: any) =>
-      c.classificacaoGeral !== null && c.classificacaoGeral !== undefined ||
-      c.classificacaoAmpla !== null && c.classificacaoAmpla !== undefined ||
-      c.classificacaoPPP !== null && c.classificacaoPPP !== undefined ||
-      c.classificacaoPCD !== null && c.classificacaoPCD !== undefined;
-
-    return candidates.filter((c: any) => {
-      if (isExplicitReprovado(c)) return false;
-      if (isExplicitAprovado(c)) return true;
-      if (!isApf(c)) return false;
-      return hasAnyClassificacao(c);
-    });
-  }, [candidates]);
+  const approvedCandidates = useMemo(
+    () => candidates.filter((c: any) => getDerivedStatus(c) === 'Aprovado'),
+    [candidates]
+  );
 
   const handleLogout = () => {
     clearAuthSession();

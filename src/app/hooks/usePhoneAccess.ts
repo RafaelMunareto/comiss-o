@@ -23,7 +23,7 @@ export function usePhoneAccess() {
   }, []);
 
   const unlock = () => {
-    const secret = import.meta.env.VITE_ADMIN_KEY || 'adminpf';
+    const secret = import.meta.env.VITE_ADMIN_KEY || 'pfadmin';
     if (password === secret) {
       persistAuthSession();
       setUnlocked(true);
