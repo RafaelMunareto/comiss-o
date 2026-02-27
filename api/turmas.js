@@ -33,7 +33,7 @@ export default async function handler(req, res) {
         ag.classificacao_ppp,
         ag.classificacao_pcd,
         ag.classificacao_geral
-      FROM turmas t
+      FROM public.turmas t
       LEFT JOIN ag ON ag.inscricao = t.inscricao::text
       ${whereSql}
     `);
@@ -47,4 +47,3 @@ export default async function handler(req, res) {
     });
   }
 }
-

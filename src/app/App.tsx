@@ -141,7 +141,7 @@ export default function App() {
   }, []);
 
   const handleLogin = () => {
-    const secret = import.meta.env.VITE_ADMIN_KEY || 'pfadmin';
+    const secret = import.meta.env.VITE_ADMIN_KEY || 'adminpf';
     if (password === secret) {
       persistAuthSession();
       setIsAuthenticated(true);

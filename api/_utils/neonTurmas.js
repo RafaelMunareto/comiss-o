@@ -60,11 +60,15 @@ export const baseQueryAgente = () => `
       ) + COALESCE((to_jsonb(src) ->> 'nota_objetiva')::numeric, 0) AS nota_total,
       CASE
         WHEN LOWER(COALESCE(to_jsonb(src) ->> 'modalidade', '')) LIKE '%indig%' THEN 'Indigena'
-        WHEN LOWER(COALESCE(to_jsonb(src) ->> 'modalidade', '')) LIKE '%pcd%' THEN 'PCD'
-        WHEN LOWER(COALESCE(to_jsonb(src) ->> 'modalidade', '')) LIKE '%ppp%' THEN 'PPP'
+        WHEN LOWER(COALESCE(to_jsonb(src) ->> 'modalidade', '')) LIKE '%pcd%'
+          OR LOWER(COALESCE(to_jsonb(src) ->> 'modalidade', '')) LIKE '%defic%' THEN 'PCD'
+        WHEN LOWER(COALESCE(to_jsonb(src) ->> 'modalidade', '')) LIKE '%ppp%'
+          OR LOWER(COALESCE(to_jsonb(src) ->> 'modalidade', '')) LIKE '%negro%'
+          OR LOWER(COALESCE(to_jsonb(src) ->> 'modalidade', '')) LIKE '%pret%'
+          OR LOWER(COALESCE(to_jsonb(src) ->> 'modalidade', '')) LIKE '%pard%' THEN 'PPP'
         ELSE 'Ampla'
       END AS modalidade_base
-    FROM agente_pf src
+    FROM public.agente_pf src
   )
   SELECT
     id,
@@ -84,4 +88,3 @@ export const baseQueryAgente = () => `
 export const escSql = (v) => String(v ?? '').replace(/'/g, "''");
 
 export const numOrHuge = (v) => (v === null || v === undefined ? Number.MAX_SAFE_INTEGER : Number(v));
-

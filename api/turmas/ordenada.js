@@ -10,7 +10,7 @@ const modalityFlags = (mod) => {
 };
 
 const desiredPPPAt = (n) => (n >= 3 ? Math.floor((n - 3) / 5) + 1 : 0); // 3ª, 8ª, 13ª...
-const desiredPCDAt = (n) => (n < 5 ? 0 : n < 21 ? 1 : Math.floor((n - 1) / 20) + 1); // 5ª, 21ª, 41ª...
+const desiredPCDAt = (n) => (n < 5 ? 0 : n < 25 ? 1 : Math.floor((n - 5) / 20) + 1); // 5ª, 25ª, 45ª...
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
@@ -41,7 +41,7 @@ export default async function handler(req, res) {
         ag.classificacao_pcd,
         ag.classificacao_geral,
         ag.nota_total
-      FROM turmas t
+      FROM public.turmas t
       LEFT JOIN ag ON ag.inscricao = t.inscricao::text
       WHERE t.turma = ${Number.isFinite(turma) ? turma : 1}
         AND LOWER(t.cargo) = LOWER('${escSql(cargo)}')

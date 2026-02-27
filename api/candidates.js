@@ -52,7 +52,11 @@ const peritoAreaToCargo = {
   'Área 22': 'Perito Criminal Federal – Área 22: Meio Ambiente',
 };
 
-const baseQuery = (table) => `
+const baseQuery = (table, options = {}) => {
+  const tableRef = `public.${table}`;
+  const hasCbColumn = options.hasCbColumn === true;
+  const cbExpr = hasCbColumn ? 'src.cb::text' : 'NULL::text';
+  return `
   WITH base AS (
     SELECT
       COALESCE((to_jsonb(src) ->> 'id')::int, ROW_NUMBER() OVER ()) AS id,
@@ -63,6 +67,7 @@ const baseQuery = (table) => `
       (to_jsonb(src) ->> 'nota_objetiva')::numeric AS nota_objetiva_raw,
       (to_jsonb(src) ->> 'nota_discursiva_provisoria')::numeric AS nota_discursiva_provisoria_raw,
       (to_jsonb(src) ->> 'nota_discursiva_final')::numeric AS nota_discursiva_final_raw,
+      ${cbExpr} AS cb,
       (to_jsonb(src) ->> 'prova_oral')::numeric AS prova_oral_raw,
       (to_jsonb(src) ->> 'nota_cb')::numeric AS nota_cb,
       (to_jsonb(src) ->> 'nota_esp')::numeric AS nota_esp,
@@ -103,7 +108,7 @@ const baseQuery = (table) => `
           OR LOWER(COALESCE(to_jsonb(src) ->> 'modalidade', '')) LIKE '%pard%' THEN 'PPP'
         ELSE 'Ampla'
       END AS modalidade_base
-    FROM ${table} src
+    FROM ${tableRef} src
   )
   SELECT
     id,
@@ -121,6 +126,7 @@ const baseQuery = (table) => `
     nota_objetiva,
     nota_discursiva_provisoria_raw AS nota_discursiva_provisoria,
     nota_discursiva_final_raw AS nota_discursiva_final,
+    cb,
     prova_oral_raw AS prova_oral,
     nota_discursiva,
     nota_total,
@@ -134,6 +140,7 @@ const baseQuery = (table) => `
     CASE WHEN modalidade_base = 'Indigena' THEN ROW_NUMBER() OVER (${table === 'perito_pf' ? 'PARTITION BY area, modalidade_base' : 'PARTITION BY modalidade_base'} ORDER BY ${table === 'delegado_pf' ? 'nota_total DESC, COALESCE(nota_discursiva_final_raw, nota_discursiva, 0) DESC, COALESCE(prova_oral_raw, 0) DESC, nota_objetiva DESC, nome ASC' : 'nota_total DESC, nota_discursiva DESC, nota_objetiva DESC, nome ASC'}) END AS classificacao_indigena
   FROM base
 `;
+};
 
 const normalizeModalidade = (value) => {
   const normalized = (value || '').toLowerCase();
@@ -312,6 +319,19 @@ const orderClause = (field, dir) => {
   }
 };
 
+const getTableColumnFlags = async (sql, table) => {
+  const safeTable = table.replace(/'/g, "''");
+  const rows = await sql.query(`
+    SELECT column_name
+    FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = '${safeTable}'
+  `);
+  const set = new Set(rows.map((r) => (r.column_name || '').toLowerCase()));
+  return {
+    hasCbColumn: set.has('cb'),
+  };
+};
+
 const mapRow = (row, config) => {
   const modalidadeBase = normalizeModalidade(row.modalidade);
   const areaNormalized = config.table === 'perito_pf' ? normalizeArea(row.area) : row.area;
@@ -353,6 +373,7 @@ const mapRow = (row, config) => {
   const subjudiceVal = (() => {
     return flagVal(row.subjudice ?? row.sub_judice);
   })();
+  const cbVal = flagVal(row.cb);
   const biopisicoVal = (() => {
     return flagVal(row.biopisico ?? row.biopsico);
   })();
@@ -376,11 +397,12 @@ const mapRow = (row, config) => {
     hasPPP && (heteroVal === null || heteroVal === undefined || Number(heteroVal) !== 1);
   const falhaPsico = !Number.isFinite(psicoVal) || psicoVal === 0;
   const isSubjudice = Number(subjudiceVal) === 1;
+  const falhaCb = cbVal === null || cbVal === undefined || Number(cbVal) !== 1;
 
   // Modalidades combinadas: basta uma trilha (Ampla, PPP ou PCD) estar válida.
-  const trilhaPPP = (hasPPPComHetero && !falhaTaf && !falhaExame && !falhaPsico) || isSubjudice;
-  const trilhaPCD = (hasPCD && !falhaTaf && !falhaExame && !falhaBiopsico && !falhaPsico) || isSubjudice;
-  const trilhaAmpla = (hasAmpla && !falhaTaf && !falhaExame && !falhaPsico) || isSubjudice;
+  const trilhaPPP = (hasPPPComHetero && !falhaTaf && !falhaExame && !falhaPsico && !falhaCb) || isSubjudice;
+  const trilhaPCD = (hasPCD && !falhaTaf && !falhaExame && !falhaBiopsico && !falhaPsico && !falhaCb) || isSubjudice;
+  const trilhaAmpla = (hasAmpla && !falhaTaf && !falhaExame && !falhaPsico && !falhaCb) || isSubjudice;
   const situacaoCalc = isSubjudice || trilhaPPP || trilhaPCD || trilhaAmpla ? 'Aprovado' : 'Reprovado';
 
   // Escolhe classificação conforme a trilha válida.
@@ -429,6 +451,7 @@ const mapRow = (row, config) => {
     notaCB: notaCBVal,
     notaEsp: notaEspVal,
     provaOral: provaOralVal,
+    cb: cbVal,
     subjudice: subjudiceVal,
     biopisico: biopisicoVal,
     hetero: heteroVal,
@@ -500,8 +523,16 @@ export default async function handler(req, res) {
 
     const normalized = connectionString.replace(/^postgresql:\/\//i, 'postgres://');
     const sql = neon(normalized);
+    const tableFlagsByTable = new Map();
+    await Promise.all(
+      selectedConfigs.map(async (config) => {
+        const flags = await getTableColumnFlags(sql, config.table);
+        tableFlagsByTable.set(config.table, flags);
+      })
+    );
     const results = await Promise.all(
       selectedConfigs.map(async (config) => {
+        const tableFlags = tableFlagsByTable.get(config.table) || { hasCbColumn: false };
         const whereClauses = [];
         if (areaFilter && areaFilter !== 'Todas') whereClauses.push(`area = '${areaFilter.replace(/'/g, "''")}'`);
         if (modalidadeFilter && modalidadeFilter !== 'Todos') {
@@ -517,12 +548,12 @@ export default async function handler(req, res) {
         }
         const whereSql = whereClauses.length ? `WHERE ${whereClauses.join(' AND ')}` : '';
 
-        const totalResult = await sql.query(`SELECT COUNT(*)::int AS count FROM (${baseQuery(config.table)}) t ${whereSql}`);
+        const totalResult = await sql.query(`SELECT COUNT(*)::int AS count FROM (${baseQuery(config.table, tableFlags)}) t ${whereSql}`);
         const total = totalResult[0]?.count ?? 0;
 
         const query = singleCargo
-          ? `SELECT * FROM (${baseQuery(config.table)}) t ${whereSql} ORDER BY ${order} LIMIT ${pageSize} OFFSET ${offset}`
-          : `SELECT * FROM (${baseQuery(config.table)}) t ${whereSql} ORDER BY ${order}`;
+          ? `SELECT * FROM (${baseQuery(config.table, tableFlags)}) t ${whereSql} ORDER BY ${order} LIMIT ${pageSize} OFFSET ${offset}`
+          : `SELECT * FROM (${baseQuery(config.table, tableFlags)}) t ${whereSql} ORDER BY ${order}`;
 
         const rows = await sql.query(query);
         const mapped = rows.map((row) => mapRow(row, config));
