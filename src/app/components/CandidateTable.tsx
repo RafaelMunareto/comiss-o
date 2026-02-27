@@ -208,7 +208,8 @@ export function CandidateTable({
         case 'hetero': return intFlagToBool((c as any).hetero) ? 1 : 0;
         case 'gestante': return intFlagToBool((c as any).gestante) ? 1 : 0;
         case 'psicotec': return phaseApproved(c.fases?.psicotecnico?.status ?? (c as any).psicotecnico) ? 1 : 0;
-        case 'cb': return intFlagToBool((c as any).cb) ? 1 : 0;
+        case 'cb':
+          return intFlagToBool((c as any).cb) ? 1 : 0;
         case 'situacao': return c.situacao ?? '';
         default: return c.classificacaoGeral ?? Number.MAX_SAFE_INTEGER;
       }

@@ -130,7 +130,11 @@ const peritoAreaToCargo = {
   'Área 22': 'Perito Criminal Federal – Área 22: Meio Ambiente',
 };
 
-const baseQuery = (table) => `
+const baseQuery = (table, options = {}) => {
+  const tableRef = `public.${table}`;
+  const hasCbColumn = options.hasCbColumn === true;
+  const cbExpr = hasCbColumn ? 'src.cb::text' : 'NULL::text';
+  return `
   WITH base AS (
     SELECT
       COALESCE((to_jsonb(src) ->> 'id')::int, ROW_NUMBER() OVER ()) AS id,
@@ -141,30 +145,7 @@ const baseQuery = (table) => `
       (to_jsonb(src) ->> 'nota_objetiva')::numeric AS nota_objetiva_raw,
       (to_jsonb(src) ->> 'nota_discursiva_provisoria')::numeric AS nota_discursiva_provisoria_raw,
       (to_jsonb(src) ->> 'nota_discursiva_final')::numeric AS nota_discursiva_final_raw,
-      COALESCE(
-        to_jsonb(src) ->> 'cb',
-        to_jsonb(src) ->> 'CB',
-        to_jsonb(src) ->> 'Cb',
-        to_jsonb(src) ->> 'cB'
-      ) AS cb_raw,
-      COALESCE(
-        to_jsonb(src) ->> 'nu_cb',
-        to_jsonb(src) ->> 'NU_CB',
-        to_jsonb(src) ->> 'Nu_Cb',
-        to_jsonb(src) ->> 'nuCb'
-      ) AS nu_cb_raw,
-      (
-        (to_jsonb(src) ? 'cb')
-        OR (to_jsonb(src) ? 'CB')
-        OR (to_jsonb(src) ? 'Cb')
-        OR (to_jsonb(src) ? 'cB')
-      ) AS has_cb_key,
-      (
-        (to_jsonb(src) ? 'nu_cb')
-        OR (to_jsonb(src) ? 'NU_CB')
-        OR (to_jsonb(src) ? 'Nu_Cb')
-        OR (to_jsonb(src) ? 'nuCb')
-      ) AS has_nu_cb_key,
+      ${cbExpr} AS cb,
       (to_jsonb(src) ->> 'prova_oral')::numeric AS prova_oral_raw,
       (to_jsonb(src) ->> 'nota_cb')::numeric AS nota_cb,
       (to_jsonb(src) ->> 'nota_esp')::numeric AS nota_esp,
@@ -205,7 +186,7 @@ const baseQuery = (table) => `
           OR LOWER(COALESCE(to_jsonb(src) ->> 'modalidade', '')) LIKE '%pard%' THEN 'PPP'
         ELSE 'Ampla'
       END AS modalidade_base
-    FROM ${table} src
+    FROM ${tableRef} src
   )
   SELECT
     id,
@@ -223,10 +204,7 @@ const baseQuery = (table) => `
     nota_objetiva,
     nota_discursiva_provisoria_raw AS nota_discursiva_provisoria,
     nota_discursiva_final_raw AS nota_discursiva_final,
-    cb_raw AS cb,
-    has_cb_key,
-    nu_cb_raw,
-    has_nu_cb_key,
+    cb,
     prova_oral_raw AS prova_oral,
     nota_discursiva,
     nota_total,
@@ -240,6 +218,7 @@ const baseQuery = (table) => `
     CASE WHEN modalidade_base = 'Indigena' THEN ROW_NUMBER() OVER (${table === 'perito_pf' ? 'PARTITION BY area, modalidade_base' : 'PARTITION BY modalidade_base'} ORDER BY ${table === 'delegado_pf' ? 'nota_total DESC, COALESCE(nota_discursiva_final_raw, nota_discursiva, 0) DESC, COALESCE(prova_oral_raw, 0) DESC, nota_objetiva DESC, nome ASC' : 'nota_total DESC, nota_discursiva DESC, nota_objetiva DESC, nome ASC'}) END AS classificacao_indigena
   FROM base
 `;
+};
 
 const normalizeModalidade = (value) => {
   const normalized = (value || '').toLowerCase();
@@ -419,6 +398,26 @@ const orderClause = (field, dir) => {
   }
 };
 
+const getTableColumnFlags = async (sql, table) => {
+  const safeTable = table.replace(/'/g, "''");
+  const rows = await sql.query(`
+    SELECT column_name
+    FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = '${safeTable}'
+  `);
+  const set = new Set(rows.map((r) => (r.column_name || '').toLowerCase()));
+  return {
+    hasCbColumn: set.has('cb'),
+  };
+};
+
+const connectionMeta = (url) => {
+  if (!url) return null;
+  const host = (url.match(/@([^:/?#]+)/) || [])[1] || null;
+  const db = (url.match(/\/([^/?#]+)(?:\?|$)/) || [])[1] || null;
+  return { host, databaseFromUrl: db };
+};
+
 const mapRow = (row, config) => {
   const modalidadeBase = normalizeModalidade(row.modalidade);
   const areaNormalized = config.table === 'perito_pf' ? normalizeArea(row.area) : row.area;
@@ -460,33 +459,7 @@ const mapRow = (row, config) => {
   const subjudiceVal = (() => {
     return flagVal(row.subjudice ?? row.sub_judice);
   })();
-  const cbRawVal = flagVal(row.cb ?? row.cb_raw);
-  const nuCbRawVal = flagVal(row.nu_cb ?? row.nu_cb_raw);
-  let cbVal = cbRawVal;
-  const hasCbKeyRaw =
-    row.has_cb_key === true ||
-    Number(row.has_cb_key) === 1 ||
-    (cbRawVal !== null && cbRawVal !== undefined);
-  const hasNuCbKey =
-    row.has_nu_cb_key === true ||
-    Number(row.has_nu_cb_key) === 1 ||
-    (nuCbRawVal !== null && nuCbRawVal !== undefined);
-
-  // Compatibilidade: algumas bases antigas não possuem coluna "cb" e usam "nu_cb".
-  // Para agente, quando "cb" não vier, tratamos nu_cb > 0 como aprovado.
-  const usedNuCbFallback =
-    config.table === 'agente_pf' &&
-    !hasCbKeyRaw &&
-    (cbVal === null || cbVal === undefined) &&
-    hasNuCbKey;
-  if (usedNuCbFallback) {
-    if (nuCbRawVal !== null && nuCbRawVal !== undefined) {
-      cbVal = Number(nuCbRawVal) > 0 ? 1 : 0;
-    }
-  }
-
-  const hasCbKey = hasCbKeyRaw;
-  const cbSource = hasCbKeyRaw ? 'cb' : (usedNuCbFallback ? 'nu_cb_fallback' : null);
+  const cbVal = flagVal(row.cb);
   const biopisicoVal = (() => {
     return flagVal(row.biopisico ?? row.biopsico);
   })();
@@ -511,7 +484,9 @@ const mapRow = (row, config) => {
   const falhaPsico = !Number.isFinite(psicoVal) || psicoVal === 0;
   const isSubjudice = Number(subjudiceVal) === 1;
   const exigeCbAgente = config.table === 'agente_pf';
-  const falhaCb = exigeCbAgente && (cbVal === null || cbVal === undefined || Number(cbVal) !== 1);
+  const falhaCb =
+    exigeCbAgente &&
+    (cbVal === null || cbVal === undefined || Number(cbVal) !== 1);
 
   // Modalidades combinadas: basta uma trilha (Ampla, PPP ou PCD) estar válida.
   const trilhaPPP = (hasPPPComHetero && !falhaTaf && !falhaExame && !falhaPsico && !falhaCb) || isSubjudice;
@@ -566,8 +541,6 @@ const mapRow = (row, config) => {
     notaEsp: notaEspVal,
     provaOral: provaOralVal,
     cb: cbVal,
-    hasCbKey,
-    cbSource,
     subjudice: subjudiceVal,
     biopisico: biopisicoVal,
     hetero: heteroVal,
@@ -635,8 +608,16 @@ app.get('/api/candidates', async (_req, res) => {
 
     const normalized = connectionString.replace(/^postgresql:\/\//i, 'postgres://');
     const sql = neon(normalized);
+    const tableFlagsByTable = new Map();
+    await Promise.all(
+      selectedConfigs.map(async (config) => {
+        const flags = await getTableColumnFlags(sql, config.table);
+        tableFlagsByTable.set(config.table, flags);
+      })
+    );
     const results = await Promise.all(
       selectedConfigs.map(async (config) => {
+        const tableFlags = tableFlagsByTable.get(config.table) || { hasCbColumn: false };
         const whereClauses = [];
         if (areaFilter && areaFilter !== 'Todas') whereClauses.push(`area = '${areaFilter.replace(/'/g, "''")}'`);
         if (modalidadeFilter && modalidadeFilter !== 'Todos') {
@@ -652,12 +633,12 @@ app.get('/api/candidates', async (_req, res) => {
         }
         const whereSql = whereClauses.length ? `WHERE ${whereClauses.join(' AND ')}` : '';
 
-        const totalResult = await sql.query(`SELECT COUNT(*)::int AS count FROM (${baseQuery(config.table)}) t ${whereSql}`);
+        const totalResult = await sql.query(`SELECT COUNT(*)::int AS count FROM (${baseQuery(config.table, tableFlags)}) t ${whereSql}`);
         const total = totalResult[0]?.count ?? 0;
 
         const query = singleCargo
-          ? `SELECT * FROM (${baseQuery(config.table)}) t ${whereSql} ORDER BY ${order} LIMIT ${pageSize} OFFSET ${offset}`
-          : `SELECT * FROM (${baseQuery(config.table)}) t ${whereSql} ORDER BY ${order}`;
+          ? `SELECT * FROM (${baseQuery(config.table, tableFlags)}) t ${whereSql} ORDER BY ${order} LIMIT ${pageSize} OFFSET ${offset}`
+          : `SELECT * FROM (${baseQuery(config.table, tableFlags)}) t ${whereSql} ORDER BY ${order}`;
 
         const rows = await sql.query(query);
         const mapped = rows.map((row) => mapRow(row, config));
@@ -674,6 +655,60 @@ app.get('/api/candidates', async (_req, res) => {
   } catch (err) {
     console.error(err);
     res.status(500).json({ message: 'Erro ao carregar candidatos.', detail: err.message });
+  }
+});
+
+app.get('/api/debug/db-target', async (_req, res) => {
+  try {
+    if (!connectionString) {
+      return res.status(500).json({ message: 'NEON_DATABASE_URL/DATABASE_URL não configurada.' });
+    }
+    const normalized = connectionString.replace(/^postgresql:\/\//i, 'postgres://');
+    const sql = neon(normalized);
+
+    const runtime = await sql.query(`
+      SELECT
+        current_database() AS db_name,
+        current_schema() AS schema_name,
+        current_setting('search_path') AS search_path
+    `);
+    const columns = await sql.query(`
+      SELECT column_name
+      FROM information_schema.columns
+      WHERE table_schema = 'public' AND table_name = 'agente_pf'
+      ORDER BY ordinal_position
+    `);
+    const sample = await sql.query(`
+      SELECT
+        to_jsonb(src) ->> 'inscricao' AS inscricao,
+        to_jsonb(src) ->> 'nota_discursiva_final' AS nota_discursiva_final,
+        to_jsonb(src) ->> 'exame_medico' AS exame_medico,
+        to_jsonb(src) ->> 'psicotecnico' AS psicotecnico,
+        to_jsonb(src) ->> 'nu_cb' AS nu_cb,
+        to_jsonb(src) ->> 'cb' AS cb
+      FROM public.agente_pf src
+      WHERE to_jsonb(src) ->> 'inscricao' = '10030049'
+      LIMIT 1
+    `);
+
+    const meta = connectionMeta(connectionString);
+    const columnNames = columns.map((c) => c.column_name);
+
+    res.json({
+      connection: {
+        selectedEnv: process.env.NEON_DATABASE_URL ? 'NEON_DATABASE_URL' : 'DATABASE_URL',
+        ...meta,
+      },
+      runtime: runtime[0] || null,
+      agentePf: {
+        hasCbColumn: columnNames.includes('cb'),
+        columns: columnNames,
+      },
+      sample10030049: sample[0] || null,
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Erro ao diagnosticar conexão.', detail: err.message });
   }
 });
 
