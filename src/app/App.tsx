@@ -160,6 +160,7 @@ export default function App() {
       try {
         setCandidatesLoading(true);
         setCandidatesError(null);
+        const requestTs = Date.now().toString();
         // Ordenação básica para a chamada da API (servidor já ordena por classificação geral)
         const sortField = 'geral';
         const sortDir: 'asc' | 'desc' = 'asc';
@@ -183,10 +184,18 @@ export default function App() {
             pageSize: '5000',
             sortField,
             sortDir,
+            _ts: requestTs,
           });
           const url = `${base}/api/candidates?${params.toString()}`;
           console.log('[candidates] fetching', url);
-          const res = await fetch(url, { signal: controller.signal, cache: 'no-store' });
+          const res = await fetch(url, {
+            signal: controller.signal,
+            cache: 'no-store',
+            headers: {
+              'Cache-Control': 'no-cache',
+              Pragma: 'no-cache',
+            },
+          });
           if (!res.ok) throw new Error(`Erro ao carregar candidatos (${cargo})`);
           const payload = await res.json();
           const data = Array.isArray(payload) ? payload : payload.data;
@@ -226,16 +235,30 @@ export default function App() {
             : window.location.port === '5173'
             ? 'http://localhost:3001'
             : '';
-        const params = new URLSearchParams({ turma: '1', cargo: 'apf' });
+        const params = new URLSearchParams({ turma: '1', cargo: 'apf', _ts: Date.now().toString() });
         const url = `${base}/api/turmas?${params.toString()}`;
-        const res = await fetch(url, { signal: controller.signal, cache: 'no-store' });
+        const res = await fetch(url, {
+          signal: controller.signal,
+          cache: 'no-store',
+          headers: {
+            'Cache-Control': 'no-cache',
+            Pragma: 'no-cache',
+          },
+        });
         if (!res.ok) throw new Error('Erro ao carregar turmas');
         const payload = await res.json();
         setTurmas(Array.isArray(payload) ? payload : []);
 
         // Ordenada com quotas
         const urlOrd = `${base}/api/turmas/ordenada?${params.toString()}`;
-        const resOrd = await fetch(urlOrd, { signal: controller.signal, cache: 'no-store' });
+        const resOrd = await fetch(urlOrd, {
+          signal: controller.signal,
+          cache: 'no-store',
+          headers: {
+            'Cache-Control': 'no-cache',
+            Pragma: 'no-cache',
+          },
+        });
         if (resOrd.ok) {
           const json = await resOrd.json();
           setTurmaApfOrdenada(json.aprovados || []);

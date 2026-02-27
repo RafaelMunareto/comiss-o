@@ -105,6 +105,16 @@ app.use((req, res, next) => {
   next();
 });
 
+// Evita cache de respostas da API (browser/CDN/proxy), importante para refletir
+// mudanças da classificação e do simulador imediatamente em produção.
+app.use('/api', (_req, res, next) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0');
+  res.setHeader('Pragma', 'no-cache');
+  res.setHeader('Expires', '0');
+  res.setHeader('Surrogate-Control', 'no-store');
+  next();
+});
+
 // --- Candidates (Neon) ---
 const tableConfigs = [
   { table: 'agente_pf', cargo: 'Agente de Polícia Federal', offset: 0 },
