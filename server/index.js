@@ -483,10 +483,7 @@ const mapRow = (row, config) => {
     hasPPP && (heteroVal === null || heteroVal === undefined || Number(heteroVal) !== 1);
   const falhaPsico = !Number.isFinite(psicoVal) || psicoVal === 0;
   const isSubjudice = Number(subjudiceVal) === 1;
-  const exigeCbAgente = config.table === 'agente_pf';
-  const falhaCb =
-    exigeCbAgente &&
-    (cbVal === null || cbVal === undefined || Number(cbVal) !== 1);
+  const falhaCb = cbVal === null || cbVal === undefined || Number(cbVal) !== 1;
 
   // Modalidades combinadas: basta uma trilha (Ampla, PPP ou PCD) estar válida.
   const trilhaPPP = (hasPPPComHetero && !falhaTaf && !falhaExame && !falhaPsico && !falhaCb) || isSubjudice;
@@ -690,6 +687,23 @@ app.get('/api/debug/db-target', async (_req, res) => {
       WHERE to_jsonb(src) ->> 'inscricao' = '10030049'
       LIMIT 1
     `);
+    const cbByCargo = {};
+    for (const cfg of tableConfigs) {
+      const flags = await getTableColumnFlags(sql, cfg.table);
+      if (!flags.hasCbColumn) {
+        cbByCargo[cfg.table] = { hasCbColumn: false, counts: null };
+        continue;
+      }
+      const counts = await sql.query(`
+        SELECT
+          COUNT(*)::int AS total,
+          COUNT(*) FILTER (WHERE cb = 0)::int AS cb0,
+          COUNT(*) FILTER (WHERE cb = 1)::int AS cb1,
+          COUNT(*) FILTER (WHERE cb IS NULL)::int AS cbnull
+        FROM public.${cfg.table}
+      `);
+      cbByCargo[cfg.table] = { hasCbColumn: true, counts: counts[0] || null };
+    }
 
     const meta = connectionMeta(connectionString);
     const columnNames = columns.map((c) => c.column_name);
@@ -704,6 +718,7 @@ app.get('/api/debug/db-target', async (_req, res) => {
         hasCbColumn: columnNames.includes('cb'),
         columns: columnNames,
       },
+      cbByCargo,
       sample10030049: sample[0] || null,
     });
   } catch (err) {

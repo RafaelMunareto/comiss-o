@@ -1,39 +1,34 @@
-import { useEffect, useRef, useState } from 'react';
-
-const LIFETIME_MS = 5 * 60 * 1000; // 5 minutos sem armazenar nada em storage
+import { useEffect, useState } from 'react';
+import { hasValidAuthSession, persistAuthSession } from '@/app/utils/auth';
 
 export function usePhoneAccess() {
   const [unlocked, setUnlocked] = useState(false);
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
-  const timerRef = useRef<number | null>(null);
 
   useEffect(() => {
-    // remove chaves antigas para evitar desbloqueio por storage
+    // remove chaves antigas legadas
     localStorage.removeItem('phone_access_granted');
     localStorage.removeItem('phone_access_granted_v2');
     sessionStorage.removeItem('phone_access_session');
 
+    const syncAuth = () => setUnlocked(hasValidAuthSession());
+    syncAuth();
+    window.addEventListener('focus', syncAuth);
+    window.addEventListener('storage', syncAuth);
     return () => {
-      if (timerRef.current) {
-        window.clearTimeout(timerRef.current);
-      }
+      window.removeEventListener('focus', syncAuth);
+      window.removeEventListener('storage', syncAuth);
     };
   }, []);
 
   const unlock = () => {
     const secret = import.meta.env.VITE_ADMIN_KEY || 'pfadmin';
     if (password === secret) {
+      persistAuthSession();
       setUnlocked(true);
       setError(null);
       setPassword('');
-      if (timerRef.current) {
-        window.clearTimeout(timerRef.current);
-      }
-      // expira em alguns minutos e não grava nada no navegador
-      timerRef.current = window.setTimeout(() => {
-        setUnlocked(false);
-      }, LIFETIME_MS);
     } else {
       setError('Senha inválida.');
     }

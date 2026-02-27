@@ -71,6 +71,13 @@ CREATE TABLE IF NOT EXISTS papiloscopista_pf (
     modalidade TEXT
 );
 
+-- Coluna CB em todos os cargos (mesma regra de origem de dados)
+ALTER TABLE delegado_pf ADD COLUMN IF NOT EXISTS cb INT DEFAULT 0;
+ALTER TABLE perito_pf ADD COLUMN IF NOT EXISTS cb INT DEFAULT 0;
+ALTER TABLE escrivao_pf ADD COLUMN IF NOT EXISTS cb INT DEFAULT 0;
+ALTER TABLE agente_pf ADD COLUMN IF NOT EXISTS cb INT DEFAULT 0;
+ALTER TABLE papiloscopista_pf ADD COLUMN IF NOT EXISTS cb INT DEFAULT 0;
+
 -- Limpa antes de inserir para evitar conflito de PK
 TRUNCATE TABLE delegado_pf;
 TRUNCATE TABLE perito_pf;

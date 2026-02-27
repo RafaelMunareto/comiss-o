@@ -99,8 +99,7 @@ const getDerivedStatus = (c: any) => {
   const heteroOk = !hasPPP || intFlagToBool((c as any).hetero) === true;
   const psicoOk = phaseApproved(c.fases?.psicotecnico?.status ?? (c as any).psicotecnico);
   const subjudiceOk = intFlagToBool((c as any).subjudice) === true;
-  const isAgente = (c?.cargo || '').toString().toLowerCase().startsWith('agente');
-  const cbOk = !isAgente || intFlagToBool((c as any).cb) === true;
+  const cbOk = intFlagToBool((c as any).cb) === true;
 
   const trilhaPPP = hasPPP && heteroOk && tafOk && exameOk && psicoOk && cbOk;
   const trilhaPCD = hasPCD && biopsicoOk && tafOk && exameOk && psicoOk && cbOk;
@@ -166,7 +165,6 @@ export function CandidateTable({
   }, [candidates, searchTerm, cargoFilter, modalidadeFilter, situacaoFilter, areaFilter]);
 
   const isDelegadoView = cargoFilter === 'Delegado' || currentCargo === 'delegado';
-  const isAgenteView = cargoFilter === 'Agente' || currentCargo === 'agente';
 
   // Quais colunas de classificação mostrar conforme filtro de modalidade
   // Ocultamos classificação geral conforme solicitado
@@ -680,7 +678,7 @@ export function CandidateTable({
                   ['Subjudice', 'subjudice', 'center'],
                   ['Gestante', 'gestante', 'center'],
                   ['Psicotécnico', 'psicotec', 'center'],
-                  isAgenteView ? ['CB', 'cb', 'center'] : null,
+                  ['CB', 'cb', 'center'],
                   ['Situação', 'situacao', 'left'],
                 ].filter(Boolean).map(([label, field, align]) => {
                   const isSortable = field !== '';
@@ -899,13 +897,11 @@ export function CandidateTable({
                       <StatusIcon status={phaseToBool(candidate.fases?.psicotecnico?.status ?? (candidate as any).psicotecnico)} />
                     </div>
                   </td>
-                  {isAgenteView && (
-                    <td className="px-3 py-2">
-                      <div className="flex justify-center">
-                        <StatusIcon status={intFlagToBool((candidate as any).cb)} />
-                      </div>
-                    </td>
-                  )}
+                  <td className="px-3 py-2">
+                    <div className="flex justify-center">
+                      <StatusIcon status={intFlagToBool((candidate as any).cb)} />
+                    </div>
+                  </td>
                   <td className="px-3 py-2">
                     {(() => {
                       const statusLabel = getDerivedStatus(candidate);

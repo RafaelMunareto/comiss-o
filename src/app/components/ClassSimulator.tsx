@@ -365,6 +365,14 @@ class AlternatingCaller {
     const amplaQueue = [...this.ampla];
     const pppQueue = this.ppp.filter((c: any) => !entraNaAmplaNominal(c));
     const pcdQueue = this.pcd.filter((c: any) => !entraNaAmplaNominal(c));
+    const hasAmplaFlag = (c: any) => {
+      const flags = (c as any)?.__modCat ?? { hasAmpla: false };
+      return !!flags.hasAmpla;
+    };
+    const pppPureQueue = pppQueue.filter((c: any) => !hasAmplaFlag(c));
+    const pppComboQueue = pppQueue.filter((c: any) => hasAmplaFlag(c));
+    const pcdPureQueue = pcdQueue.filter((c: any) => !hasAmplaFlag(c));
+    const pcdComboQueue = pcdQueue.filter((c: any) => hasAmplaFlag(c));
 
     const pick = (arr: Candidate[]) => {
       while (arr.length && used.has(arr[0].id)) arr.shift();
@@ -374,31 +382,8 @@ class AlternatingCaller {
       return it;
     };
     const pickAmpla = () => pick(amplaQueue);
-    const pickPPPOnly = () => pick(pppQueue);
-    const pickPCDOnly = () => pick(pcdQueue);
-    const remainingFrom = (arr: Candidate[]) => arr.filter((c) => !used.has(c.id)).length;
-
-    const targetPPP = desiredPPPAt(totalTargets);
-    const targetPCD = desiredPCDAt(totalTargets);
-    let calledPPP = 0;
-    let calledPCD = 0;
-
-    const pickFallbackForAmplaSlot = () => {
-      // Tenta consumir primeiro o excedente de cota (o que não compromete
-      // o cumprimento dos slots PPP/PCD restantes da turma).
-      const remPPP = remainingFrom(pppQueue);
-      const remPCD = remainingFrom(pcdQueue);
-      const needPPP = Math.max(0, targetPPP - calledPPP);
-      const needPCD = Math.max(0, targetPCD - calledPCD);
-      const surplusPPP = remPPP - needPPP;
-      const surplusPCD = remPCD - needPCD;
-
-      if (surplusPPP > 0) return pickPPPOnly();
-      if (surplusPCD > 0) return pickPCDOnly();
-
-      // Último recurso para completar turma.
-      return pickPPPOnly() || pickPCDOnly();
-    };
+    const pickPPPOnly = () => pick(pppPureQueue) || pick(pppComboQueue);
+    const pickPCDOnly = () => pick(pcdPureQueue) || pick(pcdComboQueue);
     let consecutiveMisses = 0;
     // Não deve varrer posições além do tamanho nominal da turma.
     // Isso evita criar slots de cota "extras" (ex.: 28ª, 33ª...) em turmas de 24 vagas.
@@ -413,43 +398,26 @@ class AlternatingCaller {
         cand = pickPPPOnly();
         if (cand) {
           slot = 'PPP';
-          calledPPP += 1;
         }
         if (!cand) {
           cand = pickAmpla();
-          if (cand) {
-            slot = 'AMPLA';
-          } else {
-            cand = pickFallbackForAmplaSlot();
-            if (cand) slot = 'AMPLA';
-          }
+          if (cand) slot = 'AMPLA';
         }
       } else if (isSlotPCD(pos)) {
         // Slot PCD: tenta PCD; se não houver, reverte para ampla (somente fila ampla/concomitantes).
         cand = pickPCDOnly();
         if (cand) {
           slot = 'PCD';
-          calledPCD += 1;
         }
         if (!cand) {
           cand = pickAmpla();
-          if (cand) {
-            slot = 'AMPLA';
-          } else {
-            cand = pickFallbackForAmplaSlot();
-            if (cand) slot = 'AMPLA';
-          }
+          if (cand) slot = 'AMPLA';
         }
       } else {
         // Slot de ampla: prioriza fila ampla/concomitantes.
-        // Se a ampla acabar, usa excedente de PPP/PCD sem alterar o slot.
+        // PPP/PCD puros não podem ocupar vaga de ampla.
         cand = pickAmpla();
-        if (cand) {
-          slot = 'AMPLA';
-        } else {
-          cand = pickFallbackForAmplaSlot();
-          if (cand) slot = 'AMPLA';
-        }
+        if (cand) slot = 'AMPLA';
       }
 
       if (!cand) {
@@ -465,6 +433,40 @@ class AlternatingCaller {
         __slot: slot,
       } as Candidate);
     }
+
+    // Completa eventuais vagas remanescentes sem violar regra de modalidade:
+    // PPP/PCD puros nunca entram como AMPLA.
+    while (ordered.length < totalTargets) {
+      const candAmpla = pickAmpla();
+      if (candAmpla) {
+        ordered.push({
+          ...(candAmpla as any),
+          __slot: 'AMPLA',
+        } as Candidate);
+        continue;
+      }
+
+      const candPPP = pickPPPOnly();
+      if (candPPP) {
+        ordered.push({
+          ...(candPPP as any),
+          __slot: 'PPP',
+        } as Candidate);
+        continue;
+      }
+
+      const candPCD = pickPCDOnly();
+      if (candPCD) {
+        ordered.push({
+          ...(candPCD as any),
+          __slot: 'PCD',
+        } as Candidate);
+        continue;
+      }
+
+      break;
+    }
+
     return ordered;
   }
 }

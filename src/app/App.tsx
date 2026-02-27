@@ -11,11 +11,44 @@ import { Footer } from '@/app/components/Footer';
 import { AdminApprovedPage } from '@/app/components/AdminApprovedPage';
 import { CandidateTable } from '@/app/components/CandidateTable';
 import { ClassSimulator } from '@/app/components/ClassSimulator';
+import { Skeleton } from '@/app/components/ui/skeleton';
 import type { Candidate } from '@/app/data/candidates';
+import { clearAuthSession, hasValidAuthSession, persistAuthSession } from '@/app/utils/auth';
+
+function SimulatorLoadingSkeleton() {
+  return (
+    <div className="min-h-[560px] space-y-4" aria-hidden="true">
+      <div className="rounded-xl border border-neutral-800 bg-neutral-950/60 p-4 space-y-3">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+          <Skeleton className="h-10 rounded-lg bg-neutral-900" />
+          <Skeleton className="h-10 rounded-lg bg-neutral-900" />
+          <Skeleton className="h-10 rounded-lg bg-neutral-900" />
+          <Skeleton className="h-10 rounded-lg bg-neutral-900" />
+        </div>
+        <div className="grid grid-cols-2 md:grid-cols-6 gap-2">
+          <Skeleton className="h-9 rounded-md bg-neutral-900" />
+          <Skeleton className="h-9 rounded-md bg-neutral-900" />
+          <Skeleton className="h-9 rounded-md bg-neutral-900" />
+          <Skeleton className="h-9 rounded-md bg-neutral-900" />
+          <Skeleton className="h-9 rounded-md bg-neutral-900" />
+          <Skeleton className="h-9 rounded-md bg-neutral-900" />
+        </div>
+      </div>
+      <div className="rounded-xl border border-neutral-800 bg-neutral-950/60 p-4 space-y-2">
+        <Skeleton className="h-11 rounded-lg bg-neutral-900" />
+        <Skeleton className="h-11 rounded-lg bg-neutral-900" />
+        <Skeleton className="h-11 rounded-lg bg-neutral-900" />
+        <Skeleton className="h-11 rounded-lg bg-neutral-900" />
+        <Skeleton className="h-11 rounded-lg bg-neutral-900" />
+        <Skeleton className="h-11 rounded-lg bg-neutral-900" />
+      </div>
+    </div>
+  );
+}
 
 export default function App() {
   const [page, setPage] = useState<'home' | 'admin' | 'classificacao' | 'simulador'>('home');
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(() => hasValidAuthSession());
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [candidates, setCandidates] = useState<Candidate[]>([]);
@@ -35,7 +68,6 @@ export default function App() {
     const path = window.location.pathname;
     if (path === '/admin') {
       setPage('admin');
-      localStorage.removeItem('admin_auth');
     } else if (path === '/classificacao') {
       setPage('classificacao');
     } else if (path === '/simulador') {
@@ -43,15 +75,36 @@ export default function App() {
     } else {
       setPage('home');
     }
+    setIsAuthenticated(hasValidAuthSession());
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual';
+    }
+  }, []);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+  }, [page]);
+
+  useEffect(() => {
+    const syncAuth = () => setIsAuthenticated(hasValidAuthSession());
+    window.addEventListener('focus', syncAuth);
+    window.addEventListener('storage', syncAuth);
+    return () => {
+      window.removeEventListener('focus', syncAuth);
+      window.removeEventListener('storage', syncAuth);
+    };
   }, []);
 
   const handleLogin = () => {
-    const secret =
-      page === 'simulador'
-        ? (import.meta.env.VITE_SIMULADOR_KEY || 'peritopf')
-        : (import.meta.env.VITE_ADMIN_KEY || 'pfadmin');
+    const secret = import.meta.env.VITE_ADMIN_KEY || 'pfadmin';
     if (password === secret) {
+      persistAuthSession();
       setIsAuthenticated(true);
+      setPassword('');
       setError(null);
     } else {
       setError('Senha inválida.');
@@ -192,6 +245,7 @@ export default function App() {
   }, [candidates]);
 
   const handleLogout = () => {
+    clearAuthSession();
     setIsAuthenticated(false);
     setPassword('');
     window.location.href = '/';
@@ -238,7 +292,12 @@ export default function App() {
     if (!isAuthenticated) {
     return renderLogin('Área Administrativa', 'Informe a senha para acessar a área restrita.');
     }
-    return <AdminApprovedPage onLogout={handleLogout} />;
+    return (
+      <div className="min-h-screen bg-black">
+        <Header currentPage="admin" isAuthenticated={isAuthenticated} onLogout={handleLogout} />
+        <AdminApprovedPage onLogout={handleLogout} />
+      </div>
+    );
   }
 
   if (page === 'classificacao') {
@@ -305,7 +364,7 @@ export default function App() {
               {candidatesError && <p className="text-red-400 font-bold mt-2">{candidatesError}</p>}
             </div>
             {candidatesLoading ? (
-              <p className="text-center text-yellow-400 font-bold">Carregando candidatos...</p>
+              <SimulatorLoadingSkeleton />
             ) : (
               <ClassSimulator
                 candidates={approvedCandidates}
