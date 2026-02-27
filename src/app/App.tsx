@@ -16,31 +16,67 @@ import type { Candidate } from '@/app/data/candidates';
 import { clearAuthSession, hasValidAuthSession, persistAuthSession } from '@/app/utils/auth';
 
 function SimulatorLoadingSkeleton() {
+  const cargoCards = [
+    'DPF',
+    'PCF-1',
+    'PCF-2',
+    'PCF-3',
+    'PCF-5',
+    'PCF-7',
+    'PCF-11',
+    'PCF-12',
+    'PCF-16',
+    'PCF-17',
+    'PCF-19',
+    'PCF-20',
+    'PCF-21',
+    'PCF-22',
+    'EPF',
+    'APF',
+    'PPF',
+  ];
+
   return (
-    <div className="min-h-[560px] space-y-4" aria-hidden="true">
-      <div className="rounded-xl border border-neutral-800 bg-neutral-950/60 p-4 space-y-3">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-          <Skeleton className="h-10 rounded-lg bg-neutral-900" />
-          <Skeleton className="h-10 rounded-lg bg-neutral-900" />
-          <Skeleton className="h-10 rounded-lg bg-neutral-900" />
-          <Skeleton className="h-10 rounded-lg bg-neutral-900" />
+    <div className="space-y-6" aria-hidden="true">
+      <div className="bg-zinc-950 border border-yellow-600 rounded-lg p-4">
+        <div className="flex items-center gap-2 mb-3">
+          <Skeleton className="h-4 w-4 rounded bg-yellow-500/30" />
+          <Skeleton className="h-5 w-56 rounded bg-yellow-500/30" />
         </div>
-        <div className="grid grid-cols-2 md:grid-cols-6 gap-2">
-          <Skeleton className="h-9 rounded-md bg-neutral-900" />
-          <Skeleton className="h-9 rounded-md bg-neutral-900" />
-          <Skeleton className="h-9 rounded-md bg-neutral-900" />
-          <Skeleton className="h-9 rounded-md bg-neutral-900" />
-          <Skeleton className="h-9 rounded-md bg-neutral-900" />
-          <Skeleton className="h-9 rounded-md bg-neutral-900" />
+        <div className="overflow-x-auto pb-2 scrollbar-yellow">
+          <div className="min-w-[800px] grid grid-cols-4 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-7 gap-5 pr-3">
+            {cargoCards.map((label) => (
+              <div
+                key={label}
+                className="p-3.5 bg-yellow-400/5 border border-yellow-600/30 rounded text-center min-w-[180px] max-w-[180px] h-full"
+              >
+                <p className="text-[11px] text-yellow-500/90 font-bold mb-1 tracking-tight uppercase">{label}</p>
+                <div className="flex flex-col items-center gap-2 mt-1">
+                  <Skeleton className="h-8 w-14 rounded bg-yellow-500/20" />
+                  <Skeleton className="h-3 w-16 rounded bg-yellow-500/20" />
+                </div>
+                <div className="mt-3 space-y-1.5 flex flex-col items-center">
+                  <Skeleton className="h-3 w-24 rounded bg-neutral-700/70" />
+                  <Skeleton className="h-3 w-20 rounded bg-neutral-700/70" />
+                  <Skeleton className="h-3 w-20 rounded bg-neutral-700/70" />
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
-      <div className="rounded-xl border border-neutral-800 bg-neutral-950/60 p-4 space-y-2">
-        <Skeleton className="h-11 rounded-lg bg-neutral-900" />
-        <Skeleton className="h-11 rounded-lg bg-neutral-900" />
-        <Skeleton className="h-11 rounded-lg bg-neutral-900" />
-        <Skeleton className="h-11 rounded-lg bg-neutral-900" />
-        <Skeleton className="h-11 rounded-lg bg-neutral-900" />
-        <Skeleton className="h-11 rounded-lg bg-neutral-900" />
+      <div className="bg-zinc-950 border border-yellow-600 rounded-lg p-6 space-y-3">
+        <div className="flex items-center justify-between">
+          <Skeleton className="h-6 w-60 rounded bg-yellow-500/30" />
+          <div className="flex items-center gap-2">
+            <Skeleton className="h-8 w-8 rounded bg-neutral-800" />
+            <Skeleton className="h-5 w-20 rounded bg-neutral-800" />
+            <Skeleton className="h-8 w-8 rounded bg-neutral-800" />
+            <Skeleton className="h-8 w-24 rounded bg-yellow-500/30" />
+          </div>
+        </div>
+        <Skeleton className="h-28 rounded-lg bg-neutral-900/70" />
+        <Skeleton className="h-28 rounded-lg bg-neutral-900/70" />
       </div>
     </div>
   );
