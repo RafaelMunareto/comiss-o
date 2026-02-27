@@ -191,10 +191,6 @@ export default function App() {
           const res = await fetch(url, {
             signal: controller.signal,
             cache: 'no-store',
-            headers: {
-              'Cache-Control': 'no-cache',
-              Pragma: 'no-cache',
-            },
           });
           if (!res.ok) throw new Error(`Erro ao carregar candidatos (${cargo})`);
           const payload = await res.json();
@@ -240,10 +236,6 @@ export default function App() {
         const res = await fetch(url, {
           signal: controller.signal,
           cache: 'no-store',
-          headers: {
-            'Cache-Control': 'no-cache',
-            Pragma: 'no-cache',
-          },
         });
         if (!res.ok) throw new Error('Erro ao carregar turmas');
         const payload = await res.json();
@@ -254,10 +246,6 @@ export default function App() {
         const resOrd = await fetch(urlOrd, {
           signal: controller.signal,
           cache: 'no-store',
-          headers: {
-            'Cache-Control': 'no-cache',
-            Pragma: 'no-cache',
-          },
         });
         if (resOrd.ok) {
           const json = await resOrd.json();
