@@ -49,6 +49,8 @@ export type Candidate = {
   subjudice?: number | null;
   biopisico?: number | null;
   hetero?: number | null;
+  cb?: number | null;
+  hasCbKey?: boolean;
   gestante?: number | null;
   notaObjetiva?: number | null;
   notaDiscursiva?: number | null;

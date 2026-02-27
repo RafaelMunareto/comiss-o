@@ -33,10 +33,11 @@ const phaseToBool = (value: any): boolean | null => {
 
 const intFlagToBool = (value: any): boolean | null => {
   if (value === null || value === undefined) return null;
-  const n = Number(value);
+  const raw = value.toString().trim();
+  const n = Number(raw.replace(',', '.'));
   if (Number.isFinite(n) && n === 1) return true;
   if (Number.isFinite(n) && n === 0) return null;
-  const norm = value.toString().trim().toLowerCase();
+  const norm = raw.toLowerCase();
   if (['sim', 's', 'yes', 'y', 'true', '1'].includes(norm)) return true;
   if (['nao', 'não', 'n', 'no', 'false', '0'].includes(norm)) return null;
   return null;
@@ -98,10 +99,12 @@ const getDerivedStatus = (c: any) => {
   const heteroOk = !hasPPP || intFlagToBool((c as any).hetero) === true;
   const psicoOk = phaseApproved(c.fases?.psicotecnico?.status ?? (c as any).psicotecnico);
   const subjudiceOk = intFlagToBool((c as any).subjudice) === true;
+  const isAgente = (c?.cargo || '').toString().toLowerCase().startsWith('agente');
+  const cbOk = !isAgente || intFlagToBool((c as any).cb) === true;
 
-  const trilhaPPP = hasPPP && heteroOk && tafOk && exameOk && psicoOk;
-  const trilhaPCD = hasPCD && biopsicoOk && tafOk && exameOk && psicoOk;
-  const trilhaAmpla = hasAmpla && tafOk && exameOk && psicoOk;
+  const trilhaPPP = hasPPP && heteroOk && tafOk && exameOk && psicoOk && cbOk;
+  const trilhaPCD = hasPCD && biopsicoOk && tafOk && exameOk && psicoOk && cbOk;
+  const trilhaAmpla = hasAmpla && tafOk && exameOk && psicoOk && cbOk;
 
   if (subjudiceOk || trilhaPPP || trilhaPCD || trilhaAmpla) return 'Aprovado';
   return 'Reprovado';
@@ -123,7 +126,7 @@ export function CandidateTable({
   const [modalidadeFilter, setModalidadeFilter] = useState<Modalidade | 'Todos'>('Todos');
   const [situacaoFilter, setSituacaoFilter] = useState<'Todos' | 'Aprovado' | 'Reprovado'>('Aprovado');
   const [areaFilter, setAreaFilter] = useState<string | 'Todas'>('Todas');
-  const [sortField, setSortField] = useState<'inscricao' | 'nome' | 'area' | 'modalidade' | 'geral' | 'ampla' | 'ppp' | 'pcd' | 'notaTotal' | 'notaObj' | 'notaDiscProv' | 'notaDiscFinal' | 'notaCB' | 'notaEsp' | 'provaOral' | 'taf' | 'exame' | 'subjudice' | 'biopsico' | 'hetero' | 'gestante' | 'psicotec' | 'situacao'>('notaTotal');
+  const [sortField, setSortField] = useState<'inscricao' | 'nome' | 'area' | 'modalidade' | 'geral' | 'ampla' | 'ppp' | 'pcd' | 'notaTotal' | 'notaObj' | 'notaDiscProv' | 'notaDiscFinal' | 'notaCB' | 'notaEsp' | 'provaOral' | 'taf' | 'exame' | 'subjudice' | 'biopsico' | 'hetero' | 'gestante' | 'psicotec' | 'cb' | 'situacao'>('notaTotal');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
 
   const filteredCandidates = useMemo(() => {
@@ -163,6 +166,7 @@ export function CandidateTable({
   }, [candidates, searchTerm, cargoFilter, modalidadeFilter, situacaoFilter, areaFilter]);
 
   const isDelegadoView = cargoFilter === 'Delegado' || currentCargo === 'delegado';
+  const isAgenteView = cargoFilter === 'Agente' || currentCargo === 'agente';
 
   // Quais colunas de classificação mostrar conforme filtro de modalidade
   // Ocultamos classificação geral conforme solicitado
@@ -204,6 +208,7 @@ export function CandidateTable({
         case 'hetero': return intFlagToBool((c as any).hetero) ? 1 : 0;
         case 'gestante': return intFlagToBool((c as any).gestante) ? 1 : 0;
         case 'psicotec': return phaseApproved(c.fases?.psicotecnico?.status ?? (c as any).psicotecnico) ? 1 : 0;
+        case 'cb': return intFlagToBool((c as any).cb) ? 1 : 0;
         case 'situacao': return c.situacao ?? '';
         default: return c.classificacaoGeral ?? Number.MAX_SAFE_INTEGER;
       }
@@ -674,6 +679,7 @@ export function CandidateTable({
                   ['Subjudice', 'subjudice', 'center'],
                   ['Gestante', 'gestante', 'center'],
                   ['Psicotécnico', 'psicotec', 'center'],
+                  isAgenteView ? ['CB', 'cb', 'center'] : null,
                   ['Situação', 'situacao', 'left'],
                 ].filter(Boolean).map(([label, field, align]) => {
                   const isSortable = field !== '';
@@ -892,6 +898,13 @@ export function CandidateTable({
                       <StatusIcon status={phaseToBool(candidate.fases?.psicotecnico?.status ?? (candidate as any).psicotecnico)} />
                     </div>
                   </td>
+                  {isAgenteView && (
+                    <td className="px-3 py-2">
+                      <div className="flex justify-center">
+                        <StatusIcon status={intFlagToBool((candidate as any).cb)} />
+                      </div>
+                    </td>
+                  )}
                   <td className="px-3 py-2">
                     {(() => {
                       const statusLabel = getDerivedStatus(candidate);

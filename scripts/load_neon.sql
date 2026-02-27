@@ -48,6 +48,17 @@ CREATE TABLE IF NOT EXISTS agente_pf (
     modalidade TEXT
 );
 
+-- Compatibilidade: garante colunas usadas pela API atual
+ALTER TABLE agente_pf ADD COLUMN IF NOT EXISTS nota_cb REAL;
+ALTER TABLE agente_pf ADD COLUMN IF NOT EXISTS nu_cb REAL;
+ALTER TABLE agente_pf ADD COLUMN IF NOT EXISTS nota_esp REAL;
+ALTER TABLE agente_pf ADD COLUMN IF NOT EXISTS nu_esp REAL;
+ALTER TABLE agente_pf ADD COLUMN IF NOT EXISTS subjudice INT;
+ALTER TABLE agente_pf ADD COLUMN IF NOT EXISTS biopsico INT;
+ALTER TABLE agente_pf ADD COLUMN IF NOT EXISTS gestante INT;
+ALTER TABLE agente_pf ADD COLUMN IF NOT EXISTS hetero INT;
+ALTER TABLE agente_pf ADD COLUMN IF NOT EXISTS cb INT;
+
 CREATE TABLE IF NOT EXISTS papiloscopista_pf (
     inscricao INTEGER PRIMARY KEY,
     nome TEXT,

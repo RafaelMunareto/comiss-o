@@ -141,6 +141,30 @@ const baseQuery = (table) => `
       (to_jsonb(src) ->> 'nota_objetiva')::numeric AS nota_objetiva_raw,
       (to_jsonb(src) ->> 'nota_discursiva_provisoria')::numeric AS nota_discursiva_provisoria_raw,
       (to_jsonb(src) ->> 'nota_discursiva_final')::numeric AS nota_discursiva_final_raw,
+      COALESCE(
+        to_jsonb(src) ->> 'cb',
+        to_jsonb(src) ->> 'CB',
+        to_jsonb(src) ->> 'Cb',
+        to_jsonb(src) ->> 'cB'
+      ) AS cb_raw,
+      COALESCE(
+        to_jsonb(src) ->> 'nu_cb',
+        to_jsonb(src) ->> 'NU_CB',
+        to_jsonb(src) ->> 'Nu_Cb',
+        to_jsonb(src) ->> 'nuCb'
+      ) AS nu_cb_raw,
+      (
+        (to_jsonb(src) ? 'cb')
+        OR (to_jsonb(src) ? 'CB')
+        OR (to_jsonb(src) ? 'Cb')
+        OR (to_jsonb(src) ? 'cB')
+      ) AS has_cb_key,
+      (
+        (to_jsonb(src) ? 'nu_cb')
+        OR (to_jsonb(src) ? 'NU_CB')
+        OR (to_jsonb(src) ? 'Nu_Cb')
+        OR (to_jsonb(src) ? 'nuCb')
+      ) AS has_nu_cb_key,
       (to_jsonb(src) ->> 'prova_oral')::numeric AS prova_oral_raw,
       (to_jsonb(src) ->> 'nota_cb')::numeric AS nota_cb,
       (to_jsonb(src) ->> 'nota_esp')::numeric AS nota_esp,
@@ -199,6 +223,10 @@ const baseQuery = (table) => `
     nota_objetiva,
     nota_discursiva_provisoria_raw AS nota_discursiva_provisoria,
     nota_discursiva_final_raw AS nota_discursiva_final,
+    cb_raw AS cb,
+    has_cb_key,
+    nu_cb_raw,
+    has_nu_cb_key,
     prova_oral_raw AS prova_oral,
     nota_discursiva,
     nota_total,
@@ -225,9 +253,10 @@ const normalizeModalidade = (value) => {
 const flagVal = (v) => {
   if (v === null || v === undefined) return null;
   if (typeof v === 'boolean') return v ? 1 : 0;
-  const n = Number(v);
+  const raw = v.toString().trim();
+  const n = Number(raw.replace(',', '.'));
   if (Number.isFinite(n)) return n;
-  const norm = v.toString().trim().toLowerCase();
+  const norm = raw.toLowerCase();
   if (['sim', 's', 'yes', 'y', 'true', '1'].includes(norm)) return 1;
   if (['nao', 'não', 'n', 'no', 'false', '0'].includes(norm)) return 0;
   return null;
@@ -431,6 +460,33 @@ const mapRow = (row, config) => {
   const subjudiceVal = (() => {
     return flagVal(row.subjudice ?? row.sub_judice);
   })();
+  const cbRawVal = flagVal(row.cb ?? row.cb_raw);
+  const nuCbRawVal = flagVal(row.nu_cb ?? row.nu_cb_raw);
+  let cbVal = cbRawVal;
+  const hasCbKeyRaw =
+    row.has_cb_key === true ||
+    Number(row.has_cb_key) === 1 ||
+    (cbRawVal !== null && cbRawVal !== undefined);
+  const hasNuCbKey =
+    row.has_nu_cb_key === true ||
+    Number(row.has_nu_cb_key) === 1 ||
+    (nuCbRawVal !== null && nuCbRawVal !== undefined);
+
+  // Compatibilidade: algumas bases antigas não possuem coluna "cb" e usam "nu_cb".
+  // Para agente, quando "cb" não vier, tratamos nu_cb > 0 como aprovado.
+  const usedNuCbFallback =
+    config.table === 'agente_pf' &&
+    !hasCbKeyRaw &&
+    (cbVal === null || cbVal === undefined) &&
+    hasNuCbKey;
+  if (usedNuCbFallback) {
+    if (nuCbRawVal !== null && nuCbRawVal !== undefined) {
+      cbVal = Number(nuCbRawVal) > 0 ? 1 : 0;
+    }
+  }
+
+  const hasCbKey = hasCbKeyRaw;
+  const cbSource = hasCbKeyRaw ? 'cb' : (usedNuCbFallback ? 'nu_cb_fallback' : null);
   const biopisicoVal = (() => {
     return flagVal(row.biopisico ?? row.biopsico);
   })();
@@ -454,11 +510,13 @@ const mapRow = (row, config) => {
     hasPPP && (heteroVal === null || heteroVal === undefined || Number(heteroVal) !== 1);
   const falhaPsico = !Number.isFinite(psicoVal) || psicoVal === 0;
   const isSubjudice = Number(subjudiceVal) === 1;
+  const exigeCbAgente = config.table === 'agente_pf';
+  const falhaCb = exigeCbAgente && (cbVal === null || cbVal === undefined || Number(cbVal) !== 1);
 
   // Modalidades combinadas: basta uma trilha (Ampla, PPP ou PCD) estar válida.
-  const trilhaPPP = (hasPPPComHetero && !falhaTaf && !falhaExame && !falhaPsico) || isSubjudice;
-  const trilhaPCD = (hasPCD && !falhaTaf && !falhaExame && !falhaBiopsico && !falhaPsico) || isSubjudice;
-  const trilhaAmpla = (hasAmpla && !falhaTaf && !falhaExame && !falhaPsico) || isSubjudice;
+  const trilhaPPP = (hasPPPComHetero && !falhaTaf && !falhaExame && !falhaPsico && !falhaCb) || isSubjudice;
+  const trilhaPCD = (hasPCD && !falhaTaf && !falhaExame && !falhaBiopsico && !falhaPsico && !falhaCb) || isSubjudice;
+  const trilhaAmpla = (hasAmpla && !falhaTaf && !falhaExame && !falhaPsico && !falhaCb) || isSubjudice;
   const situacaoCalc = isSubjudice || trilhaPPP || trilhaPCD || trilhaAmpla ? 'Aprovado' : 'Reprovado';
 
   // Escolhe classificação conforme a trilha válida.
@@ -507,6 +565,9 @@ const mapRow = (row, config) => {
     notaCB: notaCBVal,
     notaEsp: notaEspVal,
     provaOral: provaOralVal,
+    cb: cbVal,
+    hasCbKey,
+    cbSource,
     subjudice: subjudiceVal,
     biopisico: biopisicoVal,
     hetero: heteroVal,
