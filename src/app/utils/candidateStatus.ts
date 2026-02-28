@@ -58,7 +58,7 @@ export const getDerivedStatus = (candidate: any): 'Aprovado' | 'Reprovado' => {
   });
 
   const isSubjudice = intFlagToBool(candidate?.subjudice) === true;
-  const isGestante = intFlagToBool(candidate?.gestante) === true;
+  const isGestanteComCb = intFlagToBool(candidate?.gestante) === true && intFlagToBool(candidate?.cb) === true;
 
-  return hasRanking || isSubjudice || isGestante ? 'Aprovado' : 'Reprovado';
+  return hasRanking || isSubjudice || isGestanteComCb ? 'Aprovado' : 'Reprovado';
 };

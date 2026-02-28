@@ -280,8 +280,8 @@ export const countAprovadosByCargoFromClassificacao = async (sql) => {
     });
 
     const isSubjudice = intFlagToBool(c.subjudice) === true;
-    const isGestante = intFlagToBool(c.gestante) === true;
-    return hasRanking || isSubjudice || isGestante ? 'Aprovado' : 'Reprovado';
+    const isGestanteComCb = intFlagToBool(c.gestante) === true && intFlagToBool(c.cb) === true;
+    return hasRanking || isSubjudice || isGestanteComCb ? 'Aprovado' : 'Reprovado';
   };
 
   const approvedCargoTables = [
@@ -371,7 +371,8 @@ const mapRow = (row, config) => {
   });
   const isSubjudiceFlag = Number(subjudiceVal) === 1;
   const isGestanteFlag = Number(gestanteVal) === 1;
-  const situacaoCalc = hasRanking || isSubjudiceFlag || isGestanteFlag ? 'Aprovado' : 'Reprovado';
+  const cbAprovadoFlag = Number(cbVal) === 1;
+  const situacaoCalc = hasRanking || isSubjudiceFlag || (isGestanteFlag && cbAprovadoFlag) ? 'Aprovado' : 'Reprovado';
 
   // Se reprovado, remove posições de classificação para não ranquear
   // Mantém classificação geral original mesmo para reprovados (para não comprimir a numeração)
@@ -498,9 +499,9 @@ export default async function handler(req, res) {
           if (mod === 'pcd') whereClauses.push(`lower(modalidade) like '%pcd%'`);
         }
         if (situacaoFilter === 'Reprovado') {
-          whereClauses.push(`(classificacao_geral IS NULL AND classificacao_ppp IS NULL AND classificacao_pcd IS NULL AND COALESCE(subjudice, 0) <> 1 AND COALESCE(gestante, 0) <> 1)`);
+          whereClauses.push(`(classificacao_geral IS NULL AND classificacao_ppp IS NULL AND classificacao_pcd IS NULL AND COALESCE(subjudice, 0) <> 1 AND NOT (COALESCE(gestante, 0) = 1 AND COALESCE(cb, 0) = 1))`);
         } else if (situacaoFilter === 'Aprovado') {
-          whereClauses.push(`(classificacao_geral IS NOT NULL OR classificacao_ppp IS NOT NULL OR classificacao_pcd IS NOT NULL OR COALESCE(subjudice, 0) = 1 OR COALESCE(gestante, 0) = 1)`);
+          whereClauses.push(`(classificacao_geral IS NOT NULL OR classificacao_ppp IS NOT NULL OR classificacao_pcd IS NOT NULL OR COALESCE(subjudice, 0) = 1 OR (COALESCE(gestante, 0) = 1 AND COALESCE(cb, 0) = 1))`);
         }
         const whereSql = whereClauses.length ? `WHERE ${whereClauses.join(' AND ')}` : '';
 
