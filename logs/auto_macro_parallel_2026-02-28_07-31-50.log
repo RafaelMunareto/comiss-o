@@ -1,0 +1,8 @@
+[Sat Feb 28 07:31:50 -03 2026] início
+PARALLEL_JOBS=5
+Período (env): START_DATE=01-01-2026 END_DATE=28-02-2026
+[build] compilando macro...
+MSBUILD : error MSB1009: Arquivo de projeto não existe.
+Opção: /tmp/macro_dou_proj
+[skip] sync de /api/approved desativado (SYNC_APPROVED_TO_PROD=false)
+[Sat Feb 28 07:31:54 -03 2026] fim

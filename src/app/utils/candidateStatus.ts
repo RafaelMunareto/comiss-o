@@ -37,21 +37,28 @@ export const parseModalidade = (value: string | null | undefined) => {
 };
 
 export const getDerivedStatus = (candidate: any): 'Aprovado' | 'Reprovado' => {
-  const tafOk = phaseApproved(candidate.fases?.taf?.status ?? candidate.taf);
-  const exameOk = phaseApproved(
-    candidate.fases?.examesMedicos?.status ?? candidate.exame_medico ?? candidate.exameMedico
-  );
-  const { hasAmpla, hasPCD, hasPPP } = parseModalidade(candidate.modalidadeOriginal ?? candidate.modalidade);
-  const biopsicoOk = !hasPCD || intFlagToBool(candidate.biopisico) === true;
-  const heteroOk = !hasPPP || intFlagToBool(candidate.hetero) === true;
-  const psicoOk = phaseApproved(candidate.fases?.psicotecnico?.status ?? candidate.psicotecnico);
-  const subjudiceOk = intFlagToBool(candidate.subjudice) === true;
-  const cbOk = intFlagToBool(candidate.cb) === true;
+  const explicitStatus = candidate?.situacaoFinal ?? candidate?.situacao;
+  if (explicitStatus === 'Aprovado' || explicitStatus === 'Reprovado') return explicitStatus;
 
-  const trilhaPPP = hasPPP && heteroOk && tafOk && exameOk && psicoOk && cbOk;
-  const trilhaPCD = hasPCD && biopsicoOk && tafOk && exameOk && psicoOk && cbOk;
-  const trilhaAmpla = hasAmpla && tafOk && exameOk && psicoOk && cbOk;
+  const hasRanking = [
+    candidate?.classificacaoGeral,
+    candidate?.classificacaoAmpla,
+    candidate?.classificacaoPPP,
+    candidate?.classificacaoPCD,
+    candidate?.classificacao_geral,
+    candidate?.classificacao_ampla,
+    candidate?.classificacao_ppp,
+    candidate?.classificacao_pcd,
+    candidate?.rk_ac,
+    candidate?.rk_ppp,
+    candidate?.rk_pcd,
+  ].some((v) => {
+    const n = Number(v);
+    return Number.isFinite(n) && n > 0;
+  });
 
-  if (subjudiceOk || trilhaPPP || trilhaPCD || trilhaAmpla) return 'Aprovado';
-  return 'Reprovado';
+  const isSubjudice = intFlagToBool(candidate?.subjudice) === true;
+  const isGestante = intFlagToBool(candidate?.gestante) === true;
+
+  return hasRanking || isSubjudice || isGestante ? 'Aprovado' : 'Reprovado';
 };

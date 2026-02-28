@@ -36,6 +36,7 @@ export default async function handler(req, res) {
         t.eliminado,
         t.turma,
         t.cargo,
+        t.rk AS rk_simulador,
         ag.classificacao_ampla,
         ag.classificacao_ppp,
         ag.classificacao_pcd,
@@ -47,7 +48,6 @@ export default async function handler(req, res) {
         AND LOWER(t.cargo) = LOWER('${escSql(cargo)}')
     `);
 
-    const seen = new Set();
     const ampla = [];
     const ppp = [];
     const pcd = [];
@@ -55,29 +55,50 @@ export default async function handler(req, res) {
 
     const vivos = rows.filter((r) => Number(r.eliminado ?? 0) !== 1 && Number(r.final_fila ?? 0) !== 1);
 
+    const rowsByInscricao = new Map();
     for (const r of vivos) {
       const insc = r.inscricao != null ? r.inscricao.toString() : '';
-      if (!insc || seen.has(insc)) continue;
-      seen.add(insc);
+      if (!insc) continue;
+      if (!rowsByInscricao.has(insc)) rowsByInscricao.set(insc, []);
+      rowsByInscricao.get(insc).push(r);
+    }
 
-      const flags = modalityFlags(r.modalidade_classificacao ?? r.modalidade);
-      const isSub = Number(r.subjudice ?? 0) === 1;
+    const rkFromSim = (candidateRows, matcher) => {
+      let best = null;
+      for (const r of candidateRows) {
+        if (!matcher((r.modalidade || '').toString().toUpperCase())) continue;
+        const rk = Number(r.rk_simulador);
+        if (!Number.isFinite(rk) || rk <= 0) continue;
+        if (best === null || rk < best) best = rk;
+      }
+      return best;
+    };
+
+    for (const [insc, candidateRows] of rowsByInscricao.entries()) {
+      const baseRow = candidateRows[0];
+      const flags = modalityFlags(baseRow.modalidade_classificacao ?? baseRow.modalidade);
+      const isSub = candidateRows.some((r) => Number(r.subjudice ?? 0) === 1);
       subMap.set(insc, isSub);
       if (isSub) continue; // subjudice fora dos totalizadores principais
 
+      const rkAmplaSim = rkFromSim(candidateRows, (m) => /(AMPLA|(^|[^A-Z])AC([^A-Z]|$))/.test(m));
+      const rkPPPSim = rkFromSim(candidateRows, (m) => /(PPP|NEGRO|PRET|PARD)/.test(m));
+      const rkPCDSim = rkFromSim(candidateRows, (m) => /(PCD|DEFIC)/.test(m));
+      const rkAnySim = rkFromSim(candidateRows, () => true);
+
       const item = {
         inscricao: insc,
-        nome: r.nome,
-        modalidade: r.modalidade,
-        modalidade_classificacao: r.modalidade_classificacao,
+        nome: baseRow.nome,
+        modalidade: baseRow.modalidade,
+        modalidade_classificacao: baseRow.modalidade_classificacao,
         subjudice: isSub,
-        classificacao_ampla: numOrHuge(r.classificacao_ampla),
-        classificacao_ppp: numOrHuge(r.classificacao_ppp),
-        classificacao_pcd: numOrHuge(r.classificacao_pcd),
-        classificacao_geral: numOrHuge(r.classificacao_geral),
-        cargo: r.cargo,
-        turma: r.turma,
-        nota_total: r.nota_total,
+        classificacao_ampla: numOrHuge(rkAmplaSim ?? baseRow.classificacao_ampla),
+        classificacao_ppp: numOrHuge(rkPPPSim ?? baseRow.classificacao_ppp),
+        classificacao_pcd: numOrHuge(rkPCDSim ?? baseRow.classificacao_pcd),
+        classificacao_geral: numOrHuge(rkAmplaSim ?? rkAnySim ?? baseRow.classificacao_geral),
+        cargo: baseRow.cargo,
+        turma: baseRow.turma,
+        nota_total: baseRow.nota_total,
       };
 
       // Concomitância: todos entram na fila ampla; cotistas também entram em suas filas.

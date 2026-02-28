@@ -1,0 +1,30 @@
+Usando período: 01-01-2026 até 28-02-2026 (env override se definido)
+
+🔎 Processando cargo: ESCRIVAO
+URL: https://in.gov.br/consulta/-/buscar/dou?q=%22ESCRIVAO+DE+POLICIA+FEDERAL%22&s=todos&exactDate=personalizado&sortType=0&publishFrom=01-01-2026&publishTo=28-02-2026
+Página ativa inicial: 1 | Total de páginas: 4
+
+🧿 Processando página 1/4...
+- 20 links encontrados nesta página
+✅ Link salvo (ESCRIVAO): https://in.gov.br/web/dou/-/portaria-de-pessoal-n-17-de-12-de-fevereiro-de-2026-687415531
+✅ Link salvo (ESCRIVAO): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-448-de-4-de-fevereiro-de-2026-686001149
+
+🧿 Processando página 2/4...
+- 20 links encontrados nesta página
+
+🧿 Processando página 3/4...
+- 20 links encontrados nesta página
+✅ Link salvo (ESCRIVAO): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-136-de-14-de-janeiro-de-2026-681599409
+✅ Link salvo (ESCRIVAO): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-134-de-14-de-janeiro-de-2026-681594794
+✅ Link salvo (ESCRIVAO): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-109-de-13-de-janeiro-de-2026-681230606
+
+🧿 Processando página 4/4...
+- 13 links encontrados nesta página
+✅ Link salvo (ESCRIVAO): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-37-de-7-de-janeiro-de-2026-680729044
+✅ Link salvo (ESCRIVAO): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-2-de-2-de-janeiro-de-2026-679509018
+
+✅ Finalizado para ESCRIVAO
+🔗 Total de links válidos: 7
+📄 Arquivo salvo em: /Users/munareto/Documents/codes/comissao/scripts/links_ESCRIVAO.txt
+
+🎯 Todos os cargos processados com sucesso.

@@ -186,35 +186,6 @@ export function CandidateTable({
     (currentPage - 1) * pageSize + pageSize
   );
 
-  // Rank perito por área (apenas aprovados) usando o conjunto completo para não mudar com a busca
-  const peritoRankMap = useMemo(() => {
-    if (currentCargo !== 'perito') return new Map<number, number>();
-    const map = new Map<number, number>();
-    const groups = new Map<string, Candidate[]>();
-    candidates.forEach((c) => {
-      const isSub = intFlagToBool((c as any).subjudice) === true;
-      if (isSub) return; // não ranqueia subjudice
-      const key = c.area ? String(c.area) : 'Sem área';
-      if (!groups.has(key)) groups.set(key, []);
-      groups.get(key)!.push(c);
-    });
-    groups.forEach((list) => {
-      const aprovados = list
-        .filter((c) => getDerivedStatus(c) === 'Aprovado')
-        .sort((a, b) => {
-          if (b.notaTotal !== a.notaTotal) return b.notaTotal - a.notaTotal;
-          const notaObjA = (a as any).notaObjetiva ?? (a as any).nota_objetiva ?? 0;
-          const notaObjB = (b as any).notaObjetiva ?? (b as any).nota_objetiva ?? 0;
-          if (notaObjB !== notaObjA) return notaObjB - notaObjA;
-          return (a.nome || '').localeCompare(b.nome || '');
-        });
-      aprovados.forEach((c, idx) => {
-        map.set(c.id, idx + 1);
-      });
-    });
-    return map;
-  }, [currentCargo, candidates, getDerivedStatus]);
-
   const areas = useMemo(() => {
     const uniqueAreas = new Set(candidates.map(c => c.area).filter(Boolean));
     return Array.from(uniqueAreas).sort((a, b) => {
@@ -597,7 +568,7 @@ export function CandidateTable({
 
           {/* Table */}
           <div className="bg-zinc-950 border border-yellow-600 rounded-lg overflow-hidden">
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto pb-2 px-1 scrollbar-classificacao [scrollbar-gutter:stable]">
           <table className="w-full text-xs">
             <thead className="bg-yellow-400 text-black text-[11px]">
               <tr>
@@ -658,11 +629,7 @@ export function CandidateTable({
                 const isAprovado = getDerivedStatus(candidate) === 'Aprovado';
                 const isSubjudice = intFlagToBool((candidate as any).subjudice) === true;
                 const displayClassGeral =
-                  isAprovado && !isSubjudice && currentCargo === 'perito'
-                    ? peritoRankMap.get(candidate.id) ?? null
-                    : isAprovado && !isSubjudice
-                    ? candidate.classificacaoGeral
-                    : null;
+                  isAprovado && !isSubjudice ? candidate.classificacaoGeral : null;
                 return (
                 <tr 
                   key={candidate.id}

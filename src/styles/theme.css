@@ -147,6 +147,29 @@
     background: #f59e0b;
   }
 
+  /* Scrollbar dedicada da tabela de classificacao */
+  .scrollbar-classificacao {
+    scrollbar-width: thin;
+    scrollbar-color: #facc15 #18181b;
+  }
+  .scrollbar-classificacao::-webkit-scrollbar {
+    height: 12px;
+    width: 10px;
+  }
+  .scrollbar-classificacao::-webkit-scrollbar-track {
+    background: #18181b;
+    border: 1px solid #3f3f46;
+    border-radius: 999px;
+  }
+  .scrollbar-classificacao::-webkit-scrollbar-thumb {
+    background: linear-gradient(90deg, #facc15, #f59e0b);
+    border: 2px solid #18181b;
+    border-radius: 999px;
+  }
+  .scrollbar-classificacao::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(90deg, #fde047, #f59e0b);
+  }
+
   /**
   * Default typography styles for HTML elements (h1-h4, p, label, button, input).
   * These are in @layer base, so Tailwind utility classes (like text-sm, text-lg) automatically override them.

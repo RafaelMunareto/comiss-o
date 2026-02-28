@@ -1,0 +1,16 @@
+Usando período: 01-01-2026 até 28-02-2026 (env override se definido)
+
+🔎 Processando cargo: ESCRIVA
+URL: https://in.gov.br/consulta/-/buscar/dou?q=%22ESCRIVA+DE+POLICIA+FEDERAL%22&s=todos&exactDate=personalizado&sortType=0&publishFrom=01-01-2026&publishTo=28-02-2026
+Página ativa inicial: 1 | Total de páginas: 1
+
+🧿 Processando página 1/1...
+- 16 links encontrados nesta página
+✅ Link salvo (ESCRIVA): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-376-de-4-de-fevereiro-de-2026-686025392
+✅ Link salvo (ESCRIVA): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-264-de-27-de-janeiro-de-2026-684868228
+
+✅ Finalizado para ESCRIVA
+🔗 Total de links válidos: 2
+📄 Arquivo salvo em: /Users/munareto/Documents/codes/comissao/scripts/links_ESCRIVA.txt
+
+🎯 Todos os cargos processados com sucesso.

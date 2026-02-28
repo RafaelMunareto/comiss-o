@@ -71,6 +71,9 @@ const baseQuery = (table, options = {}) => {
       (to_jsonb(src) ->> 'prova_oral')::numeric AS prova_oral_raw,
       (to_jsonb(src) ->> 'nota_cb')::numeric AS nota_cb,
       (to_jsonb(src) ->> 'nota_esp')::numeric AS nota_esp,
+      NULLIF((to_jsonb(src) ->> 'rk_ac')::int, 0) AS rk_ac_raw,
+      NULLIF((to_jsonb(src) ->> 'rk_ppp')::int, 0) AS rk_ppp_raw,
+      NULLIF((to_jsonb(src) ->> 'rk_pcd')::int, 0) AS rk_pcd_raw,
       (to_jsonb(src) ->> 'subjudice')::int AS subjudice_raw,
       (to_jsonb(src) ->> 'sub_judice')::int AS sub_judice_raw,
       (to_jsonb(src) ->> 'biopsico')::int AS biopsico_raw,
@@ -84,16 +87,7 @@ const baseQuery = (table, options = {}) => {
         0
       ) AS nota_discursiva,
       COALESCE((to_jsonb(src) ->> 'nota_objetiva')::numeric, 0) AS nota_objetiva,
-      (
-        COALESCE(
-          (to_jsonb(src) ->> 'nota_discursiva_final')::numeric,
-          (to_jsonb(src) ->> 'nota_discursiva_provisoria')::numeric,
-          (to_jsonb(src) ->> 'nota_discursiva')::numeric,
-          0
-        )
-        + COALESCE((to_jsonb(src) ->> 'nota_objetiva')::numeric, 0)
-        + COALESCE((to_jsonb(src) ->> 'prova_oral')::numeric, 0)
-      ) AS nota_total,
+      (to_jsonb(src) ->> 'nota_final')::numeric AS nota_total,
       to_jsonb(src) ->> 'taf' AS taf,
       to_jsonb(src) ->> 'exame_medico' AS exame_medico,
       to_jsonb(src) ->> 'psicotecnico' AS psicotecnico,
@@ -133,11 +127,11 @@ const baseQuery = (table, options = {}) => {
     taf,
     exame_medico,
     psicotecnico,
-    ROW_NUMBER() OVER (${table === 'perito_pf' ? 'PARTITION BY area' : ''} ORDER BY ${table === 'delegado_pf' ? 'nota_total DESC, COALESCE(nota_discursiva_final_raw, nota_discursiva, 0) DESC, COALESCE(prova_oral_raw, 0) DESC, nota_objetiva DESC, nome ASC' : 'nota_total DESC, nota_discursiva DESC, nota_objetiva DESC, nome ASC'}) AS classificacao_geral,
-    CASE WHEN modalidade_base = 'Ampla' THEN ROW_NUMBER() OVER (${table === 'perito_pf' ? 'PARTITION BY area, modalidade_base' : 'PARTITION BY modalidade_base'} ORDER BY ${table === 'delegado_pf' ? 'nota_total DESC, COALESCE(nota_discursiva_final_raw, nota_discursiva, 0) DESC, COALESCE(prova_oral_raw, 0) DESC, nota_objetiva DESC, nome ASC' : 'nota_total DESC, nota_discursiva DESC, nota_objetiva DESC, nome ASC'}) END AS classificacao_ampla,
-    CASE WHEN modalidade_base = 'PPP' THEN ROW_NUMBER() OVER (${table === 'perito_pf' ? 'PARTITION BY area, modalidade_base' : 'PARTITION BY modalidade_base'} ORDER BY ${table === 'delegado_pf' ? 'nota_total DESC, COALESCE(nota_discursiva_final_raw, nota_discursiva, 0) DESC, COALESCE(prova_oral_raw, 0) DESC, nota_objetiva DESC, nome ASC' : 'nota_total DESC, nota_discursiva DESC, nota_objetiva DESC, nome ASC'}) END AS classificacao_ppp,
-    CASE WHEN modalidade_base = 'PCD' THEN ROW_NUMBER() OVER (${table === 'perito_pf' ? 'PARTITION BY area, modalidade_base' : 'PARTITION BY modalidade_base'} ORDER BY ${table === 'delegado_pf' ? 'nota_total DESC, COALESCE(nota_discursiva_final_raw, nota_discursiva, 0) DESC, COALESCE(prova_oral_raw, 0) DESC, nota_objetiva DESC, nome ASC' : 'nota_total DESC, nota_discursiva DESC, nota_objetiva DESC, nome ASC'}) END AS classificacao_pcd,
-    CASE WHEN modalidade_base = 'Indigena' THEN ROW_NUMBER() OVER (${table === 'perito_pf' ? 'PARTITION BY area, modalidade_base' : 'PARTITION BY modalidade_base'} ORDER BY ${table === 'delegado_pf' ? 'nota_total DESC, COALESCE(nota_discursiva_final_raw, nota_discursiva, 0) DESC, COALESCE(prova_oral_raw, 0) DESC, nota_objetiva DESC, nome ASC' : 'nota_total DESC, nota_discursiva DESC, nota_objetiva DESC, nome ASC'}) END AS classificacao_indigena
+    rk_ac_raw AS classificacao_geral,
+    rk_ac_raw AS classificacao_ampla,
+    rk_ppp_raw AS classificacao_ppp,
+    rk_pcd_raw AS classificacao_pcd,
+    NULL::int AS classificacao_indigena
   FROM base
 `;
 };
@@ -160,18 +154,6 @@ const flagVal = (v) => {
   if (['sim', 's', 'yes', 'y', 'true', '1'].includes(norm)) return 1;
   if (['nao', 'não', 'n', 'no', 'false', '0'].includes(norm)) return 0;
   return null;
-};
-
-// Retorna flags de modalidade (considera combinações tipo "PPP+Ampla")
-const parseModalidade = (value) => {
-  const normalized = (value || 'Ampla').toString().toUpperCase();
-  const parts = normalized.split(/[+/]/).map((p) => p.trim()).filter(Boolean);
-  const set = new Set(parts);
-  return {
-    hasAmpla: set.has('AMPLA') || set.has('AC'),
-    hasPPP: set.has('PPP') || set.has('NEGRO') || set.has('PRETO') || set.has('PRETA') || set.has('PARDO') || set.has('PARDA'),
-    hasPCD: set.has('PCD') || set.has('DEFICIENTE') || set.has('DEFICIENCIA'),
-  };
 };
 
 const normalizeStatus = (value) => {
@@ -201,94 +183,6 @@ const normalizeArea = (area) => {
   return match ? `Área ${match[1]}` : area;
 };
 
-const recalcPeritoRanks = (rows) => {
-  const isPerito = (c) => (c.cargo || '').toLowerCase().includes('perito');
-  const peritos = rows.filter(isPerito);
-  const others = rows.filter((c) => !isPerito(c));
-
-  // Zera classificações para recalcular do zero (inclusive geral, pois vamos excluir subjudice do ranking)
-  peritos.forEach((p) => {
-    p.classificacaoGeral = null;
-    p.classificacaoAmpla = null;
-    p.classificacaoPPP = null;
-    p.classificacaoPCD = null;
-    p.classificacaoIndigena = null;
-  });
-
-  const areaGroups = new Map();
-  peritos.forEach((p) => {
-    const key = p.area || 'Sem área';
-    if (!areaGroups.has(key)) areaGroups.set(key, []);
-    areaGroups.get(key).push(p);
-  });
-
-  const sortFn = (a, b) => {
-    if (b.notaTotal !== a.notaTotal) return b.notaTotal - a.notaTotal;
-    if ((b.notaEsp ?? 0) !== (a.notaEsp ?? 0)) return (b.notaEsp ?? 0) - (a.notaEsp ?? 0);
-    if ((b.notaCB ?? 0) !== (a.notaCB ?? 0)) return (b.notaCB ?? 0) - (a.notaCB ?? 0);
-    if ((b.notaObjetiva ?? 0) !== (a.notaObjetiva ?? 0)) return (b.notaObjetiva ?? 0) - (a.notaObjetiva ?? 0);
-    return (a.nome || '').localeCompare(b.nome || '');
-  };
-
-  areaGroups.forEach((list) => {
-    const aprovados = list.filter((p) => (p.situacaoFinal || p.situacao) === 'Aprovado');
-    const aprovadosSemSub = aprovados.filter((p) => Number(p.subjudice ?? 0) !== 1);
-
-    // Classificação geral excluindo subjudice
-    aprovadosSemSub.sort(sortFn).forEach((p, idx) => {
-      p.classificacaoGeral = idx + 1;
-    });
-
-    // Recalcula listas de modalidade (sem subjudice)
-    // Ampla inclui pura e combos (PPP/PCD + Ampla)
-    const amplaList = aprovadosSemSub
-      .filter((p) => {
-        const { hasAmpla, hasPPP, hasPCD } = parseModalidade((p.modalidadeOriginal ?? p.modalidade) || '');
-        return hasAmpla; // combos também concorrem na ampla
-      })
-      .sort(sortFn);
-    amplaList.forEach((p, idx) => {
-      p.classificacaoAmpla = idx + 1;
-    });
-
-    // PPP inclui puros e combos, desde que tenha PPP
-    const pppList = aprovadosSemSub
-      .filter((p) => {
-        const { hasPPP } = parseModalidade((p.modalidadeOriginal ?? p.modalidade) || '');
-        return hasPPP;
-      })
-      .sort(sortFn);
-    pppList.forEach((p, idx) => {
-      p.classificacaoPPP = idx + 1;
-    });
-
-    // PCD inclui puros e combos com PCD
-    const pcdList = aprovadosSemSub
-      .filter((p) => {
-        const { hasPCD } = parseModalidade((p.modalidadeOriginal ?? p.modalidade) || '');
-        return hasPCD;
-      })
-      .sort(sortFn);
-    pcdList.forEach((p, idx) => {
-      p.classificacaoPCD = idx + 1;
-    });
-
-    // Reprovados ou subjudice: zera classificações de modalidade
-    list
-      .filter((p) => (p.situacaoFinal || p.situacao) !== 'Aprovado' || Number(p.subjudice ?? 0) === 1)
-      .forEach((p) => {
-        p.classificacaoGeral = null;
-        p.classificacaoModalidade = null;
-        p.classificacaoAmpla = null;
-        p.classificacaoPPP = null;
-        p.classificacaoPCD = null;
-        p.classificacaoIndigena = null;
-      });
-  });
-
-  return [...others, ...peritos];
-};
-
 // Nota mínima na discursiva final por cargo
 const minDiscursivaFinal = (cargo) => {
   const c = (cargo || '').toLowerCase();
@@ -315,7 +209,7 @@ const orderClause = (field, dir) => {
     case 'situacao': return `situacao ${d}`;
     case 'geral':
     default:
-      return `classificacao_geral ${d}`;
+      return `classificacao_geral ${d} NULLS LAST`;
   }
 };
 
@@ -368,21 +262,26 @@ export const countAprovadosByCargoFromClassificacao = async (sql) => {
     };
   };
   const getDerivedStatusForStats = (c) => {
-    const tafOk = phaseApproved(c.fases?.taf?.status ?? c.taf);
-    const exameOk = phaseApproved(c.fases?.examesMedicos?.status ?? c.exame_medico);
-    const { hasAmpla, hasPCD, hasPPP } = parseModalidadeForStats(c.modalidadeOriginal ?? c.modalidade);
-    const biopsicoOk = !hasPCD || intFlagToBool(c.biopisico) === true;
-    const heteroOk = !hasPPP || intFlagToBool(c.hetero) === true;
-    const psicoOk = phaseApproved(c.fases?.psicotecnico?.status ?? c.psicotecnico);
-    const subjudiceOk = intFlagToBool(c.subjudice) === true;
-    const cbOk = intFlagToBool(c.cb) === true;
+    const hasRanking = [
+      c.classificacaoGeral,
+      c.classificacaoAmpla,
+      c.classificacaoPPP,
+      c.classificacaoPCD,
+      c.classificacao_geral,
+      c.classificacao_ampla,
+      c.classificacao_ppp,
+      c.classificacao_pcd,
+      c.rk_ac,
+      c.rk_ppp,
+      c.rk_pcd,
+    ].some((v) => {
+      const n = Number(v);
+      return Number.isFinite(n) && n > 0;
+    });
 
-    const trilhaPPP = hasPPP && heteroOk && tafOk && exameOk && psicoOk && cbOk;
-    const trilhaPCD = hasPCD && biopsicoOk && tafOk && exameOk && psicoOk && cbOk;
-    const trilhaAmpla = hasAmpla && tafOk && exameOk && psicoOk && cbOk;
-
-    if (subjudiceOk || trilhaPPP || trilhaPCD || trilhaAmpla) return 'Aprovado';
-    return 'Reprovado';
+    const isSubjudice = intFlagToBool(c.subjudice) === true;
+    const isGestante = intFlagToBool(c.gestante) === true;
+    return hasRanking || isSubjudice || isGestante ? 'Aprovado' : 'Reprovado';
   };
 
   const approvedCargoTables = [
@@ -421,12 +320,7 @@ export const countAprovadosByCargoFromClassificacao = async (sql) => {
 const mapRow = (row, config) => {
   const modalidadeBase = normalizeModalidade(row.modalidade);
   const areaNormalized = config.table === 'perito_pf' ? normalizeArea(row.area) : row.area;
-  const rawModalidade = row.modalidade || '';
-  const hasAmpla = /(ampla|\bac\b)/i.test(rawModalidade);
-  const hasPPP = /(ppp|negro|pret|pard)/i.test(rawModalidade);
-  const hasPCD = /(pcd|defic)/i.test(rawModalidade);
   const heteroVal = flagVal(row.hetero);
-  const hasPPPComHetero = hasPPP && Number(heteroVal) === 1;
 
   const notaDiscursivaProvisoriaVal = (() => {
     const val =
@@ -466,55 +360,29 @@ const mapRow = (row, config) => {
   const psicoVal = row.psicotecnico !== null && row.psicotecnico !== undefined ? Number(row.psicotecnico) : null;
   const gestanteVal = row.gestante !== null && row.gestante !== undefined ? Number(row.gestante) : null;
 
-  // Usa nota final quando existe, senão provisória, para decidir aprovação
-  const notaDiscursivaParaStatus = notaDiscursivaFinalVal ?? notaDiscursivaProvisoriaVal;
-
-  // Aprova TAF/exame se valor é numérico finito e diferente de 0; caso contrário reprova
-  const tafValRaw = row.taf;
-  const exameValRaw = row.exame_medico;
-  const tafVal = tafValRaw === undefined || tafValRaw === null ? null : Number(tafValRaw);
-  const exameVal = exameValRaw === undefined || exameValRaw === null ? null : Number(exameValRaw);
-  const falhaTaf = !Number.isFinite(tafVal) || tafVal === 0;
-  const falhaExame = !Number.isFinite(exameVal) || exameVal === 0;
-  // PCD precisa de biopsico = 1; PPP exige hetero = 1
-  const falhaBiopsico =
-    hasPCD && (biopisicoVal === null || biopisicoVal === undefined || Number(biopisicoVal) !== 1);
-  const falhaHetero =
-    hasPPP && (heteroVal === null || heteroVal === undefined || Number(heteroVal) !== 1);
-  const falhaPsico = !Number.isFinite(psicoVal) || psicoVal === 0;
-  const isSubjudice = Number(subjudiceVal) === 1;
-  const falhaCb = cbVal === null || cbVal === undefined || Number(cbVal) !== 1;
-  const aprovadoPorCb = Number(cbVal) === 1;
-
-  // Regra solicitada: cb = 1 aprova sem exceção.
-  // Mantemos as trilhas por modalidade para preservar classificações/lists.
-  const trilhaPPP = (hasPPPComHetero && !falhaTaf && !falhaExame && !falhaPsico && !falhaCb) || (aprovadoPorCb && hasPPP) || isSubjudice;
-  const trilhaPCD = (hasPCD && !falhaTaf && !falhaExame && !falhaBiopsico && !falhaPsico && !falhaCb) || (aprovadoPorCb && hasPCD) || isSubjudice;
-  const trilhaAmpla = (hasAmpla && !falhaTaf && !falhaExame && !falhaPsico && !falhaCb) || (aprovadoPorCb && hasAmpla) || isSubjudice;
-  const situacaoCalc = isSubjudice || trilhaPPP || trilhaPCD || trilhaAmpla ? 'Aprovado' : 'Reprovado';
-
-  // Escolhe classificação conforme a trilha válida.
-  const classificacaoModalidade =
-    (trilhaPPP && row.classificacao_ppp) ||
-    (trilhaPCD && row.classificacao_pcd) ||
-    (trilhaAmpla && (row.classificacao_ampla ?? row.classificacao_geral)) ||
-    row.classificacao_indigena ||
-    row.classificacao_geral;
+  const hasRanking = [
+    row.classificacao_geral,
+    row.classificacao_ampla,
+    row.classificacao_ppp,
+    row.classificacao_pcd,
+  ].some((v) => {
+    const n = Number(v);
+    return Number.isFinite(n) && n > 0;
+  });
+  const isSubjudiceFlag = Number(subjudiceVal) === 1;
+  const isGestanteFlag = Number(gestanteVal) === 1;
+  const situacaoCalc = hasRanking || isSubjudiceFlag || isGestanteFlag ? 'Aprovado' : 'Reprovado';
 
   // Se reprovado, remove posições de classificação para não ranquear
   // Mantém classificação geral original mesmo para reprovados (para não comprimir a numeração)
-  const isSubjudiceFlag = Number(subjudiceVal) === 1;
-  const classificacaoGeralVal = isSubjudiceFlag ? null : row.classificacao_geral;
-  const classificacaoModalidadeVal =
-    isSubjudiceFlag ? null : (classificacaoModalidade && situacaoCalc === 'Aprovado' ? classificacaoModalidade : classificacaoGeralVal);
-  const classificacaoAmplaVal = isSubjudiceFlag ? null : (
-    situacaoCalc === 'Aprovado' && trilhaAmpla
-      ? (row.classificacao_ampla ?? row.classificacao_geral)
-      : null
-  );
-  const classificacaoPPPVal = isSubjudiceFlag ? null : (situacaoCalc === 'Aprovado' && trilhaPPP ? row.classificacao_ppp : null);
-  const classificacaoPCDVal = isSubjudiceFlag ? null : (situacaoCalc === 'Aprovado' && trilhaPCD ? row.classificacao_pcd : null);
-  const classificacaoIndigenaVal = isSubjudiceFlag ? null : (situacaoCalc === 'Aprovado' ? row.classificacao_indigena : null);
+  const classificacaoGeralVal = isSubjudiceFlag ? null : (row.classificacao_geral ?? null);
+  const classificacaoAmplaVal = isSubjudiceFlag ? null : (row.classificacao_ampla ?? null);
+  const classificacaoPPPVal = isSubjudiceFlag ? null : (row.classificacao_ppp ?? null);
+  const classificacaoPCDVal = isSubjudiceFlag ? null : (row.classificacao_pcd ?? null);
+  const classificacaoIndigenaVal = isSubjudiceFlag ? null : (row.classificacao_indigena ?? null);
+  const classificacaoModalidadeVal = isSubjudiceFlag
+    ? null
+    : (classificacaoPPPVal ?? classificacaoPCDVal ?? classificacaoAmplaVal ?? classificacaoGeralVal);
 
   return {
     id: Number(config.offset) + Number(row.id),
@@ -630,9 +498,9 @@ export default async function handler(req, res) {
           if (mod === 'pcd') whereClauses.push(`lower(modalidade) like '%pcd%'`);
         }
         if (situacaoFilter === 'Reprovado') {
-          whereClauses.push(`(nota_discursiva_final_raw IS NULL AND nota_discursiva_final IS NULL)`);
+          whereClauses.push(`(classificacao_geral IS NULL AND classificacao_ppp IS NULL AND classificacao_pcd IS NULL AND COALESCE(subjudice, 0) <> 1 AND COALESCE(gestante, 0) <> 1)`);
         } else if (situacaoFilter === 'Aprovado') {
-          whereClauses.push(`(COALESCE(nota_discursiva_final_raw, nota_discursiva_final) IS NOT NULL)`);
+          whereClauses.push(`(classificacao_geral IS NOT NULL OR classificacao_ppp IS NOT NULL OR classificacao_pcd IS NOT NULL OR COALESCE(subjudice, 0) = 1 OR COALESCE(gestante, 0) = 1)`);
         }
         const whereSql = whereClauses.length ? `WHERE ${whereClauses.join(' AND ')}` : '';
 
@@ -652,7 +520,7 @@ export default async function handler(req, res) {
     const flattened = results.flatMap((r) => r.data);
     const totalSum = results.reduce((acc, r) => acc + r.total, 0);
     const paged = singleCargo ? flattened : flattened.slice(offset, offset + pageSize);
-    const finalData = recalcPeritoRanks(paged);
+    const finalData = paged;
 
     res.json({ data: finalData, total: totalSum });
   } catch (err) {

@@ -40,34 +40,12 @@ export const baseQueryAgente = () => `
       to_jsonb(src) ->> 'inscricao' AS inscricao,
       to_jsonb(src) ->> 'nome' AS nome,
       COALESCE(to_jsonb(src) ->> 'modalidade', 'Ampla') AS modalidade,
-      (to_jsonb(src) ->> 'nota_objetiva')::numeric AS nota_objetiva_raw,
-      (to_jsonb(src) ->> 'nota_discursiva_provisoria')::numeric AS nota_discursiva_provisoria_raw,
-      (to_jsonb(src) ->> 'nota_discursiva_final')::numeric AS nota_discursiva_final_raw,
+      (to_jsonb(src) ->> 'nota_final')::numeric AS nota_total,
+      NULLIF((to_jsonb(src) ->> 'rk_ac')::int, 0) AS rk_ac_raw,
+      NULLIF((to_jsonb(src) ->> 'rk_ppp')::int, 0) AS rk_ppp_raw,
+      NULLIF((to_jsonb(src) ->> 'rk_pcd')::int, 0) AS rk_pcd_raw,
       (to_jsonb(src) ->> 'subjudice')::int AS subjudice_raw,
-      (to_jsonb(src) ->> 'sub_judice')::int AS sub_judice_raw,
-      COALESCE(
-        (to_jsonb(src) ->> 'nota_discursiva_final')::numeric,
-        (to_jsonb(src) ->> 'nota_discursiva_provisoria')::numeric,
-        (to_jsonb(src) ->> 'nota_discursiva')::numeric,
-        0
-      ) AS nota_discursiva,
-      COALESCE((to_jsonb(src) ->> 'nota_objetiva')::numeric, 0) AS nota_objetiva,
-      COALESCE(
-        (to_jsonb(src) ->> 'nota_discursiva_final')::numeric,
-        (to_jsonb(src) ->> 'nota_discursiva_provisoria')::numeric,
-        (to_jsonb(src) ->> 'nota_discursiva')::numeric,
-        0
-      ) + COALESCE((to_jsonb(src) ->> 'nota_objetiva')::numeric, 0) AS nota_total,
-      CASE
-        WHEN LOWER(COALESCE(to_jsonb(src) ->> 'modalidade', '')) LIKE '%indig%' THEN 'Indigena'
-        WHEN LOWER(COALESCE(to_jsonb(src) ->> 'modalidade', '')) LIKE '%pcd%'
-          OR LOWER(COALESCE(to_jsonb(src) ->> 'modalidade', '')) LIKE '%defic%' THEN 'PCD'
-        WHEN LOWER(COALESCE(to_jsonb(src) ->> 'modalidade', '')) LIKE '%ppp%'
-          OR LOWER(COALESCE(to_jsonb(src) ->> 'modalidade', '')) LIKE '%negro%'
-          OR LOWER(COALESCE(to_jsonb(src) ->> 'modalidade', '')) LIKE '%pret%'
-          OR LOWER(COALESCE(to_jsonb(src) ->> 'modalidade', '')) LIKE '%pard%' THEN 'PPP'
-        ELSE 'Ampla'
-      END AS modalidade_base
+      (to_jsonb(src) ->> 'sub_judice')::int AS sub_judice_raw
     FROM public.agente_pf src
   )
   SELECT
@@ -77,12 +55,12 @@ export const baseQueryAgente = () => `
     modalidade,
     COALESCE(subjudice_raw, sub_judice_raw) AS subjudice,
     nota_total,
-    ROW_NUMBER() OVER (ORDER BY nota_total DESC, nota_objetiva DESC, nome ASC) AS classificacao_geral,
-    CASE WHEN modalidade_base = 'Ampla' THEN ROW_NUMBER() OVER (PARTITION BY modalidade_base ORDER BY nota_total DESC, nota_objetiva DESC, nome ASC) END AS classificacao_ampla,
-    CASE WHEN modalidade_base = 'PPP' THEN ROW_NUMBER() OVER (PARTITION BY modalidade_base ORDER BY nota_total DESC, nota_objetiva DESC, nome ASC) END AS classificacao_ppp,
-    CASE WHEN modalidade_base = 'PCD' THEN ROW_NUMBER() OVER (PARTITION BY modalidade_base ORDER BY nota_total DESC, nota_objetiva DESC, nome ASC) END AS classificacao_pcd
+    rk_ac_raw AS classificacao_geral,
+    rk_ac_raw AS classificacao_ampla,
+    rk_ppp_raw AS classificacao_ppp,
+    rk_pcd_raw AS classificacao_pcd
   FROM base
-  ORDER BY classificacao_geral
+  ORDER BY classificacao_geral NULLS LAST
 `;
 
 export const escSql = (v) => String(v ?? '').replace(/'/g, "''");
