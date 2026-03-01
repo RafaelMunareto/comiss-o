@@ -103,6 +103,14 @@ const isPPPSlotPos = (pos: number) => pos >= 3 && (pos - 3) % 5 === 0;
 const isPCDSlotPos = (pos: number) => pos === 5 || (pos > 5 && (pos - 5) % 20 === 0);
 const desiredPPPAt = (n: number) => (n >= 3 ? Math.floor((n - 3) / 5) + 1 : 0);
 const desiredPCDAt = (n: number) => (n < 5 ? 0 : n < 25 ? 1 : Math.floor((n - 5) / 20) + 1);
+// Ajuste de fechamento: para blocos que encerram exatamente em 21, 41, 61...
+// adiciona 1 vaga PCD no último slot para manter a turma arredondada pela regra de chamada.
+const hasPCDTailRounding = (totalSlots: number) =>
+  totalSlots >= 21 && (totalSlots - 21) % 20 === 0;
+const desiredPCDAtForTurma = (totalSlots: number) =>
+  desiredPCDAt(totalSlots) + (hasPCDTailRounding(totalSlots) ? 1 : 0);
+const isPCDSlotPosForTurma = (pos: number, totalSlots: number) =>
+  isPCDSlotPos(pos) || (hasPCDTailRounding(totalSlots) && pos === totalSlots);
 const apfT1RowKey = (item: any) => `${String(item?.inscricao ?? '')}|${String(item?.posicao ?? '')}`;
 
 const parseModalidadeFlags = (value: any) => {
@@ -221,7 +229,10 @@ const countComboCompensacaoByNextAmplaCut = (listaAnterior: any[], listaAtualBas
   // não a AMPLA "já ocupada" no base, evitando inflar compensação quando
   // a turma base veio momentaneamente carregada de cotas.
   const totalAtual = atualBase.length;
-  const nominalAmplaCount = Math.max(0, totalAtual - desiredPPPAt(totalAtual) - desiredPCDAt(totalAtual));
+  const nominalAmplaCount = Math.max(
+    0,
+    totalAtual - desiredPPPAt(totalAtual) - desiredPCDAtForTurma(totalAtual)
+  );
   const amplaNominal = [...atualBase]
     .filter((c: any) => getRankAc(c) !== null)
     .sort((a: any, b: any) => {
@@ -383,11 +394,11 @@ class AlternatingCaller {
     const ordered: Candidate[] = [];
     const used = new Set<number>();
     const isSlotPPP = (pos: number) => pos >= 3 && (pos - 3) % 5 === 0;
-    const isSlotPCD = (pos: number) => pos === 5 || (pos > 5 && (pos - 5) % 20 === 0);
+    const isSlotPCD = (pos: number) => isPCDSlotPosForTurma(pos, totalTargets);
     const totalTargets =
       limitSlots !== undefined ? Math.min(this.total, Math.max(0, limitSlots)) : this.total;
     const targetPPP = desiredPPPAt(totalTargets);
-    const targetPCD = desiredPCDAt(totalTargets);
+    const targetPCD = desiredPCDAtForTurma(totalTargets);
     const slotCounts: Record<'AMPLA' | 'PPP' | 'PCD', number> = { AMPLA: 0, PPP: 0, PCD: 0 };
 
     // Concomitante (PPP+AMPLA / PCD+AMPLA) que já entra no corte nominal de ampla
@@ -994,7 +1005,7 @@ export function ClassSimulator({
           // padrão da turma (proporção) + compensações aplicadas.
           // Isso evita "estouro" de PPP/PCD por fallback e recompõe com rk_ac.
           const alvoPPP = desiredPPPAt(vagasNecessarias) + extrasAplicadosPPP;
-          const alvoPCD = desiredPCDAt(vagasNecessarias) + extrasAplicadosPCD;
+          const alvoPCD = desiredPCDAtForTurma(vagasNecessarias) + extrasAplicadosPCD;
           const idsSelecionados = new Set<number>(selecionados.map((c) => c.id));
           const amplaReposicaoPool = [...candidatesByCargo[cargo]]
             .filter((c: any) => !candidatosUsados.has(c.id))
