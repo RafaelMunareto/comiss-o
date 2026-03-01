@@ -9,6 +9,13 @@ type ApprovedItem = {
   updatedAt?: string;
 };
 
+type ApprovedCachePayload = {
+  data: ApprovedItem[];
+  updatedAt: string;
+};
+
+const APPROVED_CACHE_KEY = 'approved_by_cargo_v1';
+
 // Fallback local caso a API não responda
 const fallbackApprovedByCargo: ApprovedItem[] = [
   { cargo: 'Delegado de Polícia Federal', totalAprovados: 0, cargosVagos: 0 },
@@ -19,8 +26,8 @@ const fallbackApprovedByCargo: ApprovedItem[] = [
 ];
 
 export function ApprovedSection() {
-  const [data, setData] = useState<ApprovedItem[]>(fallbackApprovedByCargo);
-  const [updatedAt, setUpdatedAt] = useState<string>('-');
+  const [data, setData] = useState<ApprovedItem[]>(() => readApprovedCache()?.data ?? fallbackApprovedByCargo);
+  const [updatedAt, setUpdatedAt] = useState<string>(() => readApprovedCache()?.updatedAt ?? '-');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -35,6 +42,7 @@ export function ApprovedSection() {
         if (!res.ok) throw new Error(`Erro ao carregar: ${res.status}`);
         const payload = await res.json();
         setData(payload);
+        writeApprovedCache(payload, updatedAt);
 
         const latest = payload
           .map((item: ApprovedItem) => item.updatedAt)
@@ -43,7 +51,9 @@ export function ApprovedSection() {
           .filter((n) => !Number.isNaN(n));
         if (latest.length) {
           const max = Math.max(...latest);
-          setUpdatedAt(formatBRDate(new Date(max)));
+          const formatted = formatBRDate(new Date(max));
+          setUpdatedAt(formatted);
+          writeApprovedCache(payload, formatted);
         }
       } catch (err) {
         if ((err as Error).name === 'AbortError') return;
@@ -191,7 +201,7 @@ export function ApprovedSection() {
                         <div className="mt-4">
                           <div className="w-full bg-neutral-700 rounded-full h-4 overflow-hidden">
                             <div
-                              className={`h-4 transition-all duration-1000 ease-out shadow-lg ${
+                              className={`h-4 transition-[width,background-color] duration-700 ease-out shadow-lg ${
                                 atingiu100
                                   ? 'bg-gradient-to-r from-blue-600 to-cyan-500'
                                   : 'bg-gradient-to-r from-green-600 to-green-500'
@@ -226,4 +236,30 @@ function formatBRDate(d: Date) {
   const month = String(d.getMonth() + 1).padStart(2, '0');
   const year = d.getFullYear();
   return `${day}/${month}/${year}`;
+}
+
+function readApprovedCache(): ApprovedCachePayload | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = window.localStorage.getItem(APPROVED_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as ApprovedCachePayload;
+    if (!parsed || !Array.isArray(parsed.data)) return null;
+    return {
+      data: parsed.data,
+      updatedAt: typeof parsed.updatedAt === 'string' ? parsed.updatedAt : '-',
+    };
+  } catch {
+    return null;
+  }
+}
+
+function writeApprovedCache(data: ApprovedItem[], updatedAt: string) {
+  if (typeof window === 'undefined') return;
+  try {
+    const payload: ApprovedCachePayload = { data, updatedAt };
+    window.localStorage.setItem(APPROVED_CACHE_KEY, JSON.stringify(payload));
+  } catch {
+    // Ignora erro de cache sem afetar renderização
+  }
 }
