@@ -97,7 +97,6 @@ const APF_T1_BASE = {
   ppp: 192,
   pcd: 33,
 };
-const APF_T1_NOTA_CORTE_AMPLA = 106;
 
 const isPPPSlotPos = (pos: number) => pos >= 3 && (pos - 3) % 5 === 0;
 // PCD: 5a chamada e, depois, a cada 20 (25a, 45a, 65a...)
@@ -781,27 +780,15 @@ export function ClassSimulator({
       const hasPPP = !!flags.hasPPP;
       const hasPCD = !!flags.hasPCD;
 
-      const rankAmpla = toValidRank(
-        fallbackCand?.classificacaoAmpla ?? item?.classificacao_ampla ?? item?.classificacaoAmpla
-      );
-      const nota = toNotaFinal(fallbackCand ?? item);
-      const temCorteAmplaT1 =
-        hasAmpla &&
-        (hasPPP || hasPCD) &&
-        (
-          (rankAmpla !== null && rankAmpla <= APF_T1_BASE.ampla) ||
-          (nota !== null && nota >= APF_T1_NOTA_CORTE_AMPLA)
-        );
-
       const pos = Number(item.posicao);
       const reqPPP = desiredPPPAt(pos);
       const reqPCD = desiredPCDAt(pos);
 
       let bucket: 'AMPLA' | 'PPP' | 'PCD' = 'AMPLA';
-      if (calledPPP < reqPPP && hasPPP && !temCorteAmplaT1) {
+      if (calledPPP < reqPPP && hasPPP) {
         bucket = 'PPP';
         calledPPP += 1;
-      } else if (calledPCD < reqPCD && hasPCD && !temCorteAmplaT1) {
+      } else if (calledPCD < reqPCD && hasPCD) {
         bucket = 'PCD';
         calledPCD += 1;
       }
@@ -814,6 +801,48 @@ export function ClassSimulator({
 
   const classifyApfT1Bucket = (item: any, fallbackCand?: any): 'AMPLA' | 'PPP' | 'PCD' =>
     apfT1ContaMap.get(apfT1RowKey(item)) ?? classifyT1Bucket(item, fallbackCand);
+
+  const apfT1Rows = useMemo(() => {
+    const rows = [...(turmaApfOrdenada || [])]
+      .filter((item: any) => item != null)
+      .sort((a: any, b: any) => {
+        const pa = Number(a?.posicao);
+        const pb = Number(b?.posicao);
+        const aOk = Number.isFinite(pa);
+        const bOk = Number.isFinite(pb);
+        if (aOk && bOk && pa !== pb) return pa - pb;
+        if (aOk && !bOk) return -1;
+        if (!aOk && bOk) return 1;
+        return String(a?.inscricao || '').localeCompare(String(b?.inscricao || ''));
+      });
+
+    let calledAmpla = 0;
+    let calledPPP = 0;
+    let calledPCD = 0;
+
+    return rows.map((item: any) => {
+      const fallbackCand = apfCandidatesByInscricao.get((item?.inscricao || '').toString()) || null;
+      const contaEm: 'AMPLA' | 'PPP' | 'PCD' | 'SJ' =
+        Number(item?.subjudice ?? 0) === 1 ? 'SJ' : classifyApfT1Bucket(item, fallbackCand);
+      let colocacao: number | null = null;
+      if (contaEm === 'PPP') {
+        calledPPP += 1;
+        colocacao = calledPPP;
+      } else if (contaEm === 'PCD') {
+        calledPCD += 1;
+        colocacao = calledPCD;
+      } else if (contaEm === 'AMPLA') {
+        calledAmpla += 1;
+        colocacao = calledAmpla;
+      }
+
+      return {
+        ...item,
+        __contaEm: contaEm,
+        __colocacao: colocacao,
+      };
+    });
+  }, [turmaApfOrdenada, apfCandidatesByInscricao, classifyApfT1Bucket]);
 
   const apfT1ReferenciaSimulada = useMemo(() => {
     const base = (candidatesByCargo['Agente de Polícia Federal'] || []).map((c: any) => ({ ...c }));
@@ -1366,13 +1395,13 @@ export function ClassSimulator({
 
   const filteredTurmaApf = useMemo(() => {
     const term = t1Search.trim().toLowerCase();
-    if (!term) return turmaApfOrdenada || [];
-    return (turmaApfOrdenada || []).filter((c: any) => {
+    if (!term) return apfT1Rows || [];
+    return (apfT1Rows || []).filter((c: any) => {
       const nome = (c.nome || '').toLowerCase();
       const insc = (c.inscricao || '').toString();
       return nome.includes(term) || insc.includes(term);
     });
-  }, [turmaApfOrdenada, t1Search]);
+  }, [apfT1Rows, t1Search]);
 
   const pagedTurmaApf = useMemo(() => {
     const start = (t1Page - 1) * t1PageSize;
@@ -1401,12 +1430,14 @@ export function ClassSimulator({
       const cont = turma1Contagens || { ampla: 0, ppp: 0, pcd: 0, subjudice: 0 };
       const totalComSub = totalPreenchidas + (cont.subjudice || 0);
 
-      const rows = (turmaApfOrdenada || [])
+      const rows = (apfT1Rows || [])
         .map((cand: any) => {
           const mod = ((cand.modalidade_classificacao ?? cand.modalidade) || '').toString();
-          const bucket = cand.subjudice ? 'SJ' : classifyApfT1Bucket(cand);
+          const bucket = cand.__contaEm || (cand.subjudice ? 'SJ' : classifyApfT1Bucket(cand));
+          const colocacao = cand.__colocacao;
           return `
             <tr>
+              <td>${escapeHtml(colocacao !== null && colocacao !== undefined ? `${colocacao}º` : '--')}</td>
               <td>${escapeHtml(cand.posicao)}</td>
               <td>${escapeHtml(cand.inscricao)}</td>
               <td>${escapeHtml(cand.nome)}</td>
@@ -1425,6 +1456,7 @@ export function ClassSimulator({
         <table>
           <thead>
             <tr>
+              <th>Colocacao</th>
               <th>Posicao</th>
               <th>Inscricao</th>
               <th>Nome</th>
@@ -1893,6 +1925,7 @@ export function ClassSimulator({
                     <table className="w-full text-[11px]">
                       <thead className="bg-yellow-400/10 border-b border-yellow-600/30">
                         <tr>
+                          <th className="px-2 py-1 text-left font-semibold text-yellow-400">Colocação</th>
                           <th className="px-2 py-1 text-left font-semibold text-yellow-400">Posição</th>
                           <th className="px-2 py-1 text-left font-semibold text-yellow-400">Inscrição</th>
                           <th className="px-2 py-1 text-left font-semibold text-yellow-400">Nome</th>
@@ -1904,9 +1937,13 @@ export function ClassSimulator({
                       <tbody className="divide-y divide-yellow-600/20">
                         {pagedTurmaApf.map((cand: any) => {
                           const mod = ((cand.modalidade_classificacao ?? cand.modalidade) || '').toString();
-                          const bucket = cand.subjudice ? 'SJ' : classifyApfT1Bucket(cand);
+                          const bucket = cand.__contaEm || (cand.subjudice ? 'SJ' : classifyApfT1Bucket(cand));
+                          const colocacao = cand.__colocacao;
                           return (
                             <tr key={`${cand.inscricao}-${cand.posicao}`} className="hover:bg-yellow-400/5 transition-colors">
+                              <td className="px-2 py-1 text-yellow-300 font-semibold">
+                                {colocacao !== null && colocacao !== undefined ? `${colocacao}º` : '--'}
+                              </td>
                               <td className="px-2 py-1 text-yellow-300 font-semibold">{cand.posicao}</td>
                               <td className="px-2 py-1 text-yellow-200 font-mono">{cand.inscricao}</td>
                               <td className="px-2 py-1 text-yellow-200">{cand.nome}</td>
