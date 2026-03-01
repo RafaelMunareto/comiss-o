@@ -12,11 +12,11 @@ type ApprovedItem = {
 };
 
 const fallbackApprovedByCargo: ApprovedItem[] = [
-  { cargo: 'Delegado de Polícia Federal', totalAprovados: 190, bi: 350, macro: 0, cargosVagos: 350 },
-  { cargo: 'Agente de Polícia Federal', totalAprovados: 1718, bi: 1486, macro: 0, cargosVagos: 1486 },
-  { cargo: 'Escrivão de Polícia Federal', totalAprovados: 488, bi: 178, macro: 10, cargosVagos: 188 },
-  { cargo: 'Perito Criminal Federal', totalAprovados: 358, bi: 102, macro: 0, cargosVagos: 102 },
-  { cargo: 'Papiloscopista Policial Federal', totalAprovados: 42, bi: 25, macro: 3, cargosVagos: 28 },
+  { cargo: 'Delegado de Polícia Federal', totalAprovados: 0, bi: 0, macro: 0, cargosVagos: 0 },
+  { cargo: 'Agente de Polícia Federal', totalAprovados: 0, bi: 0, macro: 0, cargosVagos: 0 },
+  { cargo: 'Escrivão de Polícia Federal', totalAprovados: 0, bi: 0, macro: 0, cargosVagos: 0 },
+  { cargo: 'Perito Criminal Federal', totalAprovados: 0, bi: 0, macro: 0, cargosVagos: 0 },
+  { cargo: 'Papiloscopista Policial Federal', totalAprovados: 0, bi: 0, macro: 0, cargosVagos: 0 },
 ];
 
 type AdminApprovedPageProps = {
@@ -57,7 +57,7 @@ export function AdminApprovedPage({ onLogout }: AdminApprovedPageProps) {
         setData(normalizeItems(payload));
       } catch (err) {
         if ((err as Error).name === 'AbortError') return;
-        setError('Não foi possível carregar os dados. Usando valores padrão.');
+        setError('Não foi possível carregar os dados. Usando fallback em zero.');
       } finally {
         setLoading(false);
       }

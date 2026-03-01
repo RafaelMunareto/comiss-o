@@ -18,11 +18,11 @@ const CARGO_TABLES = [
 ];
 
 const seedApproved = [
-  { cargo: 'Delegado de Polícia Federal', totalAprovados: 190, cargosVagos: 350 },
-  { cargo: 'Agente de Polícia Federal', totalAprovados: 1718, cargosVagos: 1486 },
-  { cargo: 'Escrivão de Polícia Federal', totalAprovados: 488, cargosVagos: 188 },
-  { cargo: 'Perito Criminal Federal', totalAprovados: 358, cargosVagos: 102 },
-  { cargo: 'Papiloscopista Policial Federal', totalAprovados: 42, cargosVagos: 28 },
+  { cargo: 'Delegado de Polícia Federal', totalAprovados: 0, cargosVagos: 0 },
+  { cargo: 'Agente de Polícia Federal', totalAprovados: 0, cargosVagos: 0 },
+  { cargo: 'Escrivão de Polícia Federal', totalAprovados: 0, cargosVagos: 0 },
+  { cargo: 'Perito Criminal Federal', totalAprovados: 0, cargosVagos: 0 },
+  { cargo: 'Papiloscopista Policial Federal', totalAprovados: 0, cargosVagos: 0 },
 ].map((item) => ({ ...item, updatedAt: now() }));
 const seedByCargo = new Map(seedApproved.map((item) => [item.cargo, item]));
 

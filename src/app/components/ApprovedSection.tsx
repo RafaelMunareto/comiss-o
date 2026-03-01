@@ -11,16 +11,16 @@ type ApprovedItem = {
 
 // Fallback local caso a API não responda
 const fallbackApprovedByCargo: ApprovedItem[] = [
-  { cargo: 'Delegado de Polícia Federal', totalAprovados: 190, cargosVagos: 350 },
-  { cargo: 'Agente de Polícia Federal', totalAprovados: 1718, cargosVagos: 1486 },
-  { cargo: 'Escrivão de Polícia Federal', totalAprovados: 488, cargosVagos: 188 },
-  { cargo: 'Perito Criminal Federal', totalAprovados: 358, cargosVagos: 102 },
-  { cargo: 'Papiloscopista Policial Federal', totalAprovados: 42, cargosVagos: 28 },
+  { cargo: 'Delegado de Polícia Federal', totalAprovados: 0, cargosVagos: 0 },
+  { cargo: 'Agente de Polícia Federal', totalAprovados: 0, cargosVagos: 0 },
+  { cargo: 'Escrivão de Polícia Federal', totalAprovados: 0, cargosVagos: 0 },
+  { cargo: 'Perito Criminal Federal', totalAprovados: 0, cargosVagos: 0 },
+  { cargo: 'Papiloscopista Policial Federal', totalAprovados: 0, cargosVagos: 0 },
 ];
 
 export function ApprovedSection() {
   const [data, setData] = useState<ApprovedItem[]>(fallbackApprovedByCargo);
-  const [updatedAt, setUpdatedAt] = useState<string>('22/01/2026');
+  const [updatedAt, setUpdatedAt] = useState<string>('-');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -47,7 +47,7 @@ export function ApprovedSection() {
         }
       } catch (err) {
         if ((err as Error).name === 'AbortError') return;
-        setError('Não foi possível carregar os dados agora. Exibindo valores padrão.');
+        setError('Não foi possível carregar os dados agora. Exibindo fallback em zero.');
       } finally {
         setLoading(false);
       }
@@ -160,6 +160,10 @@ export function ApprovedSection() {
                   {(() => {
                     const vagosPositivo = Math.max(0, item.cargosVagos);
                     const aguardando = item.totalAprovados - vagosPositivo; // pode ser negativo; mostramos valor real por cargo
+                    const percentualBruto =
+                      item.totalAprovados > 0 ? (item.cargosVagos / item.totalAprovados) * 100 : 0;
+                    const percentual = Math.max(0, Math.min(100, percentualBruto));
+                    const atingiu100 = item.totalAprovados > 0 && percentualBruto >= 100;
                     return (
                       <>
                         <div className="flex justify-between items-center">
@@ -187,16 +191,18 @@ export function ApprovedSection() {
                         <div className="mt-4">
                           <div className="w-full bg-neutral-700 rounded-full h-4 overflow-hidden">
                             <div
-                              className="bg-gradient-to-r from-green-600 to-green-500 h-4 transition-all shadow-lg"
+                              className={`h-4 transition-all duration-1000 ease-out shadow-lg ${
+                                atingiu100
+                                  ? 'bg-gradient-to-r from-blue-600 to-cyan-500'
+                                  : 'bg-gradient-to-r from-green-600 to-green-500'
+                              }`}
                               style={{
-                                width: `${Math.max(0, Math.min(100, item.totalAprovados > 0 ? (item.cargosVagos / item.totalAprovados) * 100 : 0))}%`,
+                                width: `${percentual}%`,
                               }}
                             />
                           </div>
-                          <p className="text-sm text-gray-400 mt-2 text-center font-bold">
-                            {item.totalAprovados > 0
-                              ? `${((item.cargosVagos / item.totalAprovados) * 100).toFixed(1)}%`
-                              : '0%'}
+                          <p className={`mt-2 text-center text-sm font-bold ${atingiu100 ? 'text-blue-400' : 'text-gray-400'}`}>
+                            {item.totalAprovados > 0 ? `${percentual.toFixed(1)}%` : '0%'}
                           </p> 
                         </div>
                       </>
