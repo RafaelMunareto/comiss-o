@@ -216,13 +216,21 @@ const toNotaFinal = (cand: any): number | null => {
   return Number.isFinite(n) ? n : null;
 };
 
-const countComboCompensacaoByNextAmplaCut = (
+const analyzeComboCompensacaoByNextAmplaCut = (
   listaAnterior: any[],
   listaAtualBase: any[],
   chamadasAntesAtual: number = 0
 ) => {
   const atualBase = (listaAtualBase || []).filter((c: any) => Number(c?.subjudice ?? 0) !== 1);
-  if (atualBase.length === 0) return { extraPPP: 0, extraPCD: 0 };
+  if (atualBase.length === 0) {
+    return {
+      extraPPP: 0,
+      extraPCD: 0,
+      idsPPP: [] as number[],
+      idsPCD: [] as number[],
+      corteNotaAmplaAtual: null as number | null,
+    };
+  }
 
   // Para definir o corte da próxima turma, usa a AMPLA nominal (por rk_ac),
   // não a AMPLA "já ocupada" no base, evitando inflar compensação quando
@@ -244,7 +252,15 @@ const countComboCompensacaoByNextAmplaCut = (
       return String(a?.inscricao || '').localeCompare(String(b?.inscricao || ''));
     })
     .slice(0, nominalAmplaCount);
-  if (amplaNominal.length === 0) return { extraPPP: 0, extraPCD: 0 };
+  if (amplaNominal.length === 0) {
+    return {
+      extraPPP: 0,
+      extraPCD: 0,
+      idsPPP: [] as number[],
+      idsPCD: [] as number[],
+      corteNotaAmplaAtual: null as number | null,
+    };
+  }
 
   const anterioresComExtras = (listaAnterior || []).filter((c: any) => {
     if (Number(c?.subjudice ?? 0) === 1) return false;
@@ -260,6 +276,11 @@ const countComboCompensacaoByNextAmplaCut = (
   // (ex.: PPP+AMPLA / PCD+AMPLA), sem usar flags derivadas por ranking.
   const flagsCompensacao = (c: any) =>
     parseModalidadeFlags((c as any).modalidadeOriginal ?? (c as any).modalidade ?? '');
+  const slotOrigemCompensacao = (c: any): 'AMPLA' | 'PPP' | 'PCD' => {
+    const origem = (c as any)?.__slotCompensacaoOrigem;
+    if (origem === 'PPP' || origem === 'PCD' || origem === 'AMPLA') return origem;
+    return getSlotLabel(c);
+  };
 
   // Regra da compensação sequencial:
   // a turma atual paga a turma anterior.
@@ -284,23 +305,29 @@ const countComboCompensacaoByNextAmplaCut = (
 
   const elegiveisPPP = anteriores.filter((c: any) => {
     const flags = flagsCompensacao(c);
-    if (!(flags.hasAmpla && flags.hasPPP && getSlotLabel(c) === 'PPP')) return false;
+    if (!(flags.hasAmpla && flags.hasPPP && slotOrigemCompensacao(c) === 'PPP')) return false;
     return tinhaNotaParaAmplaNaAtual(c);
   });
 
   const elegiveisPCD = anteriores.filter((c: any) => {
     const flags = flagsCompensacao(c);
-    if (!(flags.hasAmpla && flags.hasPCD && getSlotLabel(c) === 'PCD')) return false;
+    if (!(flags.hasAmpla && flags.hasPCD && slotOrigemCompensacao(c) === 'PCD')) return false;
     return tinhaNotaParaAmplaNaAtual(c);
   });
 
   // A reversão é gerada pelos concomitantes que ocuparam slot de cota
   // na turma anterior (PPP/PCD + AMPLA). A turma seguinte "paga" essa
   // quantidade nas respectivas cotas.
-  let extraPPP = elegiveisPPP.length;
-  let extraPCD = elegiveisPCD.length;
+  const extraPPP = elegiveisPPP.length;
+  const extraPCD = elegiveisPCD.length;
+  const idsPPP = elegiveisPPP
+    .map((c: any) => Number((c as any)?.id))
+    .filter((id: number) => Number.isFinite(id));
+  const idsPCD = elegiveisPCD
+    .map((c: any) => Number((c as any)?.id))
+    .filter((id: number) => Number.isFinite(id));
 
-  return { extraPPP, extraPCD };
+  return { extraPPP, extraPCD, idsPPP, idsPCD, corteNotaAmplaAtual };
 };
 
 const getSlotLabel = (cand: any): 'AMPLA' | 'PPP' | 'PCD' => {
@@ -877,18 +904,20 @@ export function ClassSimulator({
         const vagasNecessarias = config.vagasPorCargo[cargo];
         if (vagasNecessarias > 0) {
           const chamadasAnterioresCargo = chamadasAcumuladasPorCargo[cargo] || 0;
-          const candidatosDisponiveis = orderByAlternancia(
-            candidatesByCargo[cargo]
-              .filter(c => !candidatosUsados.has(c.id))
-              .filter(c => {
-                if (cargo !== 'Agente de Polícia Federal') return true;
-                return !apfExcluidos.has((c.inscricao || '').toString());
-              }),
-            vagasNecessarias,
-            chamadasAnterioresCargo
-          );
+          const listarDisponiveisOrdenados = () =>
+            orderByAlternancia(
+              candidatesByCargo[cargo]
+                .filter(c => !candidatosUsados.has(c.id))
+                .filter(c => {
+                  if (cargo !== 'Agente de Polícia Federal') return true;
+                  return !apfExcluidos.has((c.inscricao || '').toString());
+                }),
+              vagasNecessarias,
+              chamadasAnterioresCargo
+            );
 
-          const selecionadosBase = candidatosDisponiveis.slice(0, vagasNecessarias);
+          let candidatosDisponiveis = listarDisponiveisOrdenados();
+          let selecionadosBase = candidatosDisponiveis.slice(0, vagasNecessarias);
           let selecionados = [...selecionadosBase];
           let extrasAplicadosPPP = 0;
           let extrasAplicadosPCD = 0;
@@ -897,13 +926,201 @@ export function ClassSimulator({
 
           if (config.id >= 2) {
             const listaAnterior = ultimaTurmaPorCargo[cargo] || [];
-            const compensacao = countComboCompensacaoByNextAmplaCut(
+            const compensacao = analyzeComboCompensacaoByNextAmplaCut(
               listaAnterior as any[],
               selecionadosBase as any[],
               chamadasAnterioresCargo
             );
-            extrasSolicitadosPPP += Math.max(0, compensacao.extraPPP);
-            extrasSolicitadosPCD += Math.max(0, compensacao.extraPCD);
+            const idsPPPSet = new Set<number>(
+              (compensacao.idsPPP || [])
+                .map((id: any) => Number(id))
+                .filter((id: number) => Number.isFinite(id))
+            );
+            const idsPCDSet = new Set<number>(
+              (compensacao.idsPCD || [])
+                .map((id: any) => Number(id))
+                .filter((id: number) => Number.isFinite(id))
+            );
+            const idsReclassSet = new Set<number>([...idsPPPSet, ...idsPCDSet]);
+            let deficitPPP = idsPPPSet.size;
+            let deficitPCD = idsPCDSet.size;
+
+            // Regra: se PPP+AMPLA / PCD+AMPLA foi usado em cota e tem nota acima
+            // do último AMPLA da próxima turma, ele passa a contar em AMPLA.
+            // Em seguida, tenta preencher a vaga de cota na própria turma anterior
+            // descendo rk_ppp/rk_pcd.
+            if (idsReclassSet.size > 0) {
+              const corteNotaAmplaAtual = compensacao.corteNotaAmplaAtual ?? null;
+              const flagsCompensacao = (cand: any) =>
+                parseModalidadeFlags((cand as any).modalidadeOriginal ?? (cand as any).modalidade ?? '');
+              const deveFicarEmAmpla = (cand: any, bucket: 'PPP' | 'PCD') => {
+                if (corteNotaAmplaAtual === null) return false;
+                const nota = toNotaFinal(cand);
+                if (nota === null) return false;
+                const flags = flagsCompensacao(cand);
+                if (bucket === 'PPP') return !!flags.hasAmpla && !!flags.hasPPP && nota > corteNotaAmplaAtual;
+                return !!flags.hasAmpla && !!flags.hasPCD && nota > corteNotaAmplaAtual;
+              };
+
+              const turmaAnterior = resultado.find((t) => t.config.id === config.id - 1);
+              const anteriorOriginal = (turmaAnterior?.porCargo[cargo] || ultimaTurmaPorCargo[cargo] || [])
+                .map((cand: any) => ({ ...(cand as any) })) as Candidate[];
+
+              if (anteriorOriginal.length > 0) {
+                const idxTargetsPPP = anteriorOriginal
+                  .map((cand: any, idx: number) =>
+                    idsPPPSet.has(Number((cand as any)?.id)) ? idx : -1
+                  )
+                  .filter((idx: number) => idx >= 0);
+                const idxTargetsPCD = anteriorOriginal
+                  .map((cand: any, idx: number) =>
+                    idsPCDSet.has(Number((cand as any)?.id)) ? idx : -1
+                  )
+                  .filter((idx: number) => idx >= 0);
+
+                let anteriorAjustada = anteriorOriginal.map((cand: any) => {
+                  const idNum = Number((cand as any)?.id);
+                  if (!idsReclassSet.has(idNum)) return cand as Candidate;
+                  return {
+                    ...(cand as any),
+                    __slot: 'AMPLA',
+                    __slotCompensacaoOrigem: 'AMPLA',
+                    __reclassificadoCompensacao: true,
+                  } as Candidate;
+                });
+
+                const idsAnteriorOrig = new Set<number>(
+                  anteriorOriginal
+                    .map((cand: any) => Number((cand as any)?.id))
+                    .filter((id: number) => Number.isFinite(id))
+                );
+                const idsPoolReservados = new Set<number>();
+                const poolGlobal = [...candidatesByCargo[cargo]]
+                  .filter((cand: any) => !candidatosUsados.has(cand.id))
+                  .filter((cand: any) => !idsAnteriorOrig.has(Number((cand as any)?.id)))
+                  .filter((cand: any) => {
+                    if (cargo !== 'Agente de Polícia Federal') return true;
+                    return !apfExcluidos.has((cand.inscricao || '').toString());
+                  });
+
+                const pickReposicoes = (bucket: 'PPP' | 'PCD', needed: number) => {
+                  if (needed <= 0) return [] as Candidate[];
+                  const rankGetter = bucket === 'PPP' ? getRankPPP : getRankPCD;
+                  const picked = poolGlobal
+                    .filter((cand: any) => !idsPoolReservados.has(Number((cand as any)?.id)))
+                    .filter((cand: any) => rankGetter(cand) !== null)
+                    .filter((cand: any) => !deveFicarEmAmpla(cand, bucket))
+                    .sort((a: any, b: any) => {
+                      const ra = rankGetter(a) ?? Number.MAX_SAFE_INTEGER;
+                      const rb = rankGetter(b) ?? Number.MAX_SAFE_INTEGER;
+                      if (ra !== rb) return ra - rb;
+                      return String(a?.inscricao || '').localeCompare(String(b?.inscricao || ''));
+                    })
+                    .slice(0, needed)
+                    .map((cand: any) => ({ ...(cand as any) }) as Candidate);
+                  picked.forEach((cand: any) => idsPoolReservados.add(Number((cand as any)?.id)));
+                  return picked;
+                };
+
+                const repsPCD = pickReposicoes('PCD', idxTargetsPCD.length);
+                const repsPPP = pickReposicoes('PPP', idxTargetsPPP.length);
+                const idsRemovidosAnterior = new Set<number>();
+                const idsAdicionadosAnterior = new Set<number>();
+                const swapUsado = new Set<number>();
+
+                const applyBucket = (
+                  bucket: 'PPP' | 'PCD',
+                  targetIdxs: number[],
+                  reposicoes: Candidate[]
+                ) => {
+                  let aplicados = 0;
+                  const targets = [...targetIdxs].sort((a, b) => a - b);
+                  for (let t = 0; t < targets.length; t++) {
+                    const targetIdx = targets[t];
+                    const reposicao = reposicoes[aplicados];
+                    if (!reposicao) break;
+
+                    let swapIdx = -1;
+                    for (let i = anteriorAjustada.length - 1; i >= 0; i--) {
+                      if (i === targetIdx) continue;
+                      if (swapUsado.has(i)) continue;
+                      const candSwap = anteriorAjustada[i] as any;
+                      if (getSlotLabel(candSwap) !== 'AMPLA') continue;
+                      const swapId = Number((candSwap as any)?.id);
+                      if (idsReclassSet.has(swapId)) continue;
+                      swapIdx = i;
+                      break;
+                    }
+                    if (swapIdx < 0) break;
+
+                    const candReclass = anteriorAjustada[targetIdx] as any;
+                    const candSai = anteriorAjustada[swapIdx] as any;
+                    const reposicaoId = Number((reposicao as any)?.id);
+                    const saidaId = Number((candSai as any)?.id);
+
+                    anteriorAjustada[targetIdx] = {
+                      ...(reposicao as any),
+                      __slot: bucket,
+                      __slotCompensacaoOrigem: bucket,
+                    } as Candidate;
+                    anteriorAjustada[swapIdx] = {
+                      ...(candReclass as any),
+                      __slot: 'AMPLA',
+                      __slotCompensacaoOrigem: 'AMPLA',
+                      __reclassificadoCompensacao: true,
+                    } as Candidate;
+
+                    if (Number.isFinite(reposicaoId)) idsAdicionadosAnterior.add(reposicaoId);
+                    if (Number.isFinite(saidaId)) idsRemovidosAnterior.add(saidaId);
+                    swapUsado.add(swapIdx);
+                    aplicados += 1;
+                  }
+                  return aplicados;
+                };
+
+                const aplicadosPCD = applyBucket('PCD', idxTargetsPCD, repsPCD);
+                const aplicadosPPP = applyBucket('PPP', idxTargetsPPP, repsPPP);
+                deficitPCD = Math.max(0, idxTargetsPCD.length - aplicadosPCD);
+                deficitPPP = Math.max(0, idxTargetsPPP.length - aplicadosPPP);
+
+                // Atualiza candidatos usados: os reposicionados para a turma anterior
+                // passam a ser usados; os ampla removidos voltam para o pool.
+                idsAdicionadosAnterior.forEach((id) => candidatosUsados.add(id));
+                idsRemovidosAnterior.forEach((id) => candidatosUsados.delete(id));
+
+                if (turmaAnterior) {
+                  const oldCargoList = turmaAnterior.porCargo[cargo] || [];
+                  const oldCargoIds = new Set<number>(
+                    oldCargoList
+                      .map((cand: any) => Number((cand as any)?.id))
+                      .filter((id: number) => Number.isFinite(id))
+                  );
+                  turmaAnterior.porCargo[cargo] = anteriorAjustada.map((cand: any) => ({ ...(cand as any) }));
+                  const filaAtualizada = [...turmaAnterior.porCargo[cargo]];
+                  turmaAnterior.candidatos = (turmaAnterior.candidatos || []).map((cand: any) => {
+                    const idNum = Number((cand as any)?.id);
+                    if (!oldCargoIds.has(idNum)) return cand as Candidate;
+                    const next = filaAtualizada.shift();
+                    return (next ? { ...(next as any) } : cand) as Candidate;
+                  });
+                  if (filaAtualizada.length > 0) {
+                    turmaAnterior.candidatos.push(
+                      ...filaAtualizada.map((cand: any) => ({ ...(cand as any) } as Candidate))
+                    );
+                  }
+                }
+                ultimaTurmaPorCargo[cargo] = anteriorAjustada.map((cand: any) => ({ ...(cand as any) }));
+
+                // Recalcula base da turma atual após mexer no pool (desceu ranking da anterior).
+                candidatosDisponiveis = listarDisponiveisOrdenados();
+                selecionadosBase = candidatosDisponiveis.slice(0, vagasNecessarias);
+                selecionados = [...selecionadosBase];
+              }
+            }
+
+            // Só compensa na turma atual o que não conseguiu repor na própria turma anterior.
+            extrasSolicitadosPPP += Math.max(0, deficitPPP);
+            extrasSolicitadosPCD += Math.max(0, deficitPCD);
           }
 
           if (extrasSolicitadosPPP > 0 || extrasSolicitadosPCD > 0) {
@@ -936,8 +1153,23 @@ export function ClassSimulator({
               }
             }
 
-            const replaceableAmplaIdxDesc =
+            let replaceableAmplaIdxDesc =
               tailAfterStructural.length > 0 ? tailAfterStructural : tailBeforeLastStructural;
+
+            // Se o bloco preferencial não comportar toda a compensação, amplia a busca
+            // para qualquer AMPLA da turma (do fim para o início), garantindo que
+            // a sequência de cotas seja preenchida com o próximo rk_ppp/rk_pcd.
+            const demandaTotalExtras = extrasSolicitadosPPP + extrasSolicitadosPCD;
+            if (replaceableAmplaIdxDesc.length < demandaTotalExtras) {
+              const jaIncluidos = new Set<number>(replaceableAmplaIdxDesc);
+              for (let i = selecionadosBase.length - 1; i >= 0; i--) {
+                if (jaIncluidos.has(i)) continue;
+                if (getSlotLabel(selecionadosBase[i] as any) !== 'AMPLA') continue;
+                replaceableAmplaIdxDesc.push(i);
+                jaIncluidos.add(i);
+                if (replaceableAmplaIdxDesc.length >= demandaTotalExtras) break;
+              }
+            }
             const capacidadeSubstituicao = replaceableAmplaIdxDesc.length;
 
             let alvoExtraPPP = extrasSolicitadosPPP;
@@ -1180,6 +1412,19 @@ export function ClassSimulator({
 
           normalizeBucketOrder('PPP', getRankPPP);
           normalizeBucketOrder('PCD', getRankPCD);
+
+          // Congela o bucket efetivo desta turma para cálculo de compensação da próxima.
+          // Mesmo que depois exista reclassificação visual para AMPLA, este campo preserva
+          // a origem de uso em cota que gerou a compensação.
+          selecionados = selecionados.map((cand: any) => {
+            const origem = (cand as any)?.__slotCompensacaoOrigem;
+            const origemValida =
+              origem === 'PPP' || origem === 'PCD' || origem === 'AMPLA';
+            return {
+              ...(cand as any),
+              __slotCompensacaoOrigem: origemValida ? origem : getSlotLabel(cand),
+            } as Candidate;
+          });
 
           selecionados.forEach(c => {
             candidatosUsados.add(c.id);
