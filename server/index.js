@@ -989,13 +989,15 @@ app.get('/api/turmas/ordenada', async (req, res) => {
     ppp.sort(sortBy('classificacao_ppp'));
     pcd.sort(sortBy('classificacao_pcd'));
 
-    // Alternância oficial: PPP na 3ª, 8ª, 13ª... e PCD na 5ª, 25ª, 45ª...
+    // Alternância oficial: PPP na 3ª, 8ª, 13ª... e PCD na 5ª, 21ª, 41ª, 61ª...
     const desiredPPPAt = (n) => (n >= 3 ? Math.floor((n - 3) / 5) + 1 : 0); // 3ª, 8ª, 13ª...
-    const desiredPCDAt = (n) => (n < 5 ? 0 : n < 25 ? 1 : Math.floor((n - 5) / 20) + 1); // 5ª, 25ª, 45ª...
+    const desiredPCDAt = (n) => (n < 5 ? 0 : n < 21 ? 1 : Math.floor((n - 21) / 20) + 2); // 5ª, 21ª, 41ª...
 
     const totalTargets = ampla.length;
     const nominalAmplaSlots = Array.from({ length: totalTargets }, (_, i) => i + 1).filter(
-      (pos) => desiredPPPAt(pos) === desiredPPPAt(pos - 1) && desiredPCDAt(pos) === desiredPCDAt(pos - 1)
+      (pos) =>
+        desiredPPPAt(pos) === desiredPPPAt(pos - 1) &&
+        desiredPCDAt(pos) === desiredPCDAt(pos - 1)
     ).length;
     const entraNaAmplaNominal = (c) => {
       const flags = modalityFlags(c.modalidade_classificacao ?? c.modalidade);
