@@ -404,31 +404,9 @@ class AlternatingCaller {
     const targetPCD = quotaDelta(desiredPCDAt, startOffsetSafe, totalTargets);
     const slotCounts: Record<'AMPLA' | 'PPP' | 'PCD', number> = { AMPLA: 0, PPP: 0, PCD: 0 };
 
-    // Concomitante (PPP+AMPLA / PCD+AMPLA) que já entra no corte nominal de ampla
-    // da própria turma não deve consumir slot de cota.
-    const vagasNominaisAmpla = Math.max(0, totalTargets - targetPPP - targetPCD);
-    const corteNominalAmpla = (() => {
-      if (vagasNominaisAmpla <= 0) return null;
-      let count = 0;
-      for (const c of this.ampla) {
-        const r = getRankAc(c as any);
-        if (r === null) continue;
-        count += 1;
-        if (count === vagasNominaisAmpla) return r;
-      }
-      return null;
-    })();
-    const entraNaAmplaNominal = (c: any) => {
-      const flags = (c as any)?.__modCat ?? { hasAmpla: false, hasPPP: false, hasPCD: false };
-      if (!flags.hasAmpla || (!flags.hasPPP && !flags.hasPCD)) return false;
-      const r = getRankAc(c);
-      if (r === null || corteNominalAmpla === null) return false;
-      return r <= corteNominalAmpla;
-    };
-
     const amplaQueue = [...this.ampla];
-    const pppQueue = this.ppp.filter((c: any) => !entraNaAmplaNominal(c));
-    const pcdQueue = this.pcd.filter((c: any) => !entraNaAmplaNominal(c));
+    const pppQueue = [...this.ppp];
+    const pcdQueue = [...this.pcd];
 
     const pick = (arr: Candidate[]) => {
       while (arr.length && used.has(arr[0].id)) arr.shift();
@@ -886,9 +864,6 @@ export function ClassSimulator({
     const chamadasAcumuladasPorCargo = Object.fromEntries(
       CARGOS_DISPONIVEIS.map((c) => [c, 0])
     ) as Record<Cargo, number>;
-    const pendenciasCompensacaoPorCargo = Object.fromEntries(
-      CARGOS_DISPONIVEIS.map((c) => [c, { ppp: 0, pcd: 0 }])
-    ) as Record<Cargo, { ppp: number; pcd: number }>;
 
     turmasConfig.forEach(config => {
       const turma: TurmaFormada = {
@@ -917,9 +892,8 @@ export function ClassSimulator({
           let selecionados = [...selecionadosBase];
           let extrasAplicadosPPP = 0;
           let extrasAplicadosPCD = 0;
-          const pendenciaAtual = pendenciasCompensacaoPorCargo[cargo] || { ppp: 0, pcd: 0 };
-          let extrasSolicitadosPPP = Math.max(0, pendenciaAtual.ppp);
-          let extrasSolicitadosPCD = Math.max(0, pendenciaAtual.pcd);
+          let extrasSolicitadosPPP = 0;
+          let extrasSolicitadosPCD = 0;
 
           if (config.id >= 2) {
             const listaAnterior = ultimaTurmaPorCargo[cargo] || [];
@@ -933,23 +907,38 @@ export function ClassSimulator({
           }
 
           if (extrasSolicitadosPPP > 0 || extrasSolicitadosPCD > 0) {
-            // Mantém a ordem acumulada de chamada: só substitui AMPLA após o último slot
-            // estrutural (PPP/PCD) desta turma. O restante vira pendência para a próxima.
-            const lastQuotaIndexBase = (() => {
-              let idx = 0;
-              for (let i = 0; i < selecionadosBase.length; i++) {
-                const posGlobal = chamadasAnterioresCargo + i + 1;
-                if (isPPPSlotPos(posGlobal) || isPCDSlotPos(posGlobal)) idx = i + 1;
+            // Compensação substitui vagas de AMPLA em-place (mesma posição da turma),
+            // preservando a ordem de chamada acumulada e evitando deslocar slots já definidos.
+            const posGlobalOf = (idx0: number) => chamadasAnterioresCargo + idx0 + 1;
+            const isStructuralSlot = (idx0: number) => {
+              const pos = posGlobalOf(idx0);
+              return isPPPSlotPos(pos) || isPCDSlotPos(pos);
+            };
+            const lastStructuralIdx = (() => {
+              for (let i = selecionadosBase.length - 1; i >= 0; i--) {
+                if (isStructuralSlot(i)) return i;
               }
-              return idx;
+              return -1;
             })();
-            const removableAmplaIdxDesc: number[] = [];
-            for (let i = selecionadosBase.length - 1; i >= 0; i--) {
-              const idx1 = i + 1;
-              if (idx1 <= lastQuotaIndexBase) break;
-              if (getSlotLabel(selecionadosBase[i] as any) === 'AMPLA') removableAmplaIdxDesc.push(i);
+
+            const tailAfterStructural: number[] = [];
+            for (let i = selecionadosBase.length - 1; i > lastStructuralIdx; i--) {
+              if (getSlotLabel(selecionadosBase[i] as any) === 'AMPLA') tailAfterStructural.push(i);
             }
-            const capacidadeSubstituicao = removableAmplaIdxDesc.length;
+
+            // Em turmas curtas onde o último slot estrutural é o último candidato (ex.: 5º PCD),
+            // permite substituir apenas o bloco AMPLA imediatamente anterior ao último estrutural.
+            const tailBeforeLastStructural: number[] = [];
+            if (tailAfterStructural.length === 0 && lastStructuralIdx > 0) {
+              for (let i = lastStructuralIdx - 1; i >= 0; i--) {
+                if (getSlotLabel(selecionadosBase[i] as any) !== 'AMPLA') break;
+                tailBeforeLastStructural.push(i);
+              }
+            }
+
+            const replaceableAmplaIdxDesc =
+              tailAfterStructural.length > 0 ? tailAfterStructural : tailBeforeLastStructural;
+            const capacidadeSubstituicao = replaceableAmplaIdxDesc.length;
 
             let alvoExtraPPP = extrasSolicitadosPPP;
             let alvoExtraPCD = extrasSolicitadosPCD;
@@ -1019,20 +1008,19 @@ export function ClassSimulator({
 
             const totalExtras = extrasPPP.length + extrasPCD.length;
             if (totalExtras > 0) {
-              const baseMantidos = [...selecionadosBase];
-              const idxRemocao = removableAmplaIdxDesc.slice(0, totalExtras).sort((a, b) => b - a);
-              idxRemocao.forEach((idx) => baseMantidos.splice(idx, 1));
-              // Turma permanece com o mesmo tamanho configurado.
-              selecionados = [...baseMantidos, ...extrasPPP, ...extrasPCD];
+              const baseAjustados = [...selecionadosBase];
+              const idxSubstituicao = replaceableAmplaIdxDesc.slice(0, totalExtras);
+              const extrasOrdenados = [...extrasPPP, ...extrasPCD];
+              idxSubstituicao.forEach((idx, pos) => {
+                const extra = extrasOrdenados[pos];
+                if (extra) baseAjustados[idx] = extra;
+              });
+              // Turma permanece com o mesmo tamanho e com as mesmas posições da chamada.
+              selecionados = baseAjustados;
               extrasAplicadosPPP = extrasPPP.length;
               extrasAplicadosPCD = extrasPCD.length;
             }
           }
-
-          pendenciasCompensacaoPorCargo[cargo] = {
-            ppp: Math.max(0, extrasSolicitadosPPP - extrasAplicadosPPP),
-            pcd: Math.max(0, extrasSolicitadosPCD - extrasAplicadosPCD),
-          };
 
           // Rebalanceia a turma para respeitar o teto de cotas:
           // padrão da turma (proporção) + compensações aplicadas.

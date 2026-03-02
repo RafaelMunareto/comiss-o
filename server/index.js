@@ -994,21 +994,9 @@ app.get('/api/turmas/ordenada', async (req, res) => {
     const desiredPCDAt = (n) => (n < 5 ? 0 : n < 21 ? 1 : Math.floor((n - 21) / 20) + 2); // 5ª, 21ª, 41ª...
 
     const totalTargets = ampla.length;
-    const nominalAmplaSlots = Array.from({ length: totalTargets }, (_, i) => i + 1).filter(
-      (pos) =>
-        desiredPPPAt(pos) === desiredPPPAt(pos - 1) &&
-        desiredPCDAt(pos) === desiredPCDAt(pos - 1)
-    ).length;
-    const entraNaAmplaNominal = (c) => {
-      const flags = modalityFlags(c.modalidade_classificacao ?? c.modalidade);
-      if (!flags.hasAmpla || (!flags.hasPPP && !flags.hasPCD)) return false;
-      const r = Number(c.classificacao_ampla);
-      return Number.isFinite(r) && r > 0 && r < Number.MAX_SAFE_INTEGER && r <= nominalAmplaSlots;
-    };
-
     const amplaQueue = [...ampla];
-    const pppQueue = ppp.filter((c) => !entraNaAmplaNominal(c));
-    const pcdQueue = pcd.filter((c) => !entraNaAmplaNominal(c));
+    const pppQueue = [...ppp];
+    const pcdQueue = [...pcd];
 
     const ordered = [];
     const used = new Set();
