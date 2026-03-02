@@ -1009,7 +1009,12 @@ export function ClassSimulator({
             const totalExtras = extrasPPP.length + extrasPCD.length;
             if (totalExtras > 0) {
               const baseAjustados = [...selecionadosBase];
-              const idxSubstituicao = replaceableAmplaIdxDesc.slice(0, totalExtras);
+              // `replaceableAmplaIdxDesc` é montado em ordem decrescente (fim -> início).
+              // Para preservar a ordem da chamada, aplicamos as substituições
+              // do menor índice para o maior.
+              const idxSubstituicao = replaceableAmplaIdxDesc
+                .slice(0, totalExtras)
+                .sort((a, b) => a - b);
               const extrasOrdenados = [...extrasPPP, ...extrasPCD];
               idxSubstituicao.forEach((idx, pos) => {
                 const extra = extrasOrdenados[pos];
@@ -1121,18 +1126,20 @@ export function ClassSimulator({
               }
               if (removeIdx < 0) break;
 
-              const [removido] = selecionados.splice(removeIdx, 1);
+              const removido = selecionados[removeIdx] as Candidate;
               idsSelecionados.delete(removido.id);
               const reposicao = pickAmplaReposicao();
               if (reposicao) {
-                selecionados.push(reposicao);
+                // Reposição em-place para não deslocar a ordem de chamada.
+                selecionados[removeIdx] = reposicao;
               } else if (hasAmplaElegivel(removido as any)) {
                 // Sem reposição externa, pelo menos evita manter o excesso em cota.
-                selecionados.push({ ...(removido as any), __slot: 'AMPLA' } as Candidate);
+                // Também mantém a posição original na turma.
+                selecionados[removeIdx] = { ...(removido as any), __slot: 'AMPLA' } as Candidate;
                 idsSelecionados.add(removido.id);
               } else {
                 // Último fallback: mantém para não reduzir o tamanho da turma.
-                selecionados.push(removido);
+                selecionados[removeIdx] = removido;
                 idsSelecionados.add(removido.id);
                 break;
               }
@@ -1141,6 +1148,38 @@ export function ClassSimulator({
 
           rebalanceBucket('PPP', alvoPPP);
           rebalanceBucket('PCD', alvoPCD);
+
+          // Garante ordem crescente de ranking dentro de cada bucket de chamada.
+          // Isso evita saltos/inversões (ex.: rk 14 antes de rk 11) quando há
+          // substituições por compensação perto do fim da turma.
+          const normalizeBucketOrder = (
+            bucket: 'PPP' | 'PCD',
+            rankGetter: (cand: any) => number | null
+          ) => {
+            const idxs: number[] = [];
+            const bucketCandidates: Candidate[] = [];
+            for (let i = 0; i < selecionados.length; i++) {
+              const cand = selecionados[i] as any;
+              if (getSlotLabel(cand) !== bucket) continue;
+              idxs.push(i);
+              bucketCandidates.push(cand as Candidate);
+            }
+            if (idxs.length <= 1) return;
+
+            bucketCandidates.sort((a: any, b: any) => {
+              const ra = rankGetter(a) ?? Number.MAX_SAFE_INTEGER;
+              const rb = rankGetter(b) ?? Number.MAX_SAFE_INTEGER;
+              if (ra !== rb) return ra - rb;
+              return String(a?.inscricao || '').localeCompare(String(b?.inscricao || ''));
+            });
+
+            idxs.forEach((idx, pos) => {
+              selecionados[idx] = bucketCandidates[pos] as Candidate;
+            });
+          };
+
+          normalizeBucketOrder('PPP', getRankPPP);
+          normalizeBucketOrder('PCD', getRankPCD);
 
           selecionados.forEach(c => {
             candidatosUsados.add(c.id);
