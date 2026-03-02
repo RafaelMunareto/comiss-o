@@ -941,38 +941,26 @@ export function ClassSimulator({
                   return String(a.inscricao || '').localeCompare(String(b.inscricao || ''));
                 });
 
-              const pcdOrdenados = sortByCota('PCD');
-              const pcdPure = pcdOrdenados.filter((c: any) => {
+              const pcdOrdenados = sortByCota('PCD').filter((c: any) => {
                 const flags =
                   (c as any)?.__modCat ??
                   parseModalidadeFlags((c as any).modalidadeOriginal ?? (c as any).modalidade ?? '');
-                return !!flags.hasPCD && !flags.hasAmpla && rankPCD(c) !== null;
+                return !!flags.hasPCD && rankPCD(c) !== null;
               });
-              const pcdCombo = pcdOrdenados.filter((c: any) => {
-                const flags =
-                  (c as any)?.__modCat ??
-                  parseModalidadeFlags((c as any).modalidadeOriginal ?? (c as any).modalidade ?? '');
-                return !!flags.hasPCD && !!flags.hasAmpla && rankPCD(c) !== null;
-              });
-              const extrasPCD = [...pcdPure, ...pcdCombo]
+              const extrasPCD = pcdOrdenados
                 .slice(0, alvoExtraPCD)
                 .map((c: any) => ({ ...c, __slot: 'PCD', __extraCompensacao: true } as Candidate));
 
               const idsExtrasPCD = new Set(extrasPCD.map((c) => c.id));
-              const pppOrdenados = sortByCota('PPP').filter((c: any) => !idsExtrasPCD.has(c.id));
-              const pppPure = pppOrdenados.filter((c: any) => {
-                const flags =
-                  (c as any)?.__modCat ??
-                  parseModalidadeFlags((c as any).modalidadeOriginal ?? (c as any).modalidade ?? '');
-                return !!flags.hasPPP && !flags.hasAmpla && rankPPP(c) !== null;
-              });
-              const pppCombo = pppOrdenados.filter((c: any) => {
-                const flags =
-                  (c as any)?.__modCat ??
-                  parseModalidadeFlags((c as any).modalidadeOriginal ?? (c as any).modalidade ?? '');
-                return !!flags.hasPPP && !!flags.hasAmpla && rankPPP(c) !== null;
-              });
-              const extrasPPP = [...pppPure, ...pppCombo]
+              const pppOrdenados = sortByCota('PPP')
+                .filter((c: any) => !idsExtrasPCD.has(c.id))
+                .filter((c: any) => {
+                  const flags =
+                    (c as any)?.__modCat ??
+                    parseModalidadeFlags((c as any).modalidadeOriginal ?? (c as any).modalidade ?? '');
+                  return !!flags.hasPPP && rankPPP(c) !== null;
+                });
+              const extrasPPP = pppOrdenados
                 .slice(0, alvoExtraPPP)
                 .map((c: any) => ({ ...c, __slot: 'PPP', __extraCompensacao: true } as Candidate));
 
