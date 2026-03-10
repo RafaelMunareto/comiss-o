@@ -1,0 +1,51 @@
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 59803
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 59803.
+Usando período: 01-01-2026 até 04-03-2026 (env override se definido)
+
+🔎 Processando cargo: AGENTE
+URL: https://in.gov.br/consulta/-/buscar/dou?q=%22AGENTE+DE+POLICIA+FEDERAL%22&s=todos&exactDate=personalizado&sortType=0&publishFrom=01-01-2026&publishTo=04-03-2026
+Página ativa inicial: 1 | Total de páginas: 13
+
+🧿 Processando página 1/13...
+- 20 links encontrados nesta página
+✅ Link salvo (AGENTE): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-758-de-27-de-fevereiro-de-2026-690277154
+✅ Link salvo (AGENTE): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-766-de-2-de-marco-de-2026-690256428
+✅ Link salvo (AGENTE): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-738-de-26-de-fevereiro-de-2026-689972746
+✅ Link salvo (AGENTE): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-768-de-2-de-marco-de-2026-689954587
+✅ Link salvo (AGENTE): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-739-de-26-de-fevereiro-de-2026-689937462
+✅ Link salvo (AGENTE): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-751-de-27-de-fevereiro-de-2026-689935476
+
+🧿 Processando página 2/13...
+- 20 links encontrados nesta página
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-595-de-18-de-fevereiro-de-2026-689677379
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-644-de-23-de-fevereiro-de-2026-688737698
+
+🧿 Processando página 3/13...
+- 20 links encontrados nesta página
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-620-de-20-de-fevereiro-de-2026-688191728
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-590-de-18-de-fevereiro-de-2026-688184857
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-de-pessoal-n-19-de-12-de-fevereiro-de-2026-687483246
+
+🧿 Processando página 4/13...
+- 20 links encontrados nesta página
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-de-pessoal-n-14-de-12-de-fevereiro-de-2026-687478899
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-518-de-10-de-fevereiro-de-2026-687453910
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-517-de-10-de-fevereiro-de-2026-687429860
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-472-de-6-de-fevereiro-de-2026-687415452
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-478-de-6-de-fevereiro-de-2026-686851732
+[1772628805.622][SEVERE]: Unable to receive message from renderer
+⚠️ Erro ao processar link https://www.in.gov.br/web/dou/-/portaria-dg/pf-n-102-de-9-de-fevereiro-de-2026-686565778: invalid session id: session deleted as the browser has closed the connection
+from disconnected: Unable to receive message from renderer
+  (Session info: chrome=145.0.7632.117)
+⚠️ Erro ao processar link https://www.in.gov.br/web/dou/-/despachos-de-6-de-fevereiro-de-2026-686332928: invalid session id
+⚠️ Erro ao processar link https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-488-de-9-de-fevereiro-de-2026-686321633: invalid session id
+
+🧿 Processando página 5/13...
+Unhandled exception. OpenQA.Selenium.WebDriverException: invalid session id
+   at OpenQA.Selenium.WebDriver.UnpackAndThrowOnError(Response errorResponse, String commandToExecute)
+   at OpenQA.Selenium.WebDriver.ExecuteAsync(String driverCommandToExecute, Dictionary`2 parameters)
+   at OpenQA.Selenium.WebDriver.FindElements(By by)
+   at Program.GetResultadosHrefs(IWebDriver driver, String baseUrl) in /private/tmp/macro_dou_proj/Program.cs:line 375
+   at Program.Main() in /private/tmp/macro_dou_proj/Program.cs:line 178

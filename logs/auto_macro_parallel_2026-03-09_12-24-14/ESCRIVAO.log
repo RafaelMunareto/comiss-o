@@ -1,0 +1,8 @@
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 61639
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 61639.
+Usando período: 01-01-2026 até 09-03-2026 (env override se definido)
+
+🔎 Processando cargo: ESCRIVAO
+URL: https://in.gov.br/consulta/-/buscar/dou?q=%22ESCRIVAO+DE+POLICIA+FEDERAL%22&s=todos&exactDate=personalizado&sortType=0&publishFrom=01-01-2026&publishTo=09-03-2026

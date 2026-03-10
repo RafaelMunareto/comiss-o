@@ -1,0 +1,96 @@
+[start] Wed Mar  4 09:36:13 -03 2026 START_DATE=03-03-2026 END_DATE=04-03-2026
+  Determining projects to restore...
+/tmp/macro_dou_proj/MacroDouTmp.csproj : warning NU1603: MacroDouTmp depends on Selenium.WebDriver.ChromeDriver (>= 145.0.7632) but Selenium.WebDriver.ChromeDriver 145.0.7632 was not found. Selenium.WebDriver.ChromeDriver 145.0.7632.4600 was resolved instead.
+  Restored /tmp/macro_dou_proj/MacroDouTmp.csproj (in 19,89 sec).
+/tmp/macro_dou_proj/MacroDouTmp.csproj : warning NU1603: MacroDouTmp depends on Selenium.WebDriver.ChromeDriver (>= 145.0.7632) but Selenium.WebDriver.ChromeDriver 145.0.7632 was not found. Selenium.WebDriver.ChromeDriver 145.0.7632.4600 was resolved instead.
+/private/tmp/macro_dou_proj/Program.cs(409,17): warning CS8602: Desreferência de uma referência possivelmente nula. [/tmp/macro_dou_proj/MacroDouTmp.csproj]
+  MacroDouTmp -> /tmp/macro_dou_proj/bin/Debug/net9.0/MacroDouTmp.dll
+
+Compilação com êxito.
+
+/tmp/macro_dou_proj/MacroDouTmp.csproj : warning NU1603: MacroDouTmp depends on Selenium.WebDriver.ChromeDriver (>= 145.0.7632) but Selenium.WebDriver.ChromeDriver 145.0.7632 was not found. Selenium.WebDriver.ChromeDriver 145.0.7632.4600 was resolved instead.
+/tmp/macro_dou_proj/MacroDouTmp.csproj : warning NU1603: MacroDouTmp depends on Selenium.WebDriver.ChromeDriver (>= 145.0.7632) but Selenium.WebDriver.ChromeDriver 145.0.7632 was not found. Selenium.WebDriver.ChromeDriver 145.0.7632.4600 was resolved instead.
+/private/tmp/macro_dou_proj/Program.cs(409,17): warning CS8602: Desreferência de uma referência possivelmente nula. [/tmp/macro_dou_proj/MacroDouTmp.csproj]
+    3 Aviso(s)
+    0 Erro(s)
+
+Tempo Decorrido 00:00:27.73
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 59444
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 59444.
+Usando período: 03-03-2026 até 04-03-2026 (env override se definido)
+
+🔎 Processando cargo: PERITO_CRIMINAL
+URL: https://in.gov.br/consulta/-/buscar/dou?q=%22CRIMINAL+FEDERAL%22&s=todos&exactDate=personalizado&sortType=0&publishFrom=03-03-2026&publishTo=04-03-2026
+Página ativa inicial: 1 | Total de páginas: 1
+
+🧿 Processando página 1/1...
+- 6 links encontrados nesta página
+✅ Link salvo (PERITO_CRIMINAL): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-744-de-26-de-fevereiro-de-2026-689946296
+
+✅ Finalizado para PERITO_CRIMINAL
+🔗 Total de links válidos: 1
+📄 Arquivo salvo em: /Users/munareto/Documents/codes/comissao/scripts/links_PERITO_CRIMINAL.txt
+
+🔎 Processando cargo: ESCRIVAO
+URL: https://in.gov.br/consulta/-/buscar/dou?q=%22ESCRIVAO+DE+POLICIA+FEDERAL%22&s=todos&exactDate=personalizado&sortType=0&publishFrom=03-03-2026&publishTo=04-03-2026
+Página ativa inicial: 1 | Total de páginas: 1
+
+🧿 Processando página 1/1...
+- 3 links encontrados nesta página
+✅ Link salvo (ESCRIVAO): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-752-de-27-de-fevereiro-de-2026-690262907
+
+✅ Finalizado para ESCRIVAO
+🔗 Total de links válidos: 1
+📄 Arquivo salvo em: /Users/munareto/Documents/codes/comissao/scripts/links_ESCRIVAO.txt
+
+🔎 Processando cargo: ESCRIVA
+URL: https://in.gov.br/consulta/-/buscar/dou?q=%22ESCRIVA+DE+POLICIA+FEDERAL%22&s=todos&exactDate=personalizado&sortType=0&publishFrom=03-03-2026&publishTo=04-03-2026
+ℹ️ Nenhum resultado encontrado. Pulando para o próximo cargo.
+📄 Arquivo salvo em: /Users/munareto/Documents/codes/comissao/scripts/links_ESCRIVA.txt
+
+🔎 Processando cargo: AGENTE
+URL: https://in.gov.br/consulta/-/buscar/dou?q=%22AGENTE+DE+POLICIA+FEDERAL%22&s=todos&exactDate=personalizado&sortType=0&publishFrom=03-03-2026&publishTo=04-03-2026
+Página ativa inicial: 1 | Total de páginas: 1
+
+🧿 Processando página 1/1...
+- 20 links encontrados nesta página
+✅ Link salvo (AGENTE): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-758-de-27-de-fevereiro-de-2026-690277154
+✅ Link salvo (AGENTE): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-766-de-2-de-marco-de-2026-690256428
+✅ Link salvo (AGENTE): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-738-de-26-de-fevereiro-de-2026-689972746
+✅ Link salvo (AGENTE): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-768-de-2-de-marco-de-2026-689954587
+✅ Link salvo (AGENTE): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-739-de-26-de-fevereiro-de-2026-689937462
+✅ Link salvo (AGENTE): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-751-de-27-de-fevereiro-de-2026-689935476
+
+✅ Finalizado para AGENTE
+🔗 Total de links válidos: 6
+📄 Arquivo salvo em: /Users/munareto/Documents/codes/comissao/scripts/links_AGENTE.txt
+
+🔎 Processando cargo: DELEGADO
+URL: https://in.gov.br/consulta/-/buscar/dou?q=%22DELEGADO+DE+POLICIA+FEDERAL%22&s=todos&exactDate=personalizado&sortType=0&publishFrom=03-03-2026&publishTo=04-03-2026
+Página ativa inicial: 1 | Total de páginas: 2
+
+🧿 Processando página 1/2...
+- 20 links encontrados nesta página
+
+🧿 Processando página 2/2...
+- 7 links encontrados nesta página
+
+✅ Finalizado para DELEGADO
+🔗 Total de links válidos: 0
+📄 Arquivo salvo em: /Users/munareto/Documents/codes/comissao/scripts/links_DELEGADO.txt
+
+🔎 Processando cargo: PAPILOSCOPISTA
+URL: https://in.gov.br/consulta/-/buscar/dou?q=%22PAPILOSCOPISTA+POLICIAL+FEDERAL%22&s=todos&exactDate=personalizado&sortType=0&publishFrom=03-03-2026&publishTo=04-03-2026
+Página ativa inicial: 1 | Total de páginas: 1
+
+🧿 Processando página 1/1...
+- 1 links encontrados nesta página
+
+✅ Finalizado para PAPILOSCOPISTA
+🔗 Total de links válidos: 0
+📄 Arquivo salvo em: /Users/munareto/Documents/codes/comissao/scripts/links_PAPILOSCOPISTA.txt
+
+🎯 Todos os cargos processados com sucesso.
+[end] Wed Mar  4 09:40:41 -03 2026

@@ -1,0 +1,4 @@
+A fatal error was encountered. The library 'libhostpolicy.dylib' required to execute the application was not found in '/private/tmp/macro_dou_proj/bin/Debug/net9.0/'.
+Failed to run as a self-contained app.
+  - The application was run as a self-contained app because '/private/tmp/macro_dou_proj/bin/Debug/net9.0/MacroDouTmp.runtimeconfig.json' was not found.
+  - If this should be a framework-dependent app, add the '/private/tmp/macro_dou_proj/bin/Debug/net9.0/MacroDouTmp.runtimeconfig.json' file and specify the appropriate framework.

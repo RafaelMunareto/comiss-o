@@ -1,0 +1,5 @@
+Unhandled exception. System.IO.FileNotFoundException: Could not load file or assembly 'WebDriver, Version=4.0.0.0, Culture=neutral, PublicKeyToken=null'. The system cannot find the file specified.
+
+File name: 'WebDriver, Version=4.0.0.0, Culture=neutral, PublicKeyToken=null'
+   at Program.Main()
+./scripts/auto_macro_parallel.sh: line 55: 29124 Abort trap: 6           dotnet "$DLL"

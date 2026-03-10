@@ -1,0 +1,27 @@
+[Mon Mar  9 12:12:35 -03 2026] início
+PARALLEL_JOBS=5
+Período (env): START_DATE=01-01-2026 END_DATE=09-03-2026
+[build] compilando macro...
+MSBUILD : error MSB1003: Especifique um arquivo de solução ou de projeto. O diretório de trabalho atual não contém um arquivo de solução ou de projeto.
+[run] iniciando PERITO_CRIMINAL -> /Users/munareto/Documents/codes/comissao/logs/auto_macro_parallel_2026-03-09_12-12-35/PERITO_CRIMINAL.log
+[run] iniciando ESCRIVAO -> /Users/munareto/Documents/codes/comissao/logs/auto_macro_parallel_2026-03-09_12-12-35/ESCRIVAO.log
+[run] iniciando AGENTE -> /Users/munareto/Documents/codes/comissao/logs/auto_macro_parallel_2026-03-09_12-12-35/AGENTE.log
+[run] iniciando DELEGADO -> /Users/munareto/Documents/codes/comissao/logs/auto_macro_parallel_2026-03-09_12-12-35/DELEGADO.log
+[run] iniciando PAPILOSCOPISTA -> /Users/munareto/Documents/codes/comissao/logs/auto_macro_parallel_2026-03-09_12-12-35/PAPILOSCOPISTA.log
+[run] iniciando ESCRIVA -> /Users/munareto/Documents/codes/comissao/logs/auto_macro_parallel_2026-03-09_12-12-35/ESCRIVA.log
+[retry] tentando novamente cargos com falha (x1)...
+[retry] PERITO_CRIMINAL tentativa 1 -> /Users/munareto/Documents/codes/comissao/logs/auto_macro_parallel_2026-03-09_12-12-35/PERITO_CRIMINAL.retry1.log
+[retry] ESCRIVAO tentativa 1 -> /Users/munareto/Documents/codes/comissao/logs/auto_macro_parallel_2026-03-09_12-12-35/ESCRIVAO.retry1.log
+[retry] AGENTE tentativa 1 -> /Users/munareto/Documents/codes/comissao/logs/auto_macro_parallel_2026-03-09_12-12-35/AGENTE.retry1.log
+[retry] DELEGADO tentativa 1 -> /Users/munareto/Documents/codes/comissao/logs/auto_macro_parallel_2026-03-09_12-12-35/DELEGADO.retry1.log
+[retry] PAPILOSCOPISTA tentativa 1 -> /Users/munareto/Documents/codes/comissao/logs/auto_macro_parallel_2026-03-09_12-12-35/PAPILOSCOPISTA.retry1.log
+[retry] ESCRIVA tentativa 1 -> /Users/munareto/Documents/codes/comissao/logs/auto_macro_parallel_2026-03-09_12-12-35/ESCRIVA.retry1.log
+[resumo] links gerados:
+  - PERITO_CRIMINAL: (sem arquivo)
+  - ESCRIVAO: (sem arquivo)
+  - AGENTE: (sem arquivo)
+  - DELEGADO: (sem arquivo)
+  - PAPILOSCOPISTA: (sem arquivo)
+  - ESCRIVA: (sem arquivo)
+[skip] sync de /api/approved desativado (SYNC_APPROVED_TO_PROD=false)
+[Mon Mar  9 12:12:39 -03 2026] fim

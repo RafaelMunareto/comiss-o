@@ -1,0 +1,39 @@
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 62494
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 62494.
+Usando período: 01-01-2026 até 09-03-2026 (env override se definido)
+
+🔎 Processando cargo: DELEGADO
+URL: https://in.gov.br/consulta/-/buscar/dou?q=%22DELEGADO+DE+POLICIA+FEDERAL%22&s=todos&exactDate=personalizado&sortType=0&publishFrom=01-01-2026&publishTo=09-03-2026
+Página ativa inicial: 1 | Total de páginas: 15
+
+🧿 Processando página 1/15...
+- 20 links encontrados nesta página
+
+🧿 Processando página 2/15...
+- 20 links encontrados nesta página
+
+🧿 Processando página 3/15...
+- 20 links encontrados nesta página
+
+🧿 Processando página 4/15...
+- 20 links encontrados nesta página
+✅ Link salvo (DELEGADO): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-657-de-23-de-fevereiro-de-2026-689020355
+✅ Link salvo (DELEGADO): https://www.in.gov.br/web/dou/-/portaria-de-pessoal-n-36-de-23-de-fevereiro-de-2026-688733278
+✅ Link salvo (DELEGADO): https://www.in.gov.br/web/dou/-/portaria-de-pessoal-n-35-de-23-de-fevereiro-de-2026-688729330
+[1773071827.587][SEVERE]: Unable to receive message from renderer
+⚠️ Erro ao processar link https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-658-de-23-de-fevereiro-de-2026-688715191: invalid session id: session deleted as the browser has closed the connection
+from disconnected: Unable to receive message from renderer
+  (Session info: chrome=145.0.7632.160)
+⚠️ Erro ao processar link https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-681-de-23-de-fevereiro-de-2026-688705488: invalid session id
+⚠️ Erro ao processar link https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-699-de-23-de-fevereiro-de-2026-688702389: invalid session id
+
+🧿 Processando página 5/15...
+Unhandled exception. OpenQA.Selenium.WebDriverException: invalid session id
+   at OpenQA.Selenium.WebDriver.UnpackAndThrowOnError(Response errorResponse, String commandToExecute)
+   at OpenQA.Selenium.WebDriver.ExecuteAsync(String driverCommandToExecute, Dictionary`2 parameters)
+   at OpenQA.Selenium.WebDriver.FindElements(By by)
+   at Program.GetResultadosHrefs(IWebDriver driver, String baseUrl) in /private/tmp/macro_dou_proj/Program.cs:line 377
+   at Program.Main() in /private/tmp/macro_dou_proj/Program.cs:line 180
+./scripts/auto_macro_parallel.sh: line 55: 43465 Abort trap: 6           dotnet "$DLL"

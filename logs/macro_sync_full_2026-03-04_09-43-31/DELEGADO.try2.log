@@ -1,0 +1,62 @@
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 60555
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 60555.
+Usando período: 01-01-2026 até 04-03-2026 (env override se definido)
+
+🔎 Processando cargo: DELEGADO
+URL: https://in.gov.br/consulta/-/buscar/dou?q=%22DELEGADO+DE+POLICIA+FEDERAL%22&s=todos&exactDate=personalizado&sortType=0&publishFrom=01-01-2026&publishTo=04-03-2026
+Página ativa inicial: 1 | Total de páginas: 14
+
+🧿 Processando página 1/14...
+- 20 links encontrados nesta página
+⚠️ Erro ao processar link https://in.gov.br/web/dou/-/portaria-dgp/pf-n-776-de-2-de-marco-de-2026-690285366: The HTTP request to the remote WebDriver server for URL http://localhost:60555/session/3b78acb1929564943432b87d1c131c18/back timed out after 60 seconds.
+⚠️ Erro ao processar link https://in.gov.br/web/dou/-/portaria-dgp/pf-n-787-de-2-de-marco-de-2026-690277075: The HTTP request to the remote WebDriver server for URL http://localhost:60555/session/3b78acb1929564943432b87d1c131c18/url timed out after 60 seconds.
+[1772632334.484][SEVERE]: Timed out receiving message from renderer: 299.996
+[1772632334.495][SEVERE]: Timed out receiving message from renderer: 299.996
+⚠️ Erro ao processar link https://in.gov.br/web/dou/-/portaria-dgp/pf-n-799-de-3-de-marco-de-2026-690275102: The HTTP request to the remote WebDriver server for URL http://localhost:60555/session/3b78acb1929564943432b87d1c131c18/url timed out after 60 seconds.
+
+🧿 Processando página 2/14...
+- 20 links encontrados nesta página
+
+🧿 Processando página 3/14...
+- 20 links encontrados nesta página
+✅ Link salvo (DELEGADO): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-657-de-23-de-fevereiro-de-2026-689020355
+✅ Link salvo (DELEGADO): https://www.in.gov.br/web/dou/-/portaria-de-pessoal-n-36-de-23-de-fevereiro-de-2026-688733278
+✅ Link salvo (DELEGADO): https://www.in.gov.br/web/dou/-/portaria-de-pessoal-n-35-de-23-de-fevereiro-de-2026-688729330
+✅ Link salvo (DELEGADO): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-658-de-23-de-fevereiro-de-2026-688715191
+
+🧿 Processando página 4/14...
+- 20 links encontrados nesta página
+✅ Link salvo (DELEGADO): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-516-de-10-de-fevereiro-de-2026-687478741
+✅ Link salvo (DELEGADO): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-514-de-10-de-fevereiro-de-2026-687474394
+
+🧿 Processando página 5/14...
+- 20 links encontrados nesta página
+[1772632738.326][SEVERE]: Unable to receive message from renderer
+⚠️ Erro ao processar link https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-531-de-10-de-fevereiro-de-2026-687086629: invalid session id: session deleted as the browser has closed the connection
+from disconnected: Unable to receive message from renderer
+  (Session info: chrome=145.0.7632.117)
+⚠️ Erro ao processar link https://www.in.gov.br/web/dou/-/despachos-de-12-de-fevereiro-de-2026-687084552: invalid session id
+⚠️ Erro ao processar link https://www.in.gov.br/web/dou/-/extrato-de-contrato-n-49/2026-uasg-200340-n-processo-08204.003058/2025-97-687007632: invalid session id
+⚠️ Erro ao processar link https://www.in.gov.br/web/dou/-/despachos-de-10-de-fevereiro-de-2026-686883862: invalid session id
+⚠️ Erro ao processar link https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-543-de-10-de-fevereiro-de-2026-686880771: invalid session id
+⚠️ Erro ao processar link https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-551-de-10-de-fevereiro-de-2026-686880692: invalid session id
+⚠️ Erro ao processar link https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-540-de-10-de-fevereiro-de-2026-686861988: invalid session id
+⚠️ Erro ao processar link https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-554-de-10-de-fevereiro-de-2026-686857966: invalid session id
+⚠️ Erro ao processar link https://www.in.gov.br/web/dou/-/portaria-dg/pf-n-99-de-6-de-fevereiro-de-2026-686851653: invalid session id
+⚠️ Erro ao processar link https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-548-de-10-de-fevereiro-de-2026-686844465: invalid session id
+⚠️ Erro ao processar link https://www.in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-98-de-22-de-janeiro-de-2026-686833442: invalid session id
+⚠️ Erro ao processar link https://www.in.gov.br/web/dou/-/edital-n-22-pf-policial-de-10-de-fevereiro-de-2026-686685578: invalid session id
+⚠️ Erro ao processar link https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-484-de-9-de-fevereiro-de-2026-686608227: invalid session id
+⚠️ Erro ao processar link https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-494-de-9-de-fevereiro-de-2026-686608148: invalid session id
+⚠️ Erro ao processar link https://www.in.gov.br/web/dou/-/portaria-dg/pf-n-96-de-6-de-fevereiro-de-2026-686603493: invalid session id
+⚠️ Erro ao processar link https://www.in.gov.br/web/dou/-/portaria-dg/pf-n-98-de-6-de-fevereiro-de-2026-686599410: invalid session id
+
+🧿 Processando página 6/14...
+Unhandled exception. OpenQA.Selenium.WebDriverException: invalid session id
+   at OpenQA.Selenium.WebDriver.UnpackAndThrowOnError(Response errorResponse, String commandToExecute)
+   at OpenQA.Selenium.WebDriver.ExecuteAsync(String driverCommandToExecute, Dictionary`2 parameters)
+   at OpenQA.Selenium.WebDriver.FindElements(By by)
+   at Program.GetResultadosHrefs(IWebDriver driver, String baseUrl) in /private/tmp/macro_dou_proj/Program.cs:line 375
+   at Program.Main() in /private/tmp/macro_dou_proj/Program.cs:line 178

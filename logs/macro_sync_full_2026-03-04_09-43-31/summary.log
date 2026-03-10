@@ -1,0 +1,16 @@
+[start] Wed Mar  4 09:43:31 -03 2026 START_DATE=01-01-2026 END_DATE=04-03-2026
+[run] PERITO_CRIMINAL tentativa 1
+[ok] PERITO_CRIMINAL tentativa 1 links=6
+[run] ESCRIVAO tentativa 1
+[ok] ESCRIVAO tentativa 1 links=8
+[run] ESCRIVA tentativa 1
+[ok] ESCRIVA tentativa 1 links=2
+[run] AGENTE tentativa 1
+[fail] AGENTE tentativa 1
+[run] AGENTE tentativa 2
+[ok] AGENTE tentativa 2 links=40
+[run] DELEGADO tentativa 1
+[fail] DELEGADO tentativa 1
+[run] DELEGADO tentativa 2
+[fail] DELEGADO tentativa 2
+[run] DELEGADO tentativa 3

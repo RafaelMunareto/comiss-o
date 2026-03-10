@@ -81,7 +81,9 @@ class Program
         var options = new ChromeOptions();
         options.AddArgument("--start-maximized");
 
-        using var driver = new ChromeDriver(options);
+        // Consultas longas no in.gov.br podem exceder 60s; aumenta timeout do comando WebDriver.
+        using var driver = new ChromeDriver(ChromeDriverService.CreateDefaultService(), options, TimeSpan.FromMinutes(4));
+        driver.Manage().Timeouts().PageLoad = TimeSpan.FromMinutes(4);
         var wait = new WebDriverWait(driver, TimeSpan.FromSeconds(30));
         var shortWait = new WebDriverWait(driver, TimeSpan.FromSeconds(10));
 

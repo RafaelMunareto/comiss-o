@@ -1,0 +1,3 @@
+[start] Wed Mar  4 09:35:14 -03 2026 START_DATE=03-03-2026 END_DATE=04-03-2026
+MSBUILD : error MSB1003: Especifique um arquivo de solução ou de projeto. O diretório de trabalho atual não contém um arquivo de solução ou de projeto.
+[end] Wed Mar  4 09:35:15 -03 2026

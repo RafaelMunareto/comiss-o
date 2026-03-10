@@ -1,0 +1,30 @@
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 60613
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 60613.
+Usando período: 01-01-2026 até 09-03-2026 (env override se definido)
+
+🔎 Processando cargo: AGENTE
+URL: https://in.gov.br/consulta/-/buscar/dou?q=%22AGENTE+DE+POLICIA+FEDERAL%22&s=todos&exactDate=personalizado&sortType=0&publishFrom=01-01-2026&publishTo=09-03-2026
+Página ativa inicial: 1 | Total de páginas: 14
+
+🧿 Processando página 1/14...
+- 20 links encontrados nesta página
+
+🧿 Processando página 2/14...
+- 20 links encontrados nesta página
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-758-de-27-de-fevereiro-de-2026-690277154
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-766-de-2-de-marco-de-2026-690256428
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-738-de-26-de-fevereiro-de-2026-689972746
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-768-de-2-de-marco-de-2026-689954587
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-739-de-26-de-fevereiro-de-2026-689937462
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-751-de-27-de-fevereiro-de-2026-689935476
+
+🧿 Processando página 3/14...
+- 20 links encontrados nesta página
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-595-de-18-de-fevereiro-de-2026-689677379
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-644-de-23-de-fevereiro-de-2026-688737698
+
+🧿 Processando página 4/14...
+- 20 links encontrados nesta página
+⚠️ Erro ao processar link https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-697-de-23-de-fevereiro-de-2026-688712279: The HTTP request to the remote WebDriver server for URL http://localhost:60613/session/50241f6f6cd93e57ce85ece94e8a9b05/url timed out after 60 seconds.

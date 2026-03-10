@@ -1,0 +1,14 @@
+  Determining projects to restore...
+/tmp/macro_dou_proj/MacroDouTmp.csproj : warning NU1603: MacroDouTmp depends on Selenium.WebDriver.ChromeDriver (>= 145.0.7632) but Selenium.WebDriver.ChromeDriver 145.0.7632 was not found. Selenium.WebDriver.ChromeDriver 145.0.7632.4600 was resolved instead.
+  All projects are up-to-date for restore.
+/tmp/macro_dou_proj/MacroDouTmp.csproj : warning NU1603: MacroDouTmp depends on Selenium.WebDriver.ChromeDriver (>= 145.0.7632) but Selenium.WebDriver.ChromeDriver 145.0.7632 was not found. Selenium.WebDriver.ChromeDriver 145.0.7632.4600 was resolved instead.
+  MacroDouTmp -> /tmp/macro_dou_proj/bin/Debug/net9.0/MacroDouTmp.dll
+
+Compilação com êxito.
+
+/tmp/macro_dou_proj/MacroDouTmp.csproj : warning NU1603: MacroDouTmp depends on Selenium.WebDriver.ChromeDriver (>= 145.0.7632) but Selenium.WebDriver.ChromeDriver 145.0.7632 was not found. Selenium.WebDriver.ChromeDriver 145.0.7632.4600 was resolved instead.
+/tmp/macro_dou_proj/MacroDouTmp.csproj : warning NU1603: MacroDouTmp depends on Selenium.WebDriver.ChromeDriver (>= 145.0.7632) but Selenium.WebDriver.ChromeDriver 145.0.7632 was not found. Selenium.WebDriver.ChromeDriver 145.0.7632.4600 was resolved instead.
+    2 Aviso(s)
+    0 Erro(s)
+
+Tempo Decorrido 00:00:01.77

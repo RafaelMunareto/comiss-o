@@ -401,7 +401,8 @@ const getRankPCD = (cand: any): number | null =>
 const fillMissingWithAmpla = (
   selecionados: Candidate[],
   poolBase: Candidate[],
-  vagasNecessarias: number
+  vagasNecessarias: number,
+  chamadasAntesAtual: number = 0
 ): Candidate[] => {
   const out = [...(selecionados || [])];
 
@@ -452,6 +453,35 @@ const fillMissingWithAmpla = (
       __slot: 'AMPLA',
       __slotCompensacaoOrigem: 'AMPLA',
     } as Candidate);
+  }
+
+  if (out.length < vagasNecessarias) {
+    const missing = vagasNecessarias - out.length;
+    const remainingIds = new Set<number>(
+      out.map((c: any) => Number((c as any)?.id)).filter((id) => Number.isFinite(id))
+    );
+    const remainingPool = (poolBase || []).filter((c: any) => {
+      const id = Number((c as any)?.id);
+      return Number.isFinite(id) && !remainingIds.has(id);
+    });
+
+    if (missing > 0 && remainingPool.length > 0) {
+      const complemento = orderByAlternancia(
+        remainingPool,
+        missing,
+        Math.max(0, chamadasAntesAtual) + out.length
+      ).slice(0, missing);
+
+      complemento.forEach((cand: any) => {
+        const id = Number(cand?.id);
+        if (!Number.isFinite(id) || remainingIds.has(id)) return;
+        remainingIds.add(id);
+        out.push({
+          ...(cand as any),
+          __slotCompensacaoOrigem: (cand as any).__slotCompensacaoOrigem ?? getSlotLabel(cand),
+        } as Candidate);
+      });
+    }
   }
 
   return out.slice(0, vagasNecessarias);
@@ -750,23 +780,31 @@ class AlternatingCaller {
     let slot: 'AMPLA' | 'PPP' | 'PCD' = 'AMPLA';
 
     if (isSlotPPP(pos)) {
-      // Slot PPP: tenta PPP; se não tiver, pode cair para AMPLA (ok)
+      // Slot PPP: tenta PPP; se esgotar, usa AMPLA e, por último, PCD
+      // para não interromper a chamada com candidato ainda disponível.
       cand = pickPPP();
       if (cand) slot = 'PPP';
       if (!cand) {
         cand = pickAmpla();
         if (cand) slot = 'AMPLA';
       }
-      // não usa PCD como tapa-buraco aqui (mantém regra limpa)
+      if (!cand) {
+        cand = pickPCD();
+        if (cand) slot = 'PCD';
+      }
     } else if (isSlotPCD(pos)) {
-      // Slot PCD: tenta PCD; se não tiver, pode cair para AMPLA (ok)
+      // Slot PCD: tenta PCD; se esgotar, usa AMPLA e, por último, PPP
+      // para não interromper a chamada com candidato ainda disponível.
       cand = pickPCD();
       if (cand) slot = 'PCD';
       if (!cand) {
         cand = pickAmpla();
         if (cand) slot = 'AMPLA';
       }
-      // não usa PPP como tapa-buraco aqui
+      if (!cand) {
+        cand = pickPPP();
+        if (cand) slot = 'PPP';
+      }
     } else {
       // ✅ Slot AMPLA: SOMENTE AMPLA. Nunca PPP/PCD.
       cand = pickAmpla();
@@ -1298,8 +1336,14 @@ let selecionados = orderByAlternancia(
   chamadasAnterioresCargo
 ).slice(0, vagasNecessarias);
 
-// completa com AMPLA (rk_ac 51, 52, etc) se vier curto
-selecionados = fillMissingWithAmpla(selecionados, poolBase, vagasNecessarias);
+// completa com o restante do pool mantendo a alternância; se ainda couber,
+// a ampla segue prioritária antes de cair para a outra cota disponível.
+selecionados = fillMissingWithAmpla(
+  selecionados,
+  poolBase,
+  vagasNecessarias,
+  chamadasAnterioresCargo
+);
 
 // slot origem sempre o slot chamado
 selecionados = selecionados.map((cand: any) => ({
@@ -1316,7 +1360,12 @@ if (config.id === 2) {
   ).slice(0, vagasNecessarias);
 
   // ⚠️ pode ter reduzido -> completa de novo
-  selecionados = fillMissingWithAmpla(selecionados, poolBase, vagasNecessarias);
+  selecionados = fillMissingWithAmpla(
+    selecionados,
+    poolBase,
+    vagasNecessarias,
+    chamadasAnterioresCargo
+  );
 
   selecionados = selecionados.map((cand: any) => ({
     ...(cand as any),
@@ -1337,7 +1386,12 @@ if (config.id >= 3) {
   ).slice(0, vagasNecessarias);
 
   // ⚠️ compensação pode dedupar/substituir e encurtar -> completa de novo
-  selecionados = fillMissingWithAmpla(selecionados, poolBase, vagasNecessarias);
+  selecionados = fillMissingWithAmpla(
+    selecionados,
+    poolBase,
+    vagasNecessarias,
+    chamadasAnterioresCargo
+  );
 
   selecionados = selecionados.map((cand: any) => ({
     ...(cand as any),
@@ -1348,8 +1402,14 @@ if (config.id >= 3) {
 // 4) normaliza dentro de cada slot por ranking correto
 selecionados = normalizeSelectionBySlotRanking(selecionados);
 
-// ✅ última garantia: se normalização / dedupe interno reduzir, completa com AMPLA
-selecionados = fillMissingWithAmpla(selecionados, poolBase, vagasNecessarias);
+// ✅ última garantia: se normalização / dedupe interno reduzir,
+// completa com o restante do pool respeitando a alternância.
+selecionados = fillMissingWithAmpla(
+  selecionados,
+  poolBase,
+  vagasNecessarias,
+  chamadasAnterioresCargo
+);
       // 5) registra usados e atualiza acumulados
       selecionados.forEach((c) => {
         candidatosUsados.add(c.id);

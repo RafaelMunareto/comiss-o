@@ -1,0 +1,98 @@
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 61815
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 61815.
+Usando período: 01-01-2026 até 10-03-2026 (env override se definido)
+
+🔎 Processando cargo: AGENTE
+URL: https://in.gov.br/consulta/-/buscar/dou?q=%22AGENTE+DE+POLICIA+FEDERAL%22&s=todos&exactDate=personalizado&sortType=0&publishFrom=01-01-2026&publishTo=10-03-2026
+Página ativa inicial: 1 | Total de páginas: 14
+
+🧿 Processando página 1/14...
+- 20 links encontrados nesta página
+✅ Link salvo (AGENTE): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-743-de-26-de-fevereiro-de-2026-691504877
+
+🧿 Processando página 2/14...
+- 20 links encontrados nesta página
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-758-de-27-de-fevereiro-de-2026-690277154
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-766-de-2-de-marco-de-2026-690256428
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-738-de-26-de-fevereiro-de-2026-689972746
+
+🧿 Processando página 3/14...
+- 20 links encontrados nesta página
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-768-de-2-de-marco-de-2026-689954587
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-739-de-26-de-fevereiro-de-2026-689937462
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-751-de-27-de-fevereiro-de-2026-689935476
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-595-de-18-de-fevereiro-de-2026-689677379
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-644-de-23-de-fevereiro-de-2026-688737698
+
+🧿 Processando página 4/14...
+- 20 links encontrados nesta página
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-620-de-20-de-fevereiro-de-2026-688191728
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-590-de-18-de-fevereiro-de-2026-688184857
+
+🧿 Processando página 5/14...
+- 20 links encontrados nesta página
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-de-pessoal-n-19-de-12-de-fevereiro-de-2026-687483246
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-de-pessoal-n-14-de-12-de-fevereiro-de-2026-687478899
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-518-de-10-de-fevereiro-de-2026-687453910
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-517-de-10-de-fevereiro-de-2026-687429860
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-472-de-6-de-fevereiro-de-2026-687415452
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-478-de-6-de-fevereiro-de-2026-686851732
+
+🧿 Processando página 6/14...
+- 20 links encontrados nesta página
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-451-de-4-de-fevereiro-de-2026-686045738
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-450-de-4-de-fevereiro-de-2026-686031807
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-367-de-4-de-fevereiro-de-2026-686020995
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-476-de-6-de-fevereiro-de-2026-686013621
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-369-de-4-de-fevereiro-de-2026-685995549
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-355-de-2-de-fevereiro-de-2026-685750213
+
+🧿 Processando página 7/14...
+- 20 links encontrados nesta página
+
+🧿 Processando página 8/14...
+- 20 links encontrados nesta página
+
+🧿 Processando página 9/14...
+- 20 links encontrados nesta página
+
+🧿 Processando página 10/14...
+- 20 links encontrados nesta página
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-240-de-26-de-janeiro-de-2026-683647576
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-159-de-16-de-janeiro-de-2026-683106560
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-179-de-19-de-janeiro-de-2026-683093805
+
+🧿 Processando página 11/14...
+- 20 links encontrados nesta página
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-181-de-19-de-janeiro-de-2026-682815549
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-152-de-15-de-janeiro-de-2026-682044434
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-131-de-14-de-janeiro-de-2026-681788874
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-140-de-14-de-janeiro-de-2026-681603698
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-112-de-13-de-janeiro-de-2026-681227910
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-113-de-13-de-janeiro-de-2026-681217750
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-75-de-12-de-janeiro-de-2026-681215443
+
+🧿 Processando página 12/14...
+- 20 links encontrados nesta página
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-107-de-13-de-janeiro-de-2026-681206849
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-108-de-13-de-janeiro-de-2026-681188461
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-110-de-13-de-janeiro-de-2026-681186151
+
+🧿 Processando página 13/14...
+- 20 links encontrados nesta página
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-5.729-de-29-de-dezembro-de-2025-680701908
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-40-de-7-de-janeiro-de-2026-680181664
+
+🧿 Processando página 14/14...
+- 11 links encontrados nesta página
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-39-de-7-de-janeiro-de-2026-680145123
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-5.662-de-24-de-dezembro-de-2025-679875019
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-5.704-de-29-de-dezembro-de-2025-679175150
+
+✅ Finalizado para AGENTE
+🔗 Total de links válidos: 41
+📄 Arquivo salvo em: /Users/munareto/Documents/codes/comissao/scripts/links_AGENTE.txt
+
+🎯 Todos os cargos processados com sucesso.

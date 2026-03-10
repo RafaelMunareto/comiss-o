@@ -1,0 +1,26 @@
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 61627
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 61627.
+Usando período: 01-01-2026 até 04-03-2026 (env override se definido)
+
+🔎 Processando cargo: PAPILOSCOPISTA
+URL: https://in.gov.br/consulta/-/buscar/dou?q=%22PAPILOSCOPISTA+POLICIAL+FEDERAL%22&s=todos&exactDate=personalizado&sortType=0&publishFrom=01-01-2026&publishTo=04-03-2026
+Página ativa inicial: 1 | Total de páginas: 2
+
+🧿 Processando página 1/2...
+- 20 links encontrados nesta página
+✅ Link salvo (PAPILOSCOPISTA): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-591-de-18-de-fevereiro-de-2026-688988345
+✅ Link salvo (PAPILOSCOPISTA): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-592-de-18-de-fevereiro-de-2026-688712200
+✅ Link salvo (PAPILOSCOPISTA): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-528-de-10-de-fevereiro-de-2026-687474315
+✅ Link salvo (PAPILOSCOPISTA): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-529-de-10-de-fevereiro-de-2026-687448044
+⚠️ Erro ao processar link https://in.gov.br/web/dou/-/portaria-dgp-n-378-de-4-de-fevereiro-de-2026-685752500: The HTTP request to the remote WebDriver server for URL http://localhost:61627/session/56ceb9d5d0270189d37316b802d91939/back timed out after 60 seconds.
+
+🧿 Processando página 2/2...
+- 0 links encontrados nesta página
+
+✅ Finalizado para PAPILOSCOPISTA
+🔗 Total de links válidos: 4
+📄 Arquivo salvo em: /Users/munareto/Documents/codes/comissao/scripts/links_PAPILOSCOPISTA.txt
+
+🎯 Todos os cargos processados com sucesso.
