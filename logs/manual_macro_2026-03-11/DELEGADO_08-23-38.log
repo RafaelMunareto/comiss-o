@@ -1,0 +1,36 @@
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 53325
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 53325.
+Usando período: 01-01-2026 até 11-03-2026 (env override se definido)
+
+🔎 Processando cargo: DELEGADO
+URL: https://in.gov.br/consulta/-/buscar/dou?q=%22DELEGADO+DE+POLICIA+FEDERAL%22&s=todos&exactDate=personalizado&sortType=0&publishFrom=01-01-2026&publishTo=11-03-2026
+Página ativa inicial: 1 | Total de páginas: 16
+
+🧿 Processando página 1/16...
+- 20 links encontrados nesta página
+✅ Link salvo (DELEGADO): https://in.gov.br/web/dou/-/extrato-de-rescisao-do-contrato-n-19/2024-uasg-200360-691945513
+⚠️ Erro ao processar link https://in.gov.br/web/dou/-/portaria-dgp/pf-n-887-de-10-de-marco-de-2026-691841887: invalid session id: session deleted as the browser has closed the connection
+from disconnected: unable to send message to renderer
+  (Session info: chrome=145.0.7632.162)
+⚠️ Erro ao processar link https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-255-de-4-de-marco-de-2026-691830645: invalid session id
+⚠️ Erro ao processar link https://in.gov.br/web/dou/-/portaria-dgp/pf-n-858-de-9-de-marco-de-2026-691824045: invalid session id
+⚠️ Erro ao processar link https://in.gov.br/web/dou/-/portaria-dgp/pf-n-886-de-10-de-marco-de-2026-691817232: invalid session id
+⚠️ Erro ao processar link https://in.gov.br/web/dou/-/despacho-de-9-de-marco-de-2026-691815218: invalid session id
+⚠️ Erro ao processar link https://in.gov.br/web/dou/-/portaria-dgp/pf-n-888-de-10-de-marco-de-2026-691815144: invalid session id
+⚠️ Erro ao processar link https://in.gov.br/web/dou/-/portaria-dgp/pf-n-857-de-6-de-marco-de-2026-691813597: invalid session id
+⚠️ Erro ao processar link https://in.gov.br/web/dou/-/portaria-dgp-n-877-de-9-de-marco-de-2026-691813569: invalid session id
+⚠️ Erro ao processar link https://in.gov.br/web/dou/-/portaria-dg/pf-n-134-de-2-de-marco-de-2026-691547262: invalid session id
+⚠️ Erro ao processar link https://in.gov.br/web/dou/-/portaria-dgp/pf-n-836-de-5-de-marco-de-2026-691530314: invalid session id
+⚠️ Erro ao processar link https://in.gov.br/web/dou/-/portaria-dg/pf-n-149-de-6-de-marco-de-2026-691529922: invalid session id
+⚠️ Erro ao processar link https://in.gov.br/web/dou/-/portaria-dgp/pf-n-823-de-5-de-marco-de-2026-691522118: invalid session id
+⚠️ Erro ao processar link https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-265-de-6-de-marco-de-2026-691521026: invalid session id
+⚠️ Erro ao processar link https://in.gov.br/web/dou/-/portaria-dg/pf-n-155-de-6-de-marco-de-2026-691516061: invalid session id
+⚠️ Erro ao processar link https://in.gov.br/web/dou/-/portaria-dg/pf-n-148-de-5-de-marco-de-2026-691516043: invalid session id
+⚠️ Erro ao processar link https://in.gov.br/web/dou/-/despacho-de-4-de-marco-de-2026-691511880: invalid session id
+⚠️ Erro ao processar link https://in.gov.br/web/dou/-/portaria-dgp/pf-n-835-de-5-de-marco-de-2026-691234829: invalid session id
+⚠️ Erro ao processar link https://in.gov.br/web/dou/-/portaria-dgp/pf-n-841-de-5-de-marco-de-2026-691225586: invalid session id
+⚠️ Erro ao processar link https://in.gov.br/web/dou/-/portaria-dg/pf-n-130-de-26-de-fevereiro-de-2026-691215873: invalid session id
+
+🧿 Processando página 2/16...

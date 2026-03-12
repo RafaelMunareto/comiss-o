@@ -1,0 +1,156 @@
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 58566
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 58566.
+Usando período: 01-01-2026 até 11-03-2026 (env override se definido)
+
+🔎 Processando cargo: PERITO_CRIMINAL
+URL: https://in.gov.br/consulta/-/buscar/dou?q=%22CRIMINAL+FEDERAL%22&s=todos&exactDate=personalizado&sortType=0&publishFrom=01-01-2026&publishTo=11-03-2026
+Página ativa inicial: 1 | Total de páginas: 4
+
+🧿 Processando página 1/4...
+- 20 links encontrados nesta página
+  • Link 1/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-853-de-6-de-marco-de-2026-691820778
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-853-de-6-de-marco-de-2026-691820778
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 58735
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 58735.
+✅ Link salvo (PERITO_CRIMINAL): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-853-de-6-de-marco-de-2026-691820778
+  • Link 2/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-151-de-6-de-marco-de-2026-691504956
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-151-de-6-de-marco-de-2026-691504956
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 58928
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 58928.
+  • Link 3/20: https://in.gov.br/web/dou/-/edital-n-25-pf-policial-de-5-de-marco-de-2026-691093201
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/edital-n-25-pf-policial-de-5-de-marco-de-2026-691093201
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 59157
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 59157.
+  • Link 4/20: https://in.gov.br/web/dou/-/despachos-de-3-de-marco-de-2026-690554138
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/despachos-de-3-de-marco-de-2026-690554138
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 59301
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 59301.
+  • Link 5/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-792-de-3-de-marco-de-2026-690281497
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-792-de-3-de-marco-de-2026-690281497
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 59463
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 59463.
+  • Link 6/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-796-de-3-de-marco-de-2026-690237815
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-796-de-3-de-marco-de-2026-690237815
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 59649
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 59649.
+  • Link 7/20: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-239-de-2-de-marco-de-2026-690229423
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-239-de-2-de-marco-de-2026-690229423
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 59826
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 59826.
+  • Link 8/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-744-de-26-de-fevereiro-de-2026-689946296
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-744-de-26-de-fevereiro-de-2026-689946296
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 59961
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 59961.
+✅ Link salvo (PERITO_CRIMINAL): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-744-de-26-de-fevereiro-de-2026-689946296
+  • Link 9/20: https://in.gov.br/web/dou/-/despacho-de-27-de-fevereiro-de-2026-689932539
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/despacho-de-27-de-fevereiro-de-2026-689932539
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 60286
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 60286.
+  • Link 10/20: https://in.gov.br/web/dou/-/despachos-de-2-de-marco-de-2026-689902753
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/despachos-de-2-de-marco-de-2026-689902753
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 60562
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 60562.
+  • Link 11/20: https://in.gov.br/web/dou/-/edital-n-24-pf-policial-de-27-de-fevereiro-de-2026-689896456
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/edital-n-24-pf-policial-de-27-de-fevereiro-de-2026-689896456
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 60827
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 60827.
+[1773235614.555][SEVERE]: Unable to receive message from renderer
+  ◦ Sem conteúdo após fallback: https://in.gov.br/web/dou/-/edital-n-24-pf-policial-de-27-de-fevereiro-de-2026-689896456
+  • Link 12/20: https://in.gov.br/web/dou/-/edital-n-2-de-26-de-fevereiro-de-2026-689783515
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/edital-n-2-de-26-de-fevereiro-de-2026-689783515
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 60966
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 60966.
+  • Link 13/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-118-de-24-de-fevereiro-de-2026-689657386
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-118-de-24-de-fevereiro-de-2026-689657386
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 61266
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 61266.
+  • Link 14/20: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-171-de-10-de-fevereiro-de-2026-689647463
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-171-de-10-de-fevereiro-de-2026-689647463
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 61480
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 61480.
+  • Link 15/20: https://in.gov.br/web/dou/-/portaria-gm/mgi-n-1.585-de-27-de-fevereiro-de-2026-689628368
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-gm/mgi-n-1.585-de-27-de-fevereiro-de-2026-689628368
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 61535
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 61535.
+  • Link 16/20: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-106-de-26-de-janeiro-de-2026-689600054
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-106-de-26-de-janeiro-de-2026-689600054
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 61615
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 61615.
+  ◦ Sem conteúdo após fallback: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-106-de-26-de-janeiro-de-2026-689600054
+  • Link 17/20: https://in.gov.br/web/dou/-/despacho-n-51-de-20-de-fevereiro-de-2026-688987137
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/despacho-n-51-de-20-de-fevereiro-de-2026-688987137
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 61651
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 61651.
+  ◦ Sem conteúdo após fallback: https://in.gov.br/web/dou/-/despacho-n-51-de-20-de-fevereiro-de-2026-688987137
+  • Link 18/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-683-de-23-de-fevereiro-de-2026-688703414
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-683-de-23-de-fevereiro-de-2026-688703414
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 61684
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 61684.
+  ◦ Sem conteúdo após fallback: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-683-de-23-de-fevereiro-de-2026-688703414
+  • Link 19/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-453-de-4-de-fevereiro-de-2026-688450688
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-453-de-4-de-fevereiro-de-2026-688450688
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 61721
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 61721.
+  ◦ Sem conteúdo após fallback: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-453-de-4-de-fevereiro-de-2026-688450688
+  • Link 20/20: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-176-de-10-de-fevereiro-de-2026-688168822
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-176-de-10-de-fevereiro-de-2026-688168822
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 61772
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 61772.
+[1773235830.833][SEVERE]: Timed out receiving message from renderer: 25.000
+[1773235830.834][SEVERE]: Timed out receiving message from renderer: 25.000
+  ◦ Sem conteúdo após fallback: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-176-de-10-de-fevereiro-de-2026-688168822
+
+🧿 Processando página 2/4...
+Unhandled exception. OpenQA.Selenium.WebDriverException: invalid session id
+   at OpenQA.Selenium.WebDriver.UnpackAndThrowOnError(Response errorResponse, String commandToExecute)
+   at OpenQA.Selenium.WebDriver.ExecuteAsync(String driverCommandToExecute, Dictionary`2 parameters)
+   at OpenQA.Selenium.WebDriver.Execute(String driverCommandToExecute, Dictionary`2 parameters)
+   at OpenQA.Selenium.WebDriver.FindElements(String mechanism, String value)
+   at OpenQA.Selenium.By.<.ctor>b__6_1(ISearchContext context)
+   at OpenQA.Selenium.By.FindElements(ISearchContext context)
+   at OpenQA.Selenium.WebDriver.FindElements(By by)
+   at Program.GetResultadosHrefs(IWebDriver driver, String baseUrl) in /private/tmp/macro_dou_proj/Program.cs:line 373
+   at Program.Main() in /private/tmp/macro_dou_proj/Program.cs:line 182
+./scripts/auto_macro_parallel.sh: line 55: 38940 Abort trap: 6           dotnet "$DLL"

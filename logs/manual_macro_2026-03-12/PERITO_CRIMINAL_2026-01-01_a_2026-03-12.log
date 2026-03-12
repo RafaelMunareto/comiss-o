@@ -1,0 +1,114 @@
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 49552
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 49552.
+Usando período: 01-01-2026 até 12-03-2026 (env override se definido)
+
+🔎 Processando cargo: PERITO_CRIMINAL
+URL: https://in.gov.br/consulta/-/buscar/dou?q=%22CRIMINAL+FEDERAL%22&s=todos&exactDate=personalizado&sortType=0&publishFrom=01-01-2026&publishTo=12-03-2026
+Página ativa inicial: 1 | Total de páginas: 4
+
+🧿 Processando página 1/4...
+- 20 links encontrados nesta página
+  • Link 1/20: https://in.gov.br/web/dou/-/despacho-de-11-de-marco-de-2026-692160128
+  • Link 2/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-899-de-11-de-marco-de-2026-692117580
+✅ Link salvo (PERITO_CRIMINAL): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-899-de-11-de-marco-de-2026-692117580
+  • Link 3/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-853-de-6-de-marco-de-2026-691820778
+✅ Link salvo (PERITO_CRIMINAL): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-853-de-6-de-marco-de-2026-691820778
+  • Link 4/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-151-de-6-de-marco-de-2026-691504956
+  • Link 5/20: https://in.gov.br/web/dou/-/edital-n-25-pf-policial-de-5-de-marco-de-2026-691093201
+  • Link 6/20: https://in.gov.br/web/dou/-/despachos-de-3-de-marco-de-2026-690554138
+  • Link 7/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-792-de-3-de-marco-de-2026-690281497
+  • Link 8/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-796-de-3-de-marco-de-2026-690237815
+  • Link 9/20: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-239-de-2-de-marco-de-2026-690229423
+  • Link 10/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-744-de-26-de-fevereiro-de-2026-689946296
+✅ Link salvo (PERITO_CRIMINAL): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-744-de-26-de-fevereiro-de-2026-689946296
+  • Link 11/20: https://in.gov.br/web/dou/-/despacho-de-27-de-fevereiro-de-2026-689932539
+  • Link 12/20: https://in.gov.br/web/dou/-/despachos-de-2-de-marco-de-2026-689902753
+  • Link 13/20: https://in.gov.br/web/dou/-/edital-n-24-pf-policial-de-27-de-fevereiro-de-2026-689896456
+  • Link 14/20: https://in.gov.br/web/dou/-/edital-n-2-de-26-de-fevereiro-de-2026-689783515
+  • Link 15/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-118-de-24-de-fevereiro-de-2026-689657386
+  • Link 16/20: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-171-de-10-de-fevereiro-de-2026-689647463
+  • Link 17/20: https://in.gov.br/web/dou/-/portaria-gm/mgi-n-1.585-de-27-de-fevereiro-de-2026-689628368
+  • Link 18/20: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-106-de-26-de-janeiro-de-2026-689600054
+  • Link 19/20: https://in.gov.br/web/dou/-/despacho-n-51-de-20-de-fevereiro-de-2026-688987137
+  • Link 20/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-683-de-23-de-fevereiro-de-2026-688703414
+
+🧿 Processando página 2/4...
+- 20 links encontrados nesta página
+  • Link 1/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-453-de-4-de-fevereiro-de-2026-688450688
+✅ Link salvo (PERITO_CRIMINAL): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-453-de-4-de-fevereiro-de-2026-688450688
+  • Link 2/20: https://www.in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-176-de-10-de-fevereiro-de-2026-688168822
+  • Link 3/20: https://www.in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-201-de-19-de-fevereiro-de-2026-688157764
+  • Link 4/20: https://www.in.gov.br/web/dou/-/edital-n-23-pf-policial-de-12-de-fevereiro-de-2026-687196254
+  • Link 5/20: https://www.in.gov.br/web/dou/-/despachos-de-10-de-fevereiro-de-2026-686883862
+  • Link 6/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-539-de-10-de-fevereiro-de-2026-686880850
+  • Link 7/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-541-de-10-de-fevereiro-de-2026-686847362
+  • Link 8/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-553-de-10-de-fevereiro-de-2026-686841159
+  • Link 9/20: https://www.in.gov.br/web/dou/-/edital-n-22-pf-policial-de-10-de-fevereiro-de-2026-686685578
+  • Link 10/20: https://www.in.gov.br/web/dou/-/despachos-de-6-de-fevereiro-de-2026-686332928
+  • Link 11/20: https://www.in.gov.br/web/dou/-/portaria-dgp-n-378-de-4-de-fevereiro-de-2026-685752500
+  • Link 12/20: https://www.in.gov.br/web/dou/-/despacho-de-4-de-fevereiro-de-2026-685740616
+  • Link 13/20: https://www.in.gov.br/web/dou/-/despachos-de-4-de-fevereiro-de-2026-685397630
+  • Link 14/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-297-de-28-de-janeiro-de-2026-684868149
+  • Link 15/20: https://www.in.gov.br/web/dou/-/despachos-de-2-de-fevereiro-de-2026-684848999
+  • Link 16/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-271-de-27-de-janeiro-de-2026-684551665
+✅ Link salvo (PERITO_CRIMINAL): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-271-de-27-de-janeiro-de-2026-684551665
+  • Link 17/20: https://www.in.gov.br/web/dou/-/despachos-de-30-de-janeiro-de-2026-684501851
+  • Link 18/20: https://www.in.gov.br/web/dou/-/edital-n-21-pf-policial-de-28-de-janeiro-de-2026-684130310
+  • Link 19/20: https://www.in.gov.br/web/dou/-/despachos-de-28-de-janeiro-de-2026-683946715
+  • Link 20/20: https://www.in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-67-de-15-de-janeiro-de-2026-683937759
+
+🧿 Processando página 3/4...
+- 20 links encontrados nesta página
+  • Link 1/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-319-de-28-de-janeiro-de-2026-683916162
+  • Link 2/20: https://www.in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-87-de-21-de-janeiro-de-2026-683666939
+  • Link 3/20: https://www.in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-86-de-21-de-janeiro-de-2026-683653907
+  • Link 4/20: https://www.in.gov.br/web/dou/-/portarias-de-pessoal-se/mjsp-de-19-de-janeiro-de-2026-683095397
+  • Link 5/20: https://www.in.gov.br/web/dou/-/edital-n-20-pf-policial-de-22-de-janeiro-de-2026-concurso-publico-683035388
+  • Link 6/20: https://www.in.gov.br/web/dou/-/retificacao-682847349
+  • Link 7/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-158-de-16-de-janeiro-de-2026-682831457
+✅ Link salvo (PERITO_CRIMINAL): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-158-de-16-de-janeiro-de-2026-682831457
+  • Link 8/20: https://www.in.gov.br/web/dou/-/retificacao-682826611
+  • Link 9/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-5.402-de-22-de-dezembro-de-2025-682822531
+  • Link 10/20: https://www.in.gov.br/web/dou/-/retificacao-682815628
+  • Link 11/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-204-de-20-de-janeiro-de-2026-682764787
+✅ Link salvo (PERITO_CRIMINAL): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-204-de-20-de-janeiro-de-2026-682764787
+  • Link 12/20: https://www.in.gov.br/web/dou/-/despacho-de-19-de-janeiro-de-2026-682760992
+  • Link 13/20: https://www.in.gov.br/web/dou/-/edital-n-1-pf-concursos-anteriores-de-20-de-janeiro-de-2026-682373666
+  • Link 14/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-202-de-19-de-janeiro-de-2026-682316674
+  • Link 15/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-199-de-19-de-janeiro-de-2026-682287661
+  • Link 16/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-194-de-19-de-janeiro-de-2026-682271640
+  • Link 17/20: https://www.in.gov.br/web/dou/-/edital-n-19-de-16-de-janeiro-de-2026-682017463
+  • Link 18/20: https://www.in.gov.br/web/dou/-/edital-n-18-de-15-de-janeiro-de-2026-681892576
+  • Link 19/20: https://www.in.gov.br/web/dou/-/despachos-de-15-de-janeiro-de-2026-681783744
+  • Link 20/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-130-de-14-de-janeiro-de-2026-681781787
+✅ Link salvo (PERITO_CRIMINAL): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-130-de-14-de-janeiro-de-2026-681781787
+
+🧿 Processando página 4/4...
+- 19 links encontrados nesta página
+  • Link 1/19: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-144-de-14-de-janeiro-de-2026-681778734
+  • Link 2/19: https://www.in.gov.br/web/dou/-/despachos-de-15-de-janeiro-de-2026-681437214
+  • Link 3/19: https://www.in.gov.br/web/dou/-/edital-n-17-pf-policial-de-14-de-janeiro-de-2026-681414067
+  • Link 4/19: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-87-de-12-de-janeiro-de-2026-681210921
+  • Link 5/19: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-98-de-12-de-janeiro-de-2026-681200069
+  • Link 6/19: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-65-de-9-de-janeiro-de-2026-681197444
+  • Link 7/19: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-105-de-12-de-janeiro-de-2026-680921444
+  • Link 8/19: https://www.in.gov.br/web/dou/-/portaria-dgp-n-4-de-5-de-janeiro-de-2026-680444398
+  • Link 9/19: https://www.in.gov.br/web/dou/-/edital-n-16-pf-policial-de-8-de-janeiro-de-2026-680379250
+  • Link 10/19: https://www.in.gov.br/web/dou/-/despacho-n-1-de-6-de-janeiro-de-2026-680176211
+  • Link 11/19: https://www.in.gov.br/web/dou/-/portaria-dg/pf-n-4-de-8-de-janeiro-de-2026-680167395
+  • Link 12/19: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-11-de-5-de-janeiro-de-2026-680165462
+  • Link 13/19: https://www.in.gov.br/web/dou/-/portaria-dg/pf-de-30-de-dezembro-de-2025-680157212
+  • Link 14/19: https://www.in.gov.br/web/dou/-/portaria-dg/pf-n-5-de-8-de-janeiro-de-2026-680131780
+  • Link 15/19: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-5.483-de-23-de-dezembro-de-2025-679891415
+  • Link 16/19: https://www.in.gov.br/web/dou/-/despachos-de-6-de-janeiro-de-2026-679851660
+  • Link 17/19: https://www.in.gov.br/web/dou/-/portaria-dg/pf-n-1.038-de-29-de-dezembro-de-2025-679173917
+  • Link 18/19: https://www.in.gov.br/web/dou/-/despacho-de-30-de-dezembro-de-2025-679167350
+  • Link 19/19: https://www.in.gov.br/web/dou/-/portaria-dg/pf-n-1.025-de-26-de-dezembro-de-2025-679158148
+
+✅ Finalizado para PERITO_CRIMINAL
+🔗 Total de links válidos: 8
+📄 Arquivo salvo em: /Users/munareto/Documents/codes/comissao/links_PERITO_CRIMINAL.txt
+
+🎯 Todos os cargos processados com sucesso.

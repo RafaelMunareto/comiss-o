@@ -1,0 +1,480 @@
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 56625
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 56625.
+Usando período: 01-01-2026 até 12-03-2026 (env override se definido)
+
+🔎 Processando cargo: AGENTE
+URL: https://in.gov.br/consulta/-/buscar/dou?q=%22AGENTE+DE+POLICIA+FEDERAL%22&s=todos&exactDate=personalizado&sortType=0&publishFrom=01-01-2026&publishTo=12-03-2026
+Página ativa inicial: 1 | Total de páginas: 14
+
+🧿 Processando página 1/14...
+- 20 links encontrados nesta página
+  • Link 1/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-898-de-11-de-marco-de-2026-692158153
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-898-de-11-de-marco-de-2026-692158153
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 56653
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 56653.
+✅ Link salvo (AGENTE): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-898-de-11-de-marco-de-2026-692158153
+  • Link 2/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-881-de-10-de-marco-de-2026-692153966
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-881-de-10-de-marco-de-2026-692153966
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 56697
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 56697.
+✅ Link salvo (AGENTE): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-881-de-10-de-marco-de-2026-692153966
+  • Link 3/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-902-de-11-de-marco-de-2026-692147253
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-902-de-11-de-marco-de-2026-692147253
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 56740
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 56740.
+  • Link 4/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-882-de-10-de-marco-de-2026-692117501
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-882-de-10-de-marco-de-2026-692117501
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 56788
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 56788.
+✅ Link salvo (AGENTE): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-882-de-10-de-marco-de-2026-692117501
+  • Link 5/20: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-255-de-4-de-marco-de-2026-691830645
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-255-de-4-de-marco-de-2026-691830645
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 56843
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 56843.
+  • Link 6/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-889-de-10-de-marco-de-2026-691820659
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-889-de-10-de-marco-de-2026-691820659
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 56898
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 56898.
+  • Link 7/20: https://in.gov.br/web/dou/-/despacho-de-9-de-marco-de-2026-691815218
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/despacho-de-9-de-marco-de-2026-691815218
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 56953
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 56953.
+  • Link 8/20: https://in.gov.br/web/dou/-/portaria-dgp-n-877-de-9-de-marco-de-2026-691813569
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp-n-877-de-9-de-marco-de-2026-691813569
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 57008
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 57008.
+  • Link 9/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-152-de-6-de-marco-de-2026-691547183
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-152-de-6-de-marco-de-2026-691547183
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 57061
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 57061.
+  • Link 10/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-821-de-5-de-marco-de-2026-691547104
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-821-de-5-de-marco-de-2026-691547104
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 57118
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 57118.
+  • Link 11/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-840-de-5-de-marco-de-2026-691532634
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-840-de-5-de-marco-de-2026-691532634
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 57175
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 57175.
+  • Link 12/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-845-de-5-de-marco-de-2026-691520947
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-845-de-5-de-marco-de-2026-691520947
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 57232
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 57232.
+  • Link 13/20: https://in.gov.br/web/dou/-/despacho-de-4-de-marco-de-2026-691511880
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/despacho-de-4-de-marco-de-2026-691511880
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 57292
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 57292.
+  • Link 14/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-743-de-26-de-fevereiro-de-2026-691504877
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-743-de-26-de-fevereiro-de-2026-691504877
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 57354
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 57354.
+✅ Link salvo (AGENTE): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-743-de-26-de-fevereiro-de-2026-691504877
+  • Link 15/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-829-de-5-de-marco-de-2026-691232382
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-829-de-5-de-marco-de-2026-691232382
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 57413
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 57413.
+  • Link 16/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-843-de-5-de-marco-de-2026-691229303
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-843-de-5-de-marco-de-2026-691229303
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 57472
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 57472.
+  • Link 17/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-850-de-5-de-marco-de-2026-691213582
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-850-de-5-de-marco-de-2026-691213582
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 57533
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 57533.
+  • Link 18/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-846-de-5-de-marco-de-2026-691207769
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-846-de-5-de-marco-de-2026-691207769
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 57591
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 57591.
+  • Link 19/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-842-de-5-de-marco-de-2026-691195956
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-842-de-5-de-marco-de-2026-691195956
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 57651
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 57651.
+  • Link 20/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-848-de-5-de-marco-de-2026-691195821
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-848-de-5-de-marco-de-2026-691195821
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 57704
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 57704.
+
+🧿 Processando página 2/14...
+- 20 links encontrados nesta página
+  • Link 1/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-844-de-5-de-marco-de-2026-691176601
+  • Link 2/20: https://www.in.gov.br/web/dou/-/edital-n-25-pf-policial-de-5-de-marco-de-2026-691093201
+  • Link 3/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-824-de-5-de-marco-de-2026-690901712
+  • Link 4/20: https://www.in.gov.br/web/dou/-/despachos-de-4-de-marco-de-2026-690892203
+  • Link 5/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-830-de-5-de-marco-de-2026-690892124
+  • Link 6/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-834-de-5-de-marco-de-2026-690890045
+  • Link 7/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-826-de-5-de-marco-de-2026-690881384
+  • Link 8/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-828-de-5-de-marco-de-2026-690879783
+  • Link 9/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-819-de-4-de-marco-de-2026-690860488
+  • Link 10/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-832-de-5-de-marco-de-2026-690860409
+  • Link 11/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-790-de-3-de-marco-de-2026-690823071
+  • Link 12/20: https://www.in.gov.br/web/dou/-/portarias-de-pessoal-cggp/saa/mjsp-de-3-de-marco-de-2026-690791651
+  • Link 13/20: https://www.in.gov.br/web/dou/-/despacho-n-61-de-2-de-marco-de-2026-690776643
+  • Link 14/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-781-de-2-de-marco-de-2026-690279282
+  • Link 15/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-758-de-27-de-fevereiro-de-2026-690277154
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-758-de-27-de-fevereiro-de-2026-690277154
+  • Link 16/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-762-de-27-de-fevereiro-de-2026-690275181
+  • Link 17/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-797-de-3-de-marco-de-2026-690267751
+  • Link 18/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-779-de-2-de-marco-de-2026-690263065
+  • Link 19/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-766-de-2-de-marco-de-2026-690256428
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-766-de-2-de-marco-de-2026-690256428
+  • Link 20/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-777-de-2-de-marco-de-2026-690255196
+
+🧿 Processando página 3/14...
+- 20 links encontrados nesta página
+  • Link 1/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-786-de-2-de-marco-de-2026-690255117
+  • Link 2/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-793-de-3-de-marco-de-2026-690249266
+  • Link 3/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-782-de-2-de-marco-de-2026-690243186
+  • Link 4/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-789-de-2-de-marco-de-2026-690243107
+  • Link 5/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-798-de-3-de-marco-de-2026-690238626
+  • Link 6/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-788-de-2-de-marco-de-2026-690237843
+  • Link 7/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-738-de-26-de-fevereiro-de-2026-689972746
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-738-de-26-de-fevereiro-de-2026-689972746
+  • Link 8/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-760-de-27-de-fevereiro-de-2026-689967060
+  • Link 9/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-768-de-2-de-marco-de-2026-689954587
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-768-de-2-de-marco-de-2026-689954587
+  • Link 10/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-741-de-26-de-fevereiro-de-2026-689949292
+  • Link 11/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-739-de-26-de-fevereiro-de-2026-689937462
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-739-de-26-de-fevereiro-de-2026-689937462
+  • Link 12/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-751-de-27-de-fevereiro-de-2026-689935476
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-751-de-27-de-fevereiro-de-2026-689935476
+  • Link 13/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-745-de-26-de-fevereiro-de-2026-689911284
+  • Link 14/20: https://www.in.gov.br/web/dou/-/edital-n-24-pf-policial-de-27-de-fevereiro-de-2026-689896456
+  • Link 15/20: https://www.in.gov.br/web/dou/-/edital-n-2-de-26-de-fevereiro-de-2026-689876834
+  • Link 16/20: https://www.in.gov.br/web/dou/-/edital-n-2-de-26-de-fevereiro-de-2026-689783515
+  • Link 17/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-595-de-18-de-fevereiro-de-2026-689677379
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-595-de-18-de-fevereiro-de-2026-689677379
+  • Link 18/20: https://www.in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-108-de-26-de-janeiro-de-2026-689657702
+  • Link 19/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-749-de-26-de-fevereiro-de-2026-689604117
+  • Link 20/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-641-de-23-de-fevereiro-de-2026-689327618
+
+🧿 Processando página 4/14...
+- 20 links encontrados nesta página
+  • Link 1/20: https://www.in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-215-de-25-de-fevereiro-de-2026-689320032
+  • Link 2/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-640-de-23-de-fevereiro-de-2026-689307994
+  • Link 3/20: https://www.in.gov.br/web/dou/-/portarias-dg/pf-de-24-de-fevereiro-de-2026-688998174
+  • Link 4/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-694-de-23-de-fevereiro-de-2026-688743791
+  • Link 5/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-678-de-23-de-fevereiro-de-2026-688739916
+  • Link 6/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-676-de-23-de-fevereiro-de-2026-688737856
+  • Link 7/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-644-de-23-de-fevereiro-de-2026-688737698
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-644-de-23-de-fevereiro-de-2026-688737698
+  • Link 8/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-705-de-23-de-fevereiro-de-2026-688735176
+  • Link 9/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-650-de-23-de-fevereiro-de-2026-688733120
+  • Link 10/20: https://www.in.gov.br/web/dou/-/portaria-de-pessoal-n-29-de-23-de-fevereiro-de-2026-688724289
+  • Link 11/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-700-de-23-de-fevereiro-de-2026-688723779
+  • Link 12/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-698-de-23-de-fevereiro-de-2026-688720760
+  • Link 13/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-706-de-23-de-fevereiro-de-2026-688720630
+  • Link 14/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-684-de-23-de-fevereiro-de-2026-688717048
+  • Link 15/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-674-de-23-de-fevereiro-de-2026-688712358
+  • Link 16/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-697-de-23-de-fevereiro-de-2026-688712279
+  • Link 17/20: https://www.in.gov.br/web/dou/-/portaria-de-pessoal-n-38-de-23-de-fevereiro-de-2026-688706994
+  • Link 18/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-691-de-23-de-fevereiro-de-2026-688705360
+  • Link 19/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-704-de-23-de-fevereiro-de-2026-688702310
+  • Link 20/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-673-de-23-de-fevereiro-de-2026-688700804
+
+🧿 Processando página 5/14...
+- 20 links encontrados nesta página
+  • Link 1/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-672-de-23-de-fevereiro-de-2026-688696086
+  • Link 2/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-686-de-23-de-fevereiro-de-2026-688696003
+  • Link 3/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-692-de-23-de-fevereiro-de-2026-688694423
+  • Link 4/20: https://www.in.gov.br/web/dou/-/despacho-n-50-de-20-de-fevereiro-de-2026-688425126
+  • Link 5/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-593-de-18-de-fevereiro-de-2026-688191858
+  • Link 6/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-620-de-20-de-fevereiro-de-2026-688191728
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-620-de-20-de-fevereiro-de-2026-688191728
+  • Link 7/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-590-de-18-de-fevereiro-de-2026-688184857
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-590-de-18-de-fevereiro-de-2026-688184857
+  • Link 8/20: https://www.in.gov.br/web/dou/-/portarias-de-pessoal-se/mjsp-de-11-de-fevereiro-de-2026-688149157
+  • Link 9/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-600-de-18-de-fevereiro-de-2026-687887380
+  • Link 10/20: https://www.in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-191-de-13-de-fevereiro-de-2026-687870419
+  • Link 11/20: https://www.in.gov.br/web/dou/-/despachos-de-19-de-fevereiro-de-2026-687870396
+  • Link 12/20: https://www.in.gov.br/web/dou/-/portaria-de-pessoal-n-16-de-12-de-fevereiro-de-2026-687485746
+  • Link 13/20: https://www.in.gov.br/web/dou/-/portaria-de-pessoal-n-19-de-12-de-fevereiro-de-2026-687483246
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-de-pessoal-n-19-de-12-de-fevereiro-de-2026-687483246
+  • Link 14/20: https://www.in.gov.br/web/dou/-/portaria-de-pessoal-n-14-de-12-de-fevereiro-de-2026-687478899
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-de-pessoal-n-14-de-12-de-fevereiro-de-2026-687478899
+  • Link 15/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-518-de-10-de-fevereiro-de-2026-687453910
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-518-de-10-de-fevereiro-de-2026-687453910
+  • Link 16/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-517-de-10-de-fevereiro-de-2026-687429860
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-517-de-10-de-fevereiro-de-2026-687429860
+  • Link 17/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-472-de-6-de-fevereiro-de-2026-687415452
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-472-de-6-de-fevereiro-de-2026-687415452
+  • Link 18/20: https://www.in.gov.br/web/dou/-/edital-n-23-pf-policial-de-12-de-fevereiro-de-2026-687196254
+  • Link 19/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-501-de-10-de-fevereiro-de-2026-687110352
+  • Link 20/20: https://www.in.gov.br/web/dou/-/despachos-de-10-de-fevereiro-de-2026-686883862
+
+🧿 Processando página 6/14...
+- 20 links encontrados nesta página
+  • Link 1/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-537-de-10-de-fevereiro-de-2026-686883783
+  • Link 2/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-544-de-10-de-fevereiro-de-2026-686877925
+  • Link 3/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-536-de-10-de-fevereiro-de-2026-686872920
+  • Link 4/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-538-de-10-de-fevereiro-de-2026-686869383
+  • Link 5/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-478-de-6-de-fevereiro-de-2026-686851732
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-478-de-6-de-fevereiro-de-2026-686851732
+  • Link 6/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-547-de-10-de-fevereiro-de-2026-686849188
+  • Link 7/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-552-de-10-de-fevereiro-de-2026-686849109
+  • Link 8/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-545-de-10-de-fevereiro-de-2026-686847334
+  • Link 9/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-546-de-10-de-fevereiro-de-2026-686842358
+  • Link 10/20: https://www.in.gov.br/web/dou/-/edital-n-22-pf-policial-de-10-de-fevereiro-de-2026-686685578
+  • Link 11/20: https://www.in.gov.br/web/dou/-/portaria-dg/pf-n-102-de-9-de-fevereiro-de-2026-686565778
+  • Link 12/20: https://www.in.gov.br/web/dou/-/despachos-de-6-de-fevereiro-de-2026-686332928
+  • Link 13/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-488-de-9-de-fevereiro-de-2026-686321633
+  • Link 14/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-485-de-9-de-fevereiro-de-2026-686307539
+  • Link 15/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-490-de-9-de-fevereiro-de-2026-686288983
+  • Link 16/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-451-de-4-de-fevereiro-de-2026-686045738
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-451-de-4-de-fevereiro-de-2026-686045738
+  • Link 17/20: https://www.in.gov.br/web/dou/-/portaria-gm/mgi-n-995-de-5-de-fevereiro-de-2026-686036454
+  • Link 18/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-450-de-4-de-fevereiro-de-2026-686031807
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-450-de-4-de-fevereiro-de-2026-686031807
+  • Link 19/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-367-de-4-de-fevereiro-de-2026-686020995
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-367-de-4-de-fevereiro-de-2026-686020995
+  • Link 20/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-387-de-4-de-fevereiro-de-2026-686013830
+
+🧿 Processando página 7/14...
+- 20 links encontrados nesta página
+  • Link 1/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-476-de-6-de-fevereiro-de-2026-686013621
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-476-de-6-de-fevereiro-de-2026-686013621
+  • Link 2/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-369-de-4-de-fevereiro-de-2026-685995549
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-369-de-4-de-fevereiro-de-2026-685995549
+  • Link 3/20: https://www.in.gov.br/web/dou/-/portaria-spa/mf-n-335-de-5-de-fevereiro-de-2026-685757866
+  • Link 4/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-461-de-5-de-fevereiro-de-2026-685757394
+  • Link 5/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-464-de-5-de-fevereiro-de-2026-685752658
+  • Link 6/20: https://www.in.gov.br/web/dou/-/portaria-dgp-n-378-de-4-de-fevereiro-de-2026-685752500
+  • Link 7/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-355-de-2-de-fevereiro-de-2026-685750213
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-355-de-2-de-fevereiro-de-2026-685750213
+  • Link 8/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-395-de-4-de-fevereiro-de-2026-685747815
+  • Link 9/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-458-de-5-de-fevereiro-de-2026-685747689
+  • Link 10/20: https://www.in.gov.br/web/dou/-/portaria-dgp-n-233-de-22-de-janeiro-de-2026-685747610
+  • Link 11/20: https://www.in.gov.br/web/dou/-/portaria-dg/pf-n-85-de-4-de-fevereiro-de-2026-685744989
+  • Link 12/20: https://www.in.gov.br/web/dou/-/despacho-de-4-de-fevereiro-de-2026-685740616
+  • Link 13/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-462-de-5-de-fevereiro-de-2026-685731193
+  • Link 14/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-443-de-4-de-fevereiro-de-2026-685724712
+  • Link 15/20: https://www.in.gov.br/web/dou/-/portaria-dgp-n-232-de-22-de-janeiro-de-2026-685724559
+  • Link 16/20: https://www.in.gov.br/web/dou/-/portaria-dgp-n-221-de-22-de-janeiro-de-2026-685720688
+  • Link 17/20: https://www.in.gov.br/web/dou/-/portaria-dgp-n-379-de-4-de-fevereiro-de-2026-685709632
+  • Link 18/20: https://www.in.gov.br/web/dou/-/portarias-de-pessoal-cggp/saa/mjsp-de-5-de-fevereiro-de-2026.-685703340
+  • Link 19/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-463-de-5-de-fevereiro-de-2026-685689630
+  • Link 20/20: https://www.in.gov.br/web/dou/-/portaria-dgp-n-380-de-4-de-fevereiro-de-2026-685689551
+
+🧿 Processando página 8/14...
+- 20 links encontrados nesta página
+  • Link 1/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-406-de-4-de-fevereiro-de-2026-685452935
+  • Link 2/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-417-de-4-de-fevereiro-de-2026-685452907
+  • Link 3/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-442-de-4-de-fevereiro-de-2026-685449688
+  • Link 4/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-440-de-4-de-fevereiro-de-2026-685443664
+  • Link 5/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-388-de-4-de-fevereiro-de-2026-685432763
+  • Link 6/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-401-de-4-de-fevereiro-de-2026-685431751
+  • Link 7/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-409-de-4-de-fevereiro-de-2026-685428144
+  • Link 8/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-437-de-4-de-fevereiro-de-2026-685427302
+  • Link 9/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-416-de-4-de-fevereiro-de-2026-685427223
+  • Link 10/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-431-de-4-de-fevereiro-de-2026-685426014
+  • Link 11/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-422-de-4-de-fevereiro-de-2026-685424355
+  • Link 12/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-419-de-4-de-fevereiro-de-2026-685422900
+  • Link 13/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-447-de-4-de-fevereiro-de-2026-685422750
+  • Link 14/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-416-de-4-de-fevereiro-de-2026-685422691
+  • Link 15/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-411-de-4-de-fevereiro-de-2026-685420617
+  • Link 16/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-445-de-4-de-fevereiro-de-2026-685420459
+  • Link 17/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-428-de-4-de-fevereiro-de-2026-685411402
+  • Link 18/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-418-de-4-de-fevereiro-de-2026-685408392
+  • Link 19/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-408-de-4-de-fevereiro-de-2026-685408313
+  • Link 20/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-400-de-4-de-fevereiro-de-2026-685403323
+
+🧿 Processando página 9/14...
+- 20 links encontrados nesta página
+  • Link 1/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-420-de-4-de-fevereiro-de-2026-685399034
+  • Link 2/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-356-de-2-de-fevereiro-de-2026-685371854
+  • Link 3/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-358-de-2-de-fevereiro-de-2026-685135153
+  • Link 4/20: https://www.in.gov.br/web/dou/-/portaria-dg/pf-n-69-de-2-de-fevereiro-de-2026-685128843
+  • Link 5/20: https://www.in.gov.br/web/dou/-/despachos-de-2-de-fevereiro-de-2026-685128754
+  • Link 6/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-342-de-30-de-janeiro-de-2026-684876413
+  • Link 7/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-289-de-28-de-janeiro-de-2026-684872359
+  • Link 8/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-317-de-28-de-janeiro-de-2026-684859366
+  • Link 9/20: https://www.in.gov.br/web/dou/-/portarias-dg/pf-de-29-de-janeiro-de-2026-684587653
+  • Link 10/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-298-de-28-de-janeiro-de-2026-684583695
+  • Link 11/20: https://www.in.gov.br/web/dou/-/portaria-dg/pf-n-56-de-28-de-janeiro-de-2026-684562633
+  • Link 12/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-284-de-28-de-janeiro-de-2026-684560172
+  • Link 13/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-290-de-28-de-janeiro-de-2026-684552444
+  • Link 14/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-318-de-28-de-janeiro-de-2026-684544464
+  • Link 15/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-295-de-28-de-janeiro-de-2026-684530524
+  • Link 16/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-315-de-28-de-janeiro-de-2026-684525723
+  • Link 17/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-322-de-28-de-janeiro-de-2026-684465155
+  • Link 18/20: https://www.in.gov.br/web/dou/-/despacho-n-24-de-28-de-janeiro-de-2026-684464523
+  • Link 19/20: https://www.in.gov.br/web/dou/-/retificacao-684454827
+  • Link 20/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-287-de-28-de-janeiro-de-2026-684447955
+
+🧿 Processando página 10/14...
+- 20 links encontrados nesta página
+  • Link 1/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-306-de-28-de-janeiro-de-2026-684437341
+  • Link 2/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-283-de-28-de-janeiro-de-2026-684426181
+  • Link 3/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-256-de-27-de-janeiro-de-2026-684421356
+  • Link 4/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-292-de-28-de-janeiro-de-2026-684418587
+  • Link 5/20: https://www.in.gov.br/web/dou/-/edital-n-21-pf-policial-de-28-de-janeiro-de-2026-684130310
+  • Link 6/20: https://www.in.gov.br/web/dou/-/despachos-de-28-de-janeiro-de-2026-683946715
+  • Link 7/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-276-de-28-de-janeiro-de-2026-683944097
+  • Link 8/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-285-de-28-de-janeiro-de-2026-683942441
+  • Link 9/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-185-de-19-de-janeiro-de-2026-683940310
+  • Link 10/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-279-de-28-de-janeiro-de-2026-683930111
+  • Link 11/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-294-de-28-de-janeiro-de-2026-683918673
+  • Link 12/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-314-de-28-de-janeiro-de-2026-683909871
+  • Link 13/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-257-de-27-de-janeiro-de-2026-683906552
+  • Link 14/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-254-de-27-de-janeiro-de-2026-683893467
+  • Link 15/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-312-de-28-de-janeiro-de-2026-683823815
+  • Link 16/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-253-de-27-de-janeiro-de-2026-683679422
+  • Link 17/20: https://www.in.gov.br/web/dou/-/portaria-dg/pf-n-52-de-26-de-janeiro-de-2026-683659969
+  • Link 18/20: https://www.in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-84-de-20-de-janeiro-de-2026-683655840
+  • Link 19/20: https://www.in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-86-de-21-de-janeiro-de-2026-683653907
+  • Link 20/20: https://www.in.gov.br/web/dou/-/despacho-n-20-de-26-de-janeiro-de-2026-683652212
+
+🧿 Processando página 11/14...
+- 20 links encontrados nesta página
+  • Link 1/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-240-de-26-de-janeiro-de-2026-683647576
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-240-de-26-de-janeiro-de-2026-683647576
+  • Link 2/20: https://www.in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-85-de-20-de-janeiro-de-2026-683643520
+  • Link 3/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-258-de-27-de-janeiro-de-2026-683633658
+  • Link 4/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-159-de-16-de-janeiro-de-2026-683106560
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-159-de-16-de-janeiro-de-2026-683106560
+  • Link 5/20: https://www.in.gov.br/web/dou/-/portarias-de-pessoal-se/mjsp-de-19-de-janeiro-de-2026-683095397
+  • Link 6/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-179-de-19-de-janeiro-de-2026-683093805
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-179-de-19-de-janeiro-de-2026-683093805
+  • Link 7/20: https://www.in.gov.br/web/dou/-/edital-n-20-pf-policial-de-22-de-janeiro-de-2026-concurso-publico-683035388
+  • Link 8/20: https://www.in.gov.br/web/dou/-/portaria-dg/pf-n-41-de-16-de-janeiro-de-2026-682836929
+  • Link 9/20: https://www.in.gov.br/web/dou/-/portaria-gabrei-n-403-de-21-de-janeiro-de-2026-682822917
+  • Link 10/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-181-de-19-de-janeiro-de-2026-682815549
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-181-de-19-de-janeiro-de-2026-682815549
+  • Link 11/20: https://www.in.gov.br/web/dou/-/despacho-de-19-de-janeiro-de-2026-682760992
+  • Link 12/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-184-de-19-de-janeiro-de-2026-682747478
+  • Link 13/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-183-de-19-de-janeiro-de-2026-682741477
+  • Link 14/20: https://www.in.gov.br/web/dou/-/edital-n-1-pf-concursos-anteriores-de-20-de-janeiro-de-2026-682373666
+  • Link 15/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-152-de-15-de-janeiro-de-2026-682044434
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-152-de-15-de-janeiro-de-2026-682044434
+  • Link 16/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-195-de-19-de-janeiro-de-2026-682043101
+  • Link 17/20: https://www.in.gov.br/web/dou/-/edital-n-19-de-16-de-janeiro-de-2026-682017463
+  • Link 18/20: https://www.in.gov.br/web/dou/-/edital-n-18-de-15-de-janeiro-de-2026-681892576
+  • Link 19/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-131-de-14-de-janeiro-de-2026-681788874
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-131-de-14-de-janeiro-de-2026-681788874
+  • Link 20/20: https://www.in.gov.br/web/dou/-/despachos-de-15-de-janeiro-de-2026-681783744
+
+🧿 Processando página 12/14...
+- 20 links encontrados nesta página
+  • Link 1/20: https://www.in.gov.br/web/dou/-/portarias-de-pessoal-se/mjsp-de-9-de-janeiro-de-2026-681716276
+  • Link 2/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-140-de-14-de-janeiro-de-2026-681603698
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-140-de-14-de-janeiro-de-2026-681603698
+  • Link 3/20: https://www.in.gov.br/web/dou/-/edital-n-17-pf-policial-de-14-de-janeiro-de-2026-681414067
+  • Link 4/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-89-de-12-de-janeiro-de-2026-681240337
+  • Link 5/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-112-de-13-de-janeiro-de-2026-681227910
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-112-de-13-de-janeiro-de-2026-681227910
+  • Link 6/20: https://www.in.gov.br/web/dou/-/despacho-de-13-de-janeiro-de-2026-681226409
+  • Link 7/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-113-de-13-de-janeiro-de-2026-681217750
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-113-de-13-de-janeiro-de-2026-681217750
+  • Link 8/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-75-de-12-de-janeiro-de-2026-681215443
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-75-de-12-de-janeiro-de-2026-681215443
+  • Link 9/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-86-de-12-de-janeiro-de-2026-681212892
+  • Link 10/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-107-de-13-de-janeiro-de-2026-681206849
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-107-de-13-de-janeiro-de-2026-681206849
+  • Link 11/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-80-de-12-de-janeiro-de-2026-681200171
+  • Link 12/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-81-de-12-de-janeiro-de-2026-681197309
+  • Link 13/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-84-de-12-de-janeiro-de-2026-681190758
+  • Link 14/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-108-de-13-de-janeiro-de-2026-681188461
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-108-de-13-de-janeiro-de-2026-681188461
+  • Link 15/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-110-de-13-de-janeiro-de-2026-681186151
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-110-de-13-de-janeiro-de-2026-681186151
+  • Link 16/20: https://www.in.gov.br/web/dou/-/portaria-dg/pf-n-17-de-12-de-janeiro-de-2026-681186143
+  • Link 17/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-96-de-12-de-janeiro-de-2026-680946139
+  • Link 18/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-21-de-5-de-janeiro-de-2026-680944000
+  • Link 19/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-92-de-12-de-janeiro-de-2026-680943921
+  • Link 20/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-68-de-9-de-janeiro-de-2026-680935916
+
+🧿 Processando página 13/14...
+- 20 links encontrados nesta página
+  • Link 1/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-18-de-5-de-janeiro-de-2026-680926639
+  • Link 2/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-12-de-5-de-janeiro-de-2026-680919858
+  • Link 3/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-106-de-12-de-janeiro-de-2026-680915166
+  • Link 4/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-24-de-5-de-janeiro-de-2026-680912613
+  • Link 5/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-93-de-12-de-janeiro-de-2026-680905424
+  • Link 6/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-19-de-5-de-janeiro-de-2026-680902530
+  • Link 7/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-28-de-5-de-janeiro-de-2026-680890800
+  • Link 8/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-103-de-12-de-janeiro-de-2026-680890721
+  • Link 9/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-111-de-13-de-janeiro-de-2026-680890636
+  • Link 10/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-14-de-5-de-janeiro-de-2026-680888479
+  • Link 11/20: https://www.in.gov.br/web/dou/-/portaria-dg/pf-n-12-de-9-de-janeiro-de-2026-680723735
+  • Link 12/20: https://www.in.gov.br/web/dou/-/despacho-n-5-de-8-de-janeiro-de-2026-680713742
+  • Link 13/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-97-de-12-de-janeiro-de-2026-680707210
+  • Link 14/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-91-de-12-de-janeiro-de-2026-680703707
+  • Link 15/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-5.729-de-29-de-dezembro-de-2025-680701908
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-5.729-de-29-de-dezembro-de-2025-680701908
+  • Link 16/20: https://www.in.gov.br/web/dou/-/portaria-dgp-n-4-de-5-de-janeiro-de-2026-680444398
+  • Link 17/20: https://www.in.gov.br/web/dou/-/portarias-de-pessoal-se/mjsp-de-6-de-janeiro-de-2026-680441533
+  • Link 18/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-51-de-7-de-janeiro-de-2026-680434811
+  • Link 19/20: https://www.in.gov.br/web/dou/-/portaria-dgp-n-5.597-de-24-de-dezembro-de-2025-680428344
+  • Link 20/20: https://www.in.gov.br/web/dou/-/portaria-dgp-n-5.628-de-24-de-dezembro-de-2025-680408913
+
+🧿 Processando página 14/14...
+- 19 links encontrados nesta página
+  • Link 1/19: https://www.in.gov.br/web/dou/-/edital-n-16-pf-policial-de-8-de-janeiro-de-2026-680379250
+  • Link 2/19: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-40-de-7-de-janeiro-de-2026-680181664
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-40-de-7-de-janeiro-de-2026-680181664
+  • Link 3/19: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-22-de-5-de-janeiro-de-2026-680179845
+  • Link 4/19: https://www.in.gov.br/web/dou/-/retificacao-680168675
+  • Link 5/19: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-9-de-5-de-janeiro-de-2026-680158273
+  • Link 6/19: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-20-de-5-de-janeiro-de-2026-680158199
+  • Link 7/19: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-13-de-5-de-janeiro-de-2026-680157291
+  • Link 8/19: https://www.in.gov.br/web/dou/-/portaria-dg/pf-n-2-de-6-de-janeiro-de-2026-680153632
+  • Link 9/19: https://www.in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-1.878-de-19-de-dezembro-de-2025-680149395
+  • Link 10/19: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-39-de-7-de-janeiro-de-2026-680145123
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-39-de-7-de-janeiro-de-2026-680145123
+  • Link 11/19: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-29-de-5-de-janeiro-de-2026-680143956
+  • Link 12/19: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-25-de-5-de-janeiro-de-2026-680131796
+  • Link 13/19: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-5.662-de-24-de-dezembro-de-2025-679875019
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-5.662-de-24-de-dezembro-de-2025-679875019
+  • Link 14/19: https://www.in.gov.br/web/dou/-/retificacao-679572458
+  • Link 15/19: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-31-de-5-de-janeiro-de-2026-679544024
+  • Link 16/19: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-5.704-de-29-de-dezembro-de-2025-679175150
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-5.704-de-29-de-dezembro-de-2025-679175150
+  • Link 17/19: https://www.in.gov.br/web/dou/-/despacho-de-30-de-dezembro-de-2025-679167350
+  • Link 18/19: https://www.in.gov.br/web/dou/-/portaria-dg/pf-n-1.040-de-29-de-dezembro-de-2025-679062859
+  • Link 19/19: https://www.in.gov.br/web/dou/-/portaria-dgp-n-5.730-de-30-de-dezembro-de-2025-679056406
+
+✅ Finalizado para AGENTE
+🔗 Total de links válidos: 44
+📄 Arquivo salvo em: /Users/munareto/Documents/codes/comissao/links_AGENTE.txt
+
+🎯 Todos os cargos processados com sucesso.

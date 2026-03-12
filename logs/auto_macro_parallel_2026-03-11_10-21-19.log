@@ -1,0 +1,4 @@
+[Wed Mar 11 10:21:19 -03 2026] início
+PARALLEL_JOBS=5
+Período (env): START_DATE=01-01-2026 END_DATE=11-03-2026
+[build] compilando macro...

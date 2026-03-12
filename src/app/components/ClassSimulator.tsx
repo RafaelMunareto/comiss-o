@@ -487,6 +487,100 @@ const fillMissingWithAmpla = (
   return out.slice(0, vagasNecessarias);
 };
 
+const rebalancePrimeiraTurmaQuotaOverflowToAmpla = (
+  selecionados: Candidate[],
+  poolBase: Candidate[],
+  chamadasAntesAtual: number
+): Candidate[] => {
+  const out = [...(selecionados || [])];
+  const totalAtual = out.filter((c: any) => Number(c?.subjudice ?? 0) !== 1).length;
+  if (totalAtual === 0) return out;
+
+  const startOffsetAtual = Math.max(0, chamadasAntesAtual);
+  const nominalPPPCount = quotaDelta(desiredPPPAt, startOffsetAtual, totalAtual);
+  const nominalPCDCount = quotaDelta(desiredPCDAt, startOffsetAtual, totalAtual);
+  const availablePPP = (poolBase || []).filter((c: any) => getRankPPP(c) !== null).length;
+  const availablePCD = (poolBase || []).filter((c: any) => getRankPCD(c) !== null).length;
+  const targetPPP = Math.min(nominalPPPCount, availablePPP);
+  const targetPCD = Math.min(nominalPCDCount, availablePCD);
+  const targetAmpla = Math.max(0, totalAtual - targetPPP - targetPCD);
+
+  const countBySlot = (bucket: 'AMPLA' | 'PPP' | 'PCD') =>
+    out.filter((c: any) => getSlotLabel(c) === bucket).length;
+
+  let needAmpla = targetAmpla - countBySlot('AMPLA');
+  const overflowPPP = Math.max(0, countBySlot('PPP') - targetPPP);
+  const overflowPCD = Math.max(0, countBySlot('PCD') - targetPCD);
+  if (needAmpla <= 0 || (overflowPPP === 0 && overflowPCD === 0)) return out;
+
+  const usedIds = new Set<number>(
+    out.map((c: any) => Number((c as any)?.id)).filter((id) => Number.isFinite(id))
+  );
+
+  const flagsOf = (c: any) =>
+    c.__modCat ?? c.__modalidadeParsed ?? parseModalidadeFlags(c?.modalidadeOriginal ?? c?.modalidade ?? '');
+
+  const amplaPool = (poolBase || [])
+    .filter((c: any) => !usedIds.has(Number((c as any)?.id)))
+    .filter((c: any) => {
+      const flags = flagsOf(c);
+      return !!flags.hasAmpla || (!flags.hasPPP && !flags.hasPCD);
+    })
+    .sort((a: any, b: any) => {
+      const ra = getRankAc(a);
+      const rb = getRankAc(b);
+      const aHas = ra !== null;
+      const bHas = rb !== null;
+      if (aHas !== bHas) return aHas ? -1 : 1;
+      if (aHas && bHas && ra !== rb) return ra! - rb!;
+
+      const na = Number(a?.nota_total ?? a?.notaTotal ?? -Infinity);
+      const nb = Number(b?.nota_total ?? b?.notaTotal ?? -Infinity);
+      if (na !== nb) return nb - na;
+
+      return String(a?.inscricao || '').localeCompare(String(b?.inscricao || ''));
+    });
+
+  if (amplaPool.length === 0) return out;
+
+  const overflowIdxs = (
+    bucket: 'PPP' | 'PCD',
+    overflow: number,
+    rankGetter: (cand: any) => number | null
+  ) =>
+    out
+      .map((cand: any, idx: number) => ({ cand, idx }))
+      .filter(({ cand }) => getSlotLabel(cand) === bucket)
+      .sort((a, b) => {
+        const ra = rankGetter(a.cand) ?? Number.MAX_SAFE_INTEGER;
+        const rb = rankGetter(b.cand) ?? Number.MAX_SAFE_INTEGER;
+        if (ra !== rb) return rb - ra;
+        return String(b.cand?.inscricao || '').localeCompare(String(a.cand?.inscricao || ''));
+      })
+      .slice(0, overflow)
+      .map(({ idx }) => idx);
+
+  const idxsToReplace = [
+    ...overflowIdxs('PPP', overflowPPP, getRankPPP),
+    ...overflowIdxs('PCD', overflowPCD, getRankPCD),
+  ];
+
+  for (const idx of idxsToReplace) {
+    if (needAmpla <= 0) break;
+    const next = amplaPool.shift() as any;
+    if (!next) break;
+
+    out[idx] = {
+      ...(next as any),
+      __slot: 'AMPLA',
+      __slotCompensacaoOrigem: 'AMPLA',
+    } as Candidate;
+    needAmpla -= 1;
+  }
+
+  return out;
+};
+
 const normalizeSelectionBySlotRanking = (list: Candidate[]): Candidate[] => {
   const out = [...(list || [])];
   const normalizeBucket = (
@@ -806,21 +900,19 @@ class AlternatingCaller {
         if (cand) slot = 'PPP';
       }
     } else {
-      // ✅ Slot AMPLA: SOMENTE AMPLA. Nunca PPP/PCD.
+      // Slot AMPLA: prioriza AMPLA; se esgotar, usa PPP e depois PCD.
       cand = pickAmpla();
       if (cand) {
-  slot = 'AMPLA';
-} else {
-  // fallback: primeiro PPP, depois PCD
-  cand = pickPPP();
-  if (cand) slot = 'PPP';
-  if (!cand) {
-    cand = pickPCD();
-    if (cand) slot = 'PCD';
-  }
-  // se nem PPP/PCD existir, aí sim para
-  if (!cand) break;
-}
+        slot = 'AMPLA';
+      } else {
+        cand = pickPPP();
+        if (cand) slot = 'PPP';
+        if (!cand) {
+          cand = pickPCD();
+          if (cand) slot = 'PCD';
+        }
+        if (!cand) break;
+      }
     }
 
     if (!cand) break;
@@ -1329,88 +1421,96 @@ const applyCompensacaoNaTurmaAtual = (
         });
 
       // 1) Seleção base por alternância (edital)
-     // 1) Seleção base por alternância (edital)
-let selecionados = orderByAlternancia(
-  poolBase,
-  vagasNecessarias,
-  chamadasAnterioresCargo
-).slice(0, vagasNecessarias);
+      let selecionados = orderByAlternancia(
+        poolBase,
+        vagasNecessarias,
+        chamadasAnterioresCargo
+      ).slice(0, vagasNecessarias);
 
-// completa com o restante do pool mantendo a alternância; se ainda couber,
-// a ampla segue prioritária antes de cair para a outra cota disponível.
-selecionados = fillMissingWithAmpla(
-  selecionados,
-  poolBase,
-  vagasNecessarias,
-  chamadasAnterioresCargo
-);
+      // Completa com o restante do pool mantendo a alternância; se ainda couber,
+      // a ampla segue prioritária antes de cair para a outra cota disponível.
+      selecionados = fillMissingWithAmpla(
+        selecionados,
+        poolBase,
+        vagasNecessarias,
+        chamadasAnterioresCargo
+      );
 
-// slot origem sempre o slot chamado
-selecionados = selecionados.map((cand: any) => ({
-  ...(cand as any),
-  __slotCompensacaoOrigem: getSlotLabel(cand),
-})) as Candidate[];
+      // Slot origem sempre o slot chamado.
+      selecionados = selecionados.map((cand: any) => ({
+        ...(cand as any),
+        __slotCompensacaoOrigem: getSlotLabel(cand),
+      })) as Candidate[];
 
-// 2) T2: regra do dual sobe para AMPLA
-if (config.id === 2) {
-  selecionados = applyPrimeiraTurmaDualAsAmplaByCut(
-    selecionados,
-    poolBase,
-    chamadasAnterioresCargo
-  ).slice(0, vagasNecessarias);
+      // 2) T2: regra do dual sobe para AMPLA
+      if (config.id === 2) {
+        selecionados = applyPrimeiraTurmaDualAsAmplaByCut(
+          selecionados,
+          poolBase,
+          chamadasAnterioresCargo
+        ).slice(0, vagasNecessarias);
 
-  // ⚠️ pode ter reduzido -> completa de novo
-  selecionados = fillMissingWithAmpla(
-    selecionados,
-    poolBase,
-    vagasNecessarias,
-    chamadasAnterioresCargo
-  );
+        // Pode ter reduzido -> completa de novo.
+        selecionados = fillMissingWithAmpla(
+          selecionados,
+          poolBase,
+          vagasNecessarias,
+          chamadasAnterioresCargo
+        );
 
-  selecionados = selecionados.map((cand: any) => ({
-    ...(cand as any),
-    __slotCompensacaoOrigem: (cand as any).__slotCompensacaoOrigem ?? getSlotLabel(cand),
-  })) as Candidate[];
-}
+        selecionados = selecionados.map((cand: any) => ({
+          ...(cand as any),
+          __slotCompensacaoOrigem: (cand as any).__slotCompensacaoOrigem ?? getSlotLabel(cand),
+        })) as Candidate[];
+      }
 
-// 3) T3+ : compensação
-if (config.id >= 3) {
-  const turmaAnterior = resultado[resultado.length - 1];
-  const prevList = turmaAnterior?.porCargo?.[cargo] || [];
+      // 3) T3+ : compensação
+      if (config.id >= 3) {
+        const turmaAnterior = resultado[resultado.length - 1];
+        const prevList = turmaAnterior?.porCargo?.[cargo] || [];
 
-  selecionados = applyCompensacaoNaTurmaAtual(
-    selecionados,
-    prevList,
-    chamadasAnterioresCargo,
-    poolBase
-  ).slice(0, vagasNecessarias);
+        selecionados = applyCompensacaoNaTurmaAtual(
+          selecionados,
+          prevList,
+          chamadasAnterioresCargo,
+          poolBase
+        ).slice(0, vagasNecessarias);
 
-  // ⚠️ compensação pode dedupar/substituir e encurtar -> completa de novo
-  selecionados = fillMissingWithAmpla(
-    selecionados,
-    poolBase,
-    vagasNecessarias,
-    chamadasAnterioresCargo
-  );
+        // Compensação pode dedupar/substituir e encurtar -> completa de novo.
+        selecionados = fillMissingWithAmpla(
+          selecionados,
+          poolBase,
+          vagasNecessarias,
+          chamadasAnterioresCargo
+        );
 
-  selecionados = selecionados.map((cand: any) => ({
-    ...(cand as any),
-    __slotCompensacaoOrigem: (cand as any).__slotCompensacaoOrigem ?? getSlotLabel(cand),
-  })) as Candidate[];
-}
+        selecionados = selecionados.map((cand: any) => ({
+          ...(cand as any),
+          __slotCompensacaoOrigem: (cand as any).__slotCompensacaoOrigem ?? getSlotLabel(cand),
+        })) as Candidate[];
+      }
 
-// 4) normaliza dentro de cada slot por ranking correto
-selecionados = normalizeSelectionBySlotRanking(selecionados);
+      // 4) T2: devolve para AMPLA o excesso de cota que sobrou por fallback.
+      if (config.id === 2) {
+        selecionados = rebalancePrimeiraTurmaQuotaOverflowToAmpla(
+          selecionados,
+          poolBase,
+          chamadasAnterioresCargo
+        );
+      }
 
-// ✅ última garantia: se normalização / dedupe interno reduzir,
-// completa com o restante do pool respeitando a alternância.
-selecionados = fillMissingWithAmpla(
-  selecionados,
-  poolBase,
-  vagasNecessarias,
-  chamadasAnterioresCargo
-);
-      // 5) registra usados e atualiza acumulados
+      // 5) Normaliza dentro de cada slot por ranking correto.
+      selecionados = normalizeSelectionBySlotRanking(selecionados);
+
+      // Última garantia: se normalização / dedupe interno reduzir,
+      // completa com o restante do pool respeitando a alternância.
+      selecionados = fillMissingWithAmpla(
+        selecionados,
+        poolBase,
+        vagasNecessarias,
+        chamadasAnterioresCargo
+      );
+      // 6) Registra usados e atualiza acumulados.
       selecionados.forEach((c) => {
         candidatosUsados.add(c.id);
         turma.candidatos.push(c);

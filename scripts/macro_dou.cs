@@ -8,15 +8,21 @@ using OpenQA.Selenium;
 using OpenQA.Selenium.Chrome;
 using OpenQA.Selenium.Support.UI;
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Net;
+using System.Net.Http;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading;
 
 class Program
 {
+    static readonly HttpClient Http = CreateHttpClient();
+
     // Termos de vacância (Lei 8.112 e atos correlatos) normalizados sem acento.
     static readonly string[] TermosVacancia = new[]
     {
@@ -78,11 +84,7 @@ class Program
 
     static void Main()
     {
-        var options = new ChromeOptions();
-        options.AddArgument("--start-maximized");
-
-        // Consultas longas no in.gov.br podem exceder 60s; aumenta timeout do comando WebDriver.
-        using var driver = new ChromeDriver(ChromeDriverService.CreateDefaultService(), options, TimeSpan.FromMinutes(4));
+        using var driver = CreateChromeDriver();
         driver.Manage().Timeouts().PageLoad = TimeSpan.FromMinutes(4);
         var wait = new WebDriverWait(driver, TimeSpan.FromSeconds(30));
         var shortWait = new WebDriverWait(driver, TimeSpan.FromSeconds(10));
@@ -138,8 +140,8 @@ class Program
             Console.WriteLine($"\n🔎 Processando cargo: {nomeCargo}");
             Console.WriteLine($"URL: {urlConsulta}");
 
-            var linksValidos = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            var linksProcessados = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var linksValidos = new ConcurrentDictionary<string, byte>(StringComparer.OrdinalIgnoreCase);
+            var linksProcessados = new ConcurrentDictionary<string, byte>(StringComparer.OrdinalIgnoreCase);
 
             try
             {
@@ -150,7 +152,7 @@ class Program
                 if (!hasResults)
                 {
                     var caminhoArquivoVazio = Path.GetFullPath($"links_{nomeCargo}.txt");
-                    File.WriteAllLines(caminhoArquivoVazio, linksValidos);
+                    File.WriteAllLines(caminhoArquivoVazio, Array.Empty<string>());
                     Console.WriteLine("ℹ️ Nenhum resultado encontrado. Pulando para o próximo cargo.");
                     Console.WriteLine($"📄 Arquivo salvo em: {caminhoArquivoVazio}");
                     continue;
@@ -187,18 +189,28 @@ class Program
                 }
                 Console.WriteLine($"- {hrefs.Count} links encontrados nesta página");
 
-                foreach (var link in hrefs)
+                foreach (var item in hrefs.Select((link, index) => (link, index: index + 1)))
                 {
-                    if (linksProcessados.Contains(link)) continue;
-                    linksProcessados.Add(link);
+                    var link = item.link;
+                    if (!linksProcessados.TryAdd(link, 0))
+                        continue;
 
                     try
                     {
-                        driver.Navigate().GoToUrl(link);
-                        WaitForReady(driver, 30);
-                        WaitContentPresent(driver, shortWait);
+                        Console.WriteLine($"  • Link {item.index}/{hrefs.Count}: {link}");
+                        string texto = ReadContentTextFromUrl(link);
+                        if (string.IsNullOrWhiteSpace(texto))
+                        {
+                            Console.WriteLine($"  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: {link}");
+                            texto = ReadContentTextWithFreshDriver(link);
+                        }
 
-                        string texto = ReadContentText(driver);
+                        if (string.IsNullOrWhiteSpace(texto))
+                        {
+                            Console.WriteLine($"  ◦ Sem conteúdo após fallback: {link}");
+                            continue;
+                        }
+
                         string textoNorm = NormalizeForMatch(texto);
 
                         // regras do print
@@ -208,35 +220,19 @@ class Program
 
                         if (contemPalavraChave && !contemBloqueio)
                         {
-                            if (linksValidos.Add(link))
+                            if (linksValidos.TryAdd(link, 0))
                                 Console.WriteLine($"✅ Link salvo ({nomeCargo}): {link}");
                         }
-
-                        driver.Navigate().Back();
-                        WaitForReady(driver, 30);
-
-                        if (totalPages > 1)
-                            EnsureOnPage(driver, page, shortWait);
-
-                        Thread.Sleep(120);
                     }
                     catch (Exception ex)
                     {
                         Console.WriteLine($"⚠️ Erro ao processar link {link}: {ex.Message}");
-                        try
-                        {
-                            driver.Navigate().Back();
-                            WaitForReady(driver, 15);
-                            if (totalPages > 1)
-                                EnsureOnPage(driver, page, shortWait);
-                        }
-                        catch { /* ignora */ }
                     }
                 }
             }
 
             var caminhoArquivo = Path.GetFullPath($"links_{nomeCargo}.txt");
-            File.WriteAllLines(caminhoArquivo, linksValidos);
+            File.WriteAllLines(caminhoArquivo, linksValidos.Keys.OrderBy(link => link));
 
             Console.WriteLine($"\n✅ Finalizado para {nomeCargo}");
             Console.WriteLine($"🔗 Total de links válidos: {linksValidos.Count}");
@@ -502,6 +498,88 @@ class Program
         }
     }
 
+    static HttpClient CreateHttpClient()
+    {
+        var handler = new HttpClientHandler
+        {
+            AutomaticDecompression =
+                DecompressionMethods.GZip |
+                DecompressionMethods.Deflate |
+                DecompressionMethods.Brotli,
+            MaxConnectionsPerServer = 8
+        };
+
+        var client = new HttpClient(handler)
+        {
+            Timeout = TimeSpan.FromSeconds(15)
+        };
+        client.DefaultRequestHeaders.UserAgent.ParseAdd(
+            "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
+        );
+        client.DefaultRequestHeaders.AcceptLanguage.ParseAdd("pt-BR,pt;q=0.9,en;q=0.8");
+        return client;
+    }
+
+    static string ReadContentTextFromUrl(string url)
+    {
+        try
+        {
+            using var response = Http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead).GetAwaiter().GetResult();
+            response.EnsureSuccessStatusCode();
+
+            using var stream = response.Content.ReadAsStreamAsync().GetAwaiter().GetResult();
+            using var reader = new StreamReader(stream);
+            var htmlBuilder = new StringBuilder();
+            var buffer = new char[8192];
+
+            while (htmlBuilder.Length < 300_000)
+            {
+                int limite = Math.Min(buffer.Length, 300_000 - htmlBuilder.Length);
+                int lidos = reader.Read(buffer, 0, limite);
+                if (lidos <= 0)
+                    break;
+
+                htmlBuilder.Append(buffer, 0, lidos);
+            }
+
+            var html = htmlBuilder.ToString();
+            if (string.IsNullOrWhiteSpace(html))
+                return string.Empty;
+
+            var semScript = Regex.Replace(
+                html,
+                "<(script|style)[^>]*>.*?</\\1>",
+                " ",
+                RegexOptions.IgnoreCase | RegexOptions.Singleline
+            );
+            var semTags = Regex.Replace(semScript, "<[^>]+>", " ");
+            var decoded = WebUtility.HtmlDecode(semTags);
+            return Regex.Replace(decoded, "\\s+", " ").Trim();
+        }
+        catch
+        {
+            return string.Empty;
+        }
+    }
+
+    static string ReadContentTextWithFreshDriver(string url)
+    {
+        try
+        {
+            using var driver = CreateChromeDriver();
+            driver.Manage().Timeouts().PageLoad = TimeSpan.FromSeconds(25);
+
+            var wait = new WebDriverWait(driver, TimeSpan.FromSeconds(12));
+            driver.Navigate().GoToUrl(url);
+            WaitContentPresent(driver, wait);
+            return ReadContentText(driver);
+        }
+        catch
+        {
+            return string.Empty;
+        }
+    }
+
     static string NormalizeForMatch(string value)
     {
         if (string.IsNullOrWhiteSpace(value))
@@ -577,5 +655,23 @@ class Program
             ((IJavaScriptExecutor)driver).ExecuteScript("arguments[0].scrollIntoView({block:'center'});", el);
         }
         catch { /* ignora */ }
+    }
+
+    static ChromeDriver CreateChromeDriver()
+    {
+        var options = new ChromeOptions
+        {
+            PageLoadStrategy = PageLoadStrategy.Eager
+        };
+        options.AddArgument("--start-maximized");
+        options.AddArgument("--disable-dev-shm-usage");
+        options.AddArgument("--no-sandbox");
+        options.AddArgument("--disable-background-networking");
+        options.AddArgument("--disable-background-timer-throttling");
+        options.AddArgument("--disable-renderer-backgrounding");
+        options.AddArgument("--disable-features=BackForwardCache,OptimizationHints,Translate");
+
+        var service = ChromeDriverService.CreateDefaultService();
+        return new ChromeDriver(service, options, TimeSpan.FromMinutes(4));
     }
 }

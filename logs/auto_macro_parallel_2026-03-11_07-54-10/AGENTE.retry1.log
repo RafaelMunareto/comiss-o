@@ -1,0 +1,51 @@
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 52922
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 52922.
+Usando período: 01-01-2026 até 11-03-2026 (env override se definido)
+
+🔎 Processando cargo: AGENTE
+URL: https://in.gov.br/consulta/-/buscar/dou?q=%22AGENTE+DE+POLICIA+FEDERAL%22&s=todos&exactDate=personalizado&sortType=0&publishFrom=01-01-2026&publishTo=11-03-2026
+Página ativa inicial: 1 | Total de páginas: 14
+
+🧿 Processando página 1/14...
+- 20 links encontrados nesta página
+✅ Link salvo (AGENTE): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-743-de-26-de-fevereiro-de-2026-691504877
+
+🧿 Processando página 2/14...
+- 20 links encontrados nesta página
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-758-de-27-de-fevereiro-de-2026-690277154
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-766-de-2-de-marco-de-2026-690256428
+
+🧿 Processando página 3/14...
+- 20 links encontrados nesta página
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-738-de-26-de-fevereiro-de-2026-689972746
+[1773227135.625][SEVERE]: Unable to receive message from renderer
+⚠️ Erro ao processar link https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-760-de-27-de-fevereiro-de-2026-689967060: invalid session id: session deleted as the browser has closed the connection
+from disconnected: Unable to receive message from renderer
+  (Session info: chrome=145.0.7632.162)
+⚠️ Erro ao processar link https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-768-de-2-de-marco-de-2026-689954587: invalid session id
+⚠️ Erro ao processar link https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-741-de-26-de-fevereiro-de-2026-689949292: invalid session id
+⚠️ Erro ao processar link https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-739-de-26-de-fevereiro-de-2026-689937462: invalid session id
+⚠️ Erro ao processar link https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-751-de-27-de-fevereiro-de-2026-689935476: invalid session id
+⚠️ Erro ao processar link https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-745-de-26-de-fevereiro-de-2026-689911284: invalid session id
+⚠️ Erro ao processar link https://www.in.gov.br/web/dou/-/edital-n-24-pf-policial-de-27-de-fevereiro-de-2026-689896456: invalid session id
+⚠️ Erro ao processar link https://www.in.gov.br/web/dou/-/edital-n-2-de-26-de-fevereiro-de-2026-689876834: invalid session id
+⚠️ Erro ao processar link https://www.in.gov.br/web/dou/-/edital-n-2-de-26-de-fevereiro-de-2026-689783515: invalid session id
+⚠️ Erro ao processar link https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-595-de-18-de-fevereiro-de-2026-689677379: invalid session id
+⚠️ Erro ao processar link https://www.in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-108-de-26-de-janeiro-de-2026-689657702: invalid session id
+⚠️ Erro ao processar link https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-749-de-26-de-fevereiro-de-2026-689604117: invalid session id
+⚠️ Erro ao processar link https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-641-de-23-de-fevereiro-de-2026-689327618: invalid session id
+⚠️ Erro ao processar link https://www.in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-215-de-25-de-fevereiro-de-2026-689320032: invalid session id
+⚠️ Erro ao processar link https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-640-de-23-de-fevereiro-de-2026-689307994: invalid session id
+⚠️ Erro ao processar link https://www.in.gov.br/web/dou/-/portarias-dg/pf-de-24-de-fevereiro-de-2026-688998174: invalid session id
+⚠️ Erro ao processar link https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-694-de-23-de-fevereiro-de-2026-688743791: invalid session id
+
+🧿 Processando página 4/14...
+Unhandled exception. OpenQA.Selenium.WebDriverException: invalid session id
+   at OpenQA.Selenium.WebDriver.UnpackAndThrowOnError(Response errorResponse, String commandToExecute)
+   at OpenQA.Selenium.WebDriver.ExecuteAsync(String driverCommandToExecute, Dictionary`2 parameters)
+   at OpenQA.Selenium.WebDriver.FindElements(By by)
+   at Program.GetResultadosHrefs(IWebDriver driver, String baseUrl) in /private/tmp/macro_dou_proj/Program.cs:line 377
+   at Program.Main() in /private/tmp/macro_dou_proj/Program.cs:line 180
+scripts/auto_macro_parallel.sh: line 124: 22897 Abort trap: 6           dotnet "$DLL"
