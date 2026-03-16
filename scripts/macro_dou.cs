@@ -77,15 +77,50 @@ class Program
         "reintegracao",
         "reversao",
         "aproveitamento",
+        "extrato de rescisao do contrato",
+        "contratante",
+        "contratado",
+        "contratada",
+        "comprasnet",
+        "contratante:",
         "Dispensar",
         "Designar",
         "promo"
     };
 
+    static readonly Regex[] NomeServidorPatterns = new[]
+    {
+        new Regex(
+            @"ocupado\s+pelo\s+servidor\s+(?<nome>[A-ZÀ-Ý][A-ZÀ-Ý'\- ]{5,}?),\s*matr[ií]culas?",
+            RegexOptions.Compiled | RegexOptions.CultureInvariant
+        ),
+        new Regex(
+            @"\b(?:a|ao)\s+(?<nome>[A-ZÀ-Ý][A-ZÀ-Ý'\- ]{5,}?),\s*(?:matr[ií]cula(?:s)?\s+(?:PF\s*n[º°]\s*[\d\.\-]+\s+e\s+)?SIAPE|ocupante\s+do\s+cargo|do\s+quadro\s+de\s+pessoal)",
+            RegexOptions.Compiled | RegexOptions.CultureInvariant
+        ),
+        new Regex(
+            @"(?<nome>[A-ZÀ-Ý][A-ZÀ-Ý'\- ]{5,}?),\s*(?:matr[ií]cula(?:s)?\s+(?:PF\s*n[º°]\s*[\d\.\-]+\s+e\s+)?SIAPE|ocupante\s+do\s+cargo|do\s+quadro\s+de\s+pessoal)",
+            RegexOptions.Compiled | RegexOptions.CultureInvariant
+        ),
+    };
+
+    static readonly string[] NomeServidorStopTerms = new[]
+    {
+        "POLICIA FEDERAL",
+        "DIRETORA DE GESTAO",
+        "GESTAO DE PESSOAS",
+        "MINISTERIO DA JUSTICA",
+        "SEGURANCA PUBLICA",
+        "QUADRO DE PESSOAL",
+        "SERVICO DE MOBILIZACAO",
+        "PORTARIA",
+        "PROCESSO",
+        "CLASSE ESPECIAL",
+    };
+
     static void Main()
     {
-        using var driver = CreateChromeDriver();
-        driver.Manage().Timeouts().PageLoad = TimeSpan.FromMinutes(4);
+        var driver = CreateConfiguredChromeDriver(TimeSpan.FromMinutes(4));
         var wait = new WebDriverWait(driver, TimeSpan.FromSeconds(30));
         var shortWait = new WebDriverWait(driver, TimeSpan.FromSeconds(10));
 
@@ -112,8 +147,12 @@ class Program
         var onlyCargo = (Environment.GetEnvironmentVariable("ONLY_CARGO") ?? string.Empty).Trim();
         if (!string.IsNullOrWhiteSpace(onlyCargo))
         {
+            var cargoKeysSelecionados = string.Equals(onlyCargo, "ESCRIVAO", StringComparison.OrdinalIgnoreCase)
+                ? new HashSet<string>(new[] { "ESCRIVAO", "ESCRIVA" }, StringComparer.OrdinalIgnoreCase)
+                : new HashSet<string>(new[] { onlyCargo }, StringComparer.OrdinalIgnoreCase);
+
             cargos = cargos
-                .Where(kv => string.Equals(kv.Key, onlyCargo, StringComparison.OrdinalIgnoreCase))
+                .Where(kv => cargoKeysSelecionados.Contains(kv.Key))
                 .ToDictionary(kv => kv.Key, kv => kv.Value, StringComparer.OrdinalIgnoreCase);
 
             if (cargos.Count == 0)
@@ -123,123 +162,153 @@ class Program
             }
         }
 
-        foreach (var cargo in cargos)
+        try
         {
-            string nomeCargo = cargo.Key;
-            string termoBusca = cargo.Value;
-
-            // Query no formato solicitado: ddm__text__21040__texto_pt_BR-"TERMO"
-            // Busca exata no DOU (com aspas), ex.: %22CRIMINAL+FEDERAL%22
-            string termoQuery = $"\"{termoBusca}\"".Trim();
-            string termoEscapado = Uri.EscapeDataString(termoQuery).Replace("%20", "+");
-
-            // Usa publishFrom/publishTo conforme exemplo fornecido
-            string urlConsulta =
-                $"https://in.gov.br/consulta/-/buscar/dou?q={termoEscapado}&s=todos&exactDate=personalizado&sortType=0&publishFrom={dataInicial}&publishTo={dataFinal}";
-
-            Console.WriteLine($"\n🔎 Processando cargo: {nomeCargo}");
-            Console.WriteLine($"URL: {urlConsulta}");
-
-            var linksValidos = new ConcurrentDictionary<string, byte>(StringComparer.OrdinalIgnoreCase);
-            var linksProcessados = new ConcurrentDictionary<string, byte>(StringComparer.OrdinalIgnoreCase);
-
-            try
+            foreach (var cargo in cargos)
             {
-                driver.Navigate().GoToUrl(urlConsulta);
-                WaitForReady(driver, 30);
-                DismissCookieBannerIfPresent(driver);
-                bool hasResults = WaitResultsPresent(driver, wait);
-                if (!hasResults)
+                string nomeCargo = cargo.Key;
+                string termoBusca = cargo.Value;
+
+                // Query no formato solicitado: ddm__text__21040__texto_pt_BR-"TERMO"
+                // Busca exata no DOU (com aspas), ex.: %22CRIMINAL+FEDERAL%22
+                string termoQuery = $"\"{termoBusca}\"".Trim();
+                string termoEscapado = Uri.EscapeDataString(termoQuery).Replace("%20", "+");
+
+                // Usa publishFrom/publishTo conforme exemplo fornecido
+                string urlConsulta =
+                    $"https://in.gov.br/consulta/-/buscar/dou?q={termoEscapado}&s=todos&exactDate=personalizado&sortType=0&publishFrom={dataInicial}&publishTo={dataFinal}";
+
+                Console.WriteLine($"\n🔎 Processando cargo: {nomeCargo}");
+                Console.WriteLine($"URL: {urlConsulta}");
+
+                var linksValidos = new ConcurrentDictionary<string, byte>(StringComparer.OrdinalIgnoreCase);
+                var linksProcessados = new ConcurrentDictionary<string, byte>(StringComparer.OrdinalIgnoreCase);
+                var linksValidosEmOrdem = new List<string>();
+                var nomesServidorPorLink = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                ChromeDriver? contentDriver = null;
+                try
                 {
-                    var caminhoArquivoVazio = Path.GetFullPath($"links_{nomeCargo}.txt");
-                    File.WriteAllLines(caminhoArquivoVazio, Array.Empty<string>());
-                    Console.WriteLine("ℹ️ Nenhum resultado encontrado. Pulando para o próximo cargo.");
-                    Console.WriteLine($"📄 Arquivo salvo em: {caminhoArquivoVazio}");
-                    continue;
-                }
-            }
-            catch (WebDriverException ex)
-            {
-                Console.WriteLine($"❌ Erro ao acessar URL para {nomeCargo}: {ex.Message}");
-                continue;
-            }
-
-            int currentPage = GetActivePageNumber(driver);
-            int totalPages = GetTotalPages(driver);
-
-            if (currentPage <= 0) currentPage = 1;
-            if (totalPages <= 0) totalPages = 1;
-
-            Console.WriteLine($"Página ativa inicial: {currentPage} | Total de páginas: {totalPages}");
-
-            for (int page = currentPage; page <= totalPages; page++)
-            {
-                if (totalPages > 1)
-                    EnsureOnPage(driver, page, shortWait);
-
-                Console.WriteLine($"\n🧿 Processando página {page}/{totalPages}...");
-
-                var hrefs = GetResultadosHrefs(driver, baseUrl);
-                if (hrefs.Count == 0 && page > 1)
-                {
-                    // Fallback: algumas páginas perdem o seletor principal após navegação/back.
-                    Thread.Sleep(250);
-                    EnsureOnPage(driver, page, shortWait);
-                    hrefs = GetResultadosHrefs(driver, baseUrl);
-                }
-                Console.WriteLine($"- {hrefs.Count} links encontrados nesta página");
-
-                foreach (var item in hrefs.Select((link, index) => (link, index: index + 1)))
-                {
-                    var link = item.link;
-                    if (!linksProcessados.TryAdd(link, 0))
-                        continue;
-
                     try
                     {
-                        Console.WriteLine($"  • Link {item.index}/{hrefs.Count}: {link}");
-                        string texto = ReadContentTextFromUrl(link);
-                        if (string.IsNullOrWhiteSpace(texto))
+                        if (!NavigateToSearchPage(driver, wait, urlConsulta))
                         {
-                            Console.WriteLine($"  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: {link}");
-                            texto = ReadContentTextWithFreshDriver(link);
+                            var caminhoArquivoVazio = Path.GetFullPath($"links_{nomeCargo}.txt");
+                            File.WriteAllLines(caminhoArquivoVazio, Array.Empty<string>());
+                            Console.WriteLine("ℹ️ Nenhum resultado encontrado. Pulando para o próximo cargo.");
+                            Console.WriteLine($"📄 Arquivo salvo em: {caminhoArquivoVazio}");
+                            continue;
                         }
+                    }
+                    catch (WebDriverException ex)
+                    {
+                        Console.WriteLine($"❌ Erro ao acessar URL para {nomeCargo}: {ex.Message}");
+                        continue;
+                    }
 
-                        if (string.IsNullOrWhiteSpace(texto))
+                    int currentPage = GetActivePageNumber(driver);
+                    int totalPages = GetTotalPages(driver);
+
+                    if (currentPage <= 0) currentPage = 1;
+                    if (totalPages <= 0) totalPages = 1;
+
+                    Console.WriteLine($"Página ativa inicial: {currentPage} | Total de páginas: {totalPages}");
+
+                    for (int page = currentPage; page <= totalPages; page++)
+                    {
+                        Console.WriteLine($"\n🧿 Processando página {page}/{totalPages}...");
+
+                        List<string> hrefs;
+                        try
                         {
-                            Console.WriteLine($"  ◦ Sem conteúdo após fallback: {link}");
+                            hrefs = GetResultadosHrefsWithRetry(
+                                ref driver,
+                                ref wait,
+                                ref shortWait,
+                                urlConsulta,
+                                page,
+                                totalPages,
+                                baseUrl
+                            );
+                        }
+                        catch (WebDriverException ex)
+                        {
+                            Console.WriteLine($"⚠️ Falha ao recuperar links da página {page}: {ex.Message}");
                             continue;
                         }
 
-                        string textoNorm = NormalizeForMatch(texto);
+                        Console.WriteLine($"- {hrefs.Count} links encontrados nesta página");
 
-                        // regras do print
-                        bool contemPalavraChave = ContainsAny(textoNorm, TermosVacancia);
-
-                        bool contemBloqueio = ContainsAny(textoNorm, TermosBloqueio);
-
-                        if (contemPalavraChave && !contemBloqueio)
+                        foreach (var item in hrefs.Select((link, index) => (link, index: index + 1)))
                         {
-                            if (linksValidos.TryAdd(link, 0))
-                                Console.WriteLine($"✅ Link salvo ({nomeCargo}): {link}");
+                            var link = item.link;
+                            if (!linksProcessados.TryAdd(link, 0))
+                                continue;
+
+                            try
+                            {
+                                Console.WriteLine($"  • Link {item.index}/{hrefs.Count}: {link}");
+                                string texto = ReadContentTextFromUrl(link);
+                                if (string.IsNullOrWhiteSpace(texto))
+                                {
+                                    Console.WriteLine($"  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: {link}");
+                                    texto = ReadContentTextWithFallbackDriver(ref contentDriver, link);
+                                }
+
+                                if (string.IsNullOrWhiteSpace(texto))
+                                {
+                                    Console.WriteLine($"  ◦ Sem conteúdo após fallback: {link}");
+                                    continue;
+                                }
+
+                                string textoNorm = NormalizeForMatch(texto);
+
+                                // regras do print
+                                bool contemPalavraChave = ContainsAny(textoNorm, TermosVacancia);
+
+                                bool contemBloqueio = ContainsAny(textoNorm, TermosBloqueio);
+
+                                if (contemPalavraChave && !contemBloqueio)
+                                {
+                                    if (linksValidos.TryAdd(link, 0))
+                                    {
+                                        linksValidosEmOrdem.Add(link);
+                                        var nomeServidor = ExtractServidorNome(texto);
+                                        if (!string.IsNullOrWhiteSpace(nomeServidor))
+                                            nomesServidorPorLink[link] = nomeServidor;
+                                        Console.WriteLine($"✅ Link salvo ({nomeCargo}): {link}");
+                                    }
+                                }
+                            }
+                            catch (Exception ex)
+                            {
+                                Console.WriteLine($"⚠️ Erro ao processar link {link}: {ex.Message}");
+                            }
                         }
+
                     }
-                    catch (Exception ex)
-                    {
-                        Console.WriteLine($"⚠️ Erro ao processar link {link}: {ex.Message}");
-                    }
+
+                    var linksFinais = DeduplicateLinksByServidor(linksValidosEmOrdem, nomesServidorPorLink);
+                    var caminhoArquivo = Path.GetFullPath($"links_{nomeCargo}.txt");
+                    File.WriteAllLines(caminhoArquivo, linksFinais.OrderBy(link => link));
+
+                    Console.WriteLine($"\n✅ Finalizado para {nomeCargo}");
+                    if (linksValidos.Count != linksFinais.Count)
+                        Console.WriteLine($"🧹 Duplicados por nome removidos: {linksValidos.Count - linksFinais.Count}");
+                    Console.WriteLine($"🔗 Total de links válidos: {linksFinais.Count}");
+                    Console.WriteLine($"📄 Arquivo salvo em: {caminhoArquivo}");
+                }
+                finally
+                {
+                    DisposeDriver(contentDriver);
                 }
             }
 
-            var caminhoArquivo = Path.GetFullPath($"links_{nomeCargo}.txt");
-            File.WriteAllLines(caminhoArquivo, linksValidos.Keys.OrderBy(link => link));
-
-            Console.WriteLine($"\n✅ Finalizado para {nomeCargo}");
-            Console.WriteLine($"🔗 Total de links válidos: {linksValidos.Count}");
-            Console.WriteLine($"📄 Arquivo salvo em: {caminhoArquivo}");
+            Console.WriteLine("\n🎯 Todos os cargos processados com sucesso.");
         }
-
-        Console.WriteLine("\n🎯 Todos os cargos processados com sucesso.");
+        finally
+        {
+            DisposeDriver(driver);
+        }
     }
 
     // =========================
@@ -392,6 +461,7 @@ class Program
                             h.StartsWith("http", StringComparison.OrdinalIgnoreCase)
                                 ? h
                                 : (baseUrl.TrimEnd('/') + "/" + h.TrimStart('/')))
+                        .Select(NormalizeDouUrl)
                         .Where(h => h.Contains("/web/dou/-/", StringComparison.OrdinalIgnoreCase))
                         .Distinct(StringComparer.OrdinalIgnoreCase)
                         .ToList();
@@ -407,6 +477,7 @@ class Program
                 h.StartsWith("http", StringComparison.OrdinalIgnoreCase)
                     ? h
                     : (baseUrl.TrimEnd('/') + "/" + h.TrimStart('/')))
+            .Select(NormalizeDouUrl)
             .Where(h => h.Contains("/web/dou/-/", StringComparison.OrdinalIgnoreCase))
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
@@ -498,6 +569,87 @@ class Program
         }
     }
 
+    static ChromeDriver CreateConfiguredChromeDriver(TimeSpan pageLoadTimeout)
+    {
+        var driver = CreateChromeDriver();
+        driver.Manage().Timeouts().PageLoad = pageLoadTimeout;
+        return driver;
+    }
+
+    static void DisposeDriver(IWebDriver? driver)
+    {
+        if (driver == null)
+            return;
+
+        try { driver.Quit(); } catch { /* ignora */ }
+        try { driver.Dispose(); } catch { /* ignora */ }
+    }
+
+    static bool NavigateToSearchPage(IWebDriver driver, WebDriverWait wait, string urlConsulta)
+    {
+        driver.Navigate().GoToUrl(urlConsulta);
+        WaitForReady(driver, 30);
+        DismissCookieBannerIfPresent(driver);
+        return WaitResultsPresent(driver, wait);
+    }
+
+    static void RecreateMainDriver(
+        ref ChromeDriver driver,
+        ref WebDriverWait wait,
+        ref WebDriverWait shortWait,
+        string urlConsulta)
+    {
+        DisposeDriver(driver);
+        driver = CreateConfiguredChromeDriver(TimeSpan.FromMinutes(4));
+        wait = new WebDriverWait(driver, TimeSpan.FromSeconds(30));
+        shortWait = new WebDriverWait(driver, TimeSpan.FromSeconds(10));
+        NavigateToSearchPage(driver, wait, urlConsulta);
+    }
+
+    static List<string> GetResultadosHrefsWithRetry(
+        ref ChromeDriver driver,
+        ref WebDriverWait wait,
+        ref WebDriverWait shortWait,
+        string urlConsulta,
+        int page,
+        int totalPages,
+        string baseUrl)
+    {
+        const int maxAttempts = 3;
+
+        for (int attempt = 1; attempt <= maxAttempts; attempt++)
+        {
+            try
+            {
+                if (totalPages > 1)
+                    EnsureOnPage(driver, page, shortWait);
+
+                var hrefs = GetResultadosHrefs(driver, baseUrl);
+                if (hrefs.Count == 0 && page > 1)
+                {
+                    // Fallback: algumas páginas perdem o seletor principal após navegação/back.
+                    Thread.Sleep(250);
+                    EnsureOnPage(driver, page, shortWait);
+                    hrefs = GetResultadosHrefs(driver, baseUrl);
+                }
+
+                return hrefs;
+            }
+            catch (WebDriverException ex)
+            {
+                if (attempt == maxAttempts)
+                    throw;
+
+                Console.WriteLine(
+                    $"⚠️ Sessão principal caiu na página {page}. Recriando navegador ({attempt + 1}/{maxAttempts}): {ex.Message}"
+                );
+                RecreateMainDriver(ref driver, ref wait, ref shortWait, urlConsulta);
+            }
+        }
+
+        return new List<string>();
+    }
+
     static HttpClient CreateHttpClient()
     {
         var handler = new HttpClientHandler
@@ -520,64 +672,210 @@ class Program
         return client;
     }
 
-    static string ReadContentTextFromUrl(string url)
+    static string NormalizeDouUrl(string url)
     {
-        try
-        {
-            using var response = Http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead).GetAwaiter().GetResult();
-            response.EnsureSuccessStatusCode();
-
-            using var stream = response.Content.ReadAsStreamAsync().GetAwaiter().GetResult();
-            using var reader = new StreamReader(stream);
-            var htmlBuilder = new StringBuilder();
-            var buffer = new char[8192];
-
-            while (htmlBuilder.Length < 300_000)
-            {
-                int limite = Math.Min(buffer.Length, 300_000 - htmlBuilder.Length);
-                int lidos = reader.Read(buffer, 0, limite);
-                if (lidos <= 0)
-                    break;
-
-                htmlBuilder.Append(buffer, 0, lidos);
-            }
-
-            var html = htmlBuilder.ToString();
-            if (string.IsNullOrWhiteSpace(html))
-                return string.Empty;
-
-            var semScript = Regex.Replace(
-                html,
-                "<(script|style)[^>]*>.*?</\\1>",
-                " ",
-                RegexOptions.IgnoreCase | RegexOptions.Singleline
-            );
-            var semTags = Regex.Replace(semScript, "<[^>]+>", " ");
-            var decoded = WebUtility.HtmlDecode(semTags);
-            return Regex.Replace(decoded, "\\s+", " ").Trim();
-        }
-        catch
-        {
+        if (string.IsNullOrWhiteSpace(url))
             return string.Empty;
-        }
+
+        return url
+            .Trim()
+            .Replace("https://www.in.gov.br/", "https://in.gov.br/", StringComparison.OrdinalIgnoreCase)
+            .Replace("http://www.in.gov.br/", "https://in.gov.br/", StringComparison.OrdinalIgnoreCase)
+            .Replace("http://in.gov.br/", "https://in.gov.br/", StringComparison.OrdinalIgnoreCase);
     }
 
-    static string ReadContentTextWithFreshDriver(string url)
+    static string ReadContentTextFromUrl(string url)
     {
-        try
-        {
-            using var driver = CreateChromeDriver();
-            driver.Manage().Timeouts().PageLoad = TimeSpan.FromSeconds(25);
+        url = NormalizeDouUrl(url);
 
-            var wait = new WebDriverWait(driver, TimeSpan.FromSeconds(12));
-            driver.Navigate().GoToUrl(url);
-            WaitContentPresent(driver, wait);
-            return ReadContentText(driver);
-        }
-        catch
+        const int maxAttempts = 3;
+
+        for (int attempt = 1; attempt <= maxAttempts; attempt++)
         {
-            return string.Empty;
+            try
+            {
+                using var response = Http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead).GetAwaiter().GetResult();
+                response.EnsureSuccessStatusCode();
+
+                using var stream = response.Content.ReadAsStreamAsync().GetAwaiter().GetResult();
+                using var reader = new StreamReader(stream);
+                var htmlBuilder = new StringBuilder();
+                var buffer = new char[8192];
+
+                while (htmlBuilder.Length < 300_000)
+                {
+                    int limite = Math.Min(buffer.Length, 300_000 - htmlBuilder.Length);
+                    int lidos = reader.Read(buffer, 0, limite);
+                    if (lidos <= 0)
+                        break;
+
+                    htmlBuilder.Append(buffer, 0, lidos);
+                }
+
+                var html = htmlBuilder.ToString();
+                if (string.IsNullOrWhiteSpace(html))
+                    continue;
+
+                var semScript = Regex.Replace(
+                    html,
+                    "<(script|style)[^>]*>.*?</\\1>",
+                    " ",
+                    RegexOptions.IgnoreCase | RegexOptions.Singleline
+                );
+                var semTags = Regex.Replace(semScript, "<[^>]+>", " ");
+                var decoded = WebUtility.HtmlDecode(semTags);
+                var texto = Regex.Replace(decoded, "\\s+", " ").Trim();
+
+                if (!string.IsNullOrWhiteSpace(texto))
+                    return texto;
+            }
+            catch
+            {
+                // tenta novamente abaixo
+            }
+
+            if (attempt < maxAttempts)
+                Thread.Sleep(500 * attempt);
         }
+
+        return string.Empty;
+    }
+
+    static string ReadContentTextWithFallbackDriver(ref ChromeDriver? driver, string url)
+    {
+        url = NormalizeDouUrl(url);
+        const int maxAttempts = 3;
+
+        for (int attempt = 1; attempt <= maxAttempts; attempt++)
+        {
+            try
+            {
+                driver ??= CreateConfiguredChromeDriver(TimeSpan.FromSeconds(45));
+
+                var wait = new WebDriverWait(driver, TimeSpan.FromSeconds(20));
+                driver.Navigate().GoToUrl(url);
+
+                try
+                {
+                    WaitContentPresent(driver, wait);
+                }
+                catch
+                {
+                    // Em páginas lentas do IN.gov o renderer pode estourar o timeout
+                    // mesmo com parte relevante do conteúdo já carregada.
+                }
+
+                var texto = ReadContentText(driver);
+                if (!string.IsNullOrWhiteSpace(texto))
+                    return texto;
+            }
+            catch
+            {
+                if (driver != null)
+                {
+                    try
+                    {
+                        var textoParcial = ReadContentText(driver);
+                        if (!string.IsNullOrWhiteSpace(textoParcial))
+                            return textoParcial;
+                    }
+                    catch
+                    {
+                        // ignora e tenta novamente abaixo
+                    }
+                }
+
+                DisposeDriver(driver);
+                driver = null;
+            }
+
+            if (attempt < maxAttempts)
+            {
+                Console.WriteLine($"  ◦ Retry browser isolado {attempt + 1}/{maxAttempts}: {url}");
+                Thread.Sleep(750);
+            }
+        }
+
+        return string.Empty;
+    }
+
+    static List<string> DeduplicateLinksByServidor(
+        IEnumerable<string> orderedLinks,
+        IReadOnlyDictionary<string, string> nomesServidorPorLink)
+    {
+        var linksFinais = new List<string>();
+        var nomesVistos = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var link in orderedLinks)
+        {
+            if (nomesServidorPorLink.TryGetValue(link, out var nomeServidor) && !string.IsNullOrWhiteSpace(nomeServidor))
+            {
+                var nomeKey = BuildServidorNomeKey(nomeServidor);
+                if (!string.IsNullOrWhiteSpace(nomeKey) && !nomesVistos.Add(nomeKey))
+                {
+                    Console.WriteLine($"↺ Link descartado por nome repetido ({nomeServidor}): {link}");
+                    continue;
+                }
+            }
+
+            linksFinais.Add(link);
+        }
+
+        return linksFinais;
+    }
+
+    static string? ExtractServidorNome(string texto)
+    {
+        if (string.IsNullOrWhiteSpace(texto))
+            return null;
+
+        var textoCompacto = Regex.Replace(texto, "\\s+", " ").Trim();
+
+        foreach (var pattern in NomeServidorPatterns)
+        {
+            foreach (Match match in pattern.Matches(textoCompacto))
+            {
+                var nome = NormalizePessoaNome(match.Groups["nome"].Value);
+                if (IsPlausibleServidorNome(nome))
+                    return nome;
+            }
+        }
+
+        return null;
+    }
+
+    static string NormalizePessoaNome(string nome)
+    {
+        if (string.IsNullOrWhiteSpace(nome))
+            return string.Empty;
+
+        var cleaned = nome.Trim().Trim('"', '\'', '“', '”', ',', '.', ';', ':');
+        cleaned = Regex.Replace(cleaned, "\\s+", " ");
+        return cleaned.ToUpperInvariant();
+    }
+
+    static string BuildServidorNomeKey(string nome)
+    {
+        return Regex.Replace(NormalizeForMatch(nome), "\\s+", " ").Trim();
+    }
+
+    static bool IsPlausibleServidorNome(string nome)
+    {
+        if (string.IsNullOrWhiteSpace(nome))
+            return false;
+
+        var nomeKey = BuildServidorNomeKey(nome).ToUpperInvariant();
+        if (nomeKey.Length < 8 || nomeKey.Length > 120)
+            return false;
+
+        var parts = nomeKey.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length < 2 || parts.Length > 8)
+            return false;
+
+        if (NomeServidorStopTerms.Any(term => nomeKey.Contains(term)))
+            return false;
+
+        return parts.All(part => part.All(ch => char.IsLetter(ch) || ch == '\'' || ch == '-'));
     }
 
     static string NormalizeForMatch(string value)
@@ -605,7 +903,8 @@ class Program
 
         foreach (var term in terms)
         {
-            if (!string.IsNullOrWhiteSpace(term) && text.Contains(term))
+            var normalizedTerm = NormalizeForMatch(term);
+            if (!string.IsNullOrWhiteSpace(normalizedTerm) && text.Contains(normalizedTerm))
                 return true;
         }
 

@@ -1,0 +1,198 @@
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 59109
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 59109.
+Usando período: 01-02-2026 até 13-03-2026 (env override se definido)
+
+🔎 Processando cargo: AGENTE
+URL: https://in.gov.br/consulta/-/buscar/dou?q=%22AGENTE+DE+POLICIA+FEDERAL%22&s=todos&exactDate=personalizado&sortType=0&publishFrom=01-02-2026&publishTo=13-03-2026
+Página ativa inicial: 1 | Total de páginas: 10
+
+🧿 Processando página 1/10...
+- 20 links encontrados nesta página
+  • Link 1/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-901-de-11-de-marco-de-2026-692479234
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-901-de-11-de-marco-de-2026-692479234
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 59164
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 59164.
+  • Link 2/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-932-de-12-de-marco-de-2026-692476785
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-932-de-12-de-marco-de-2026-692476785
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 59235
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 59235.
+  • Link 3/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-938-de-12-de-marco-de-2026-692476706
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-938-de-12-de-marco-de-2026-692476706
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 59323
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 59323.
+  ◦ Sem conteúdo após fallback: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-938-de-12-de-marco-de-2026-692476706
+  • Link 4/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-939-de-12-de-marco-de-2026-692463347
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-939-de-12-de-marco-de-2026-692463347
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 59407
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 59407.
+  • Link 5/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-934-de-12-de-marco-de-2026-692460740
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-934-de-12-de-marco-de-2026-692460740
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 59561
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 59561.
+  • Link 6/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-946-de-12-de-marco-de-2026-692460656
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-946-de-12-de-marco-de-2026-692460656
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 59664
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 59664.
+  ◦ Sem conteúdo após fallback: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-946-de-12-de-marco-de-2026-692460656
+  • Link 7/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-920-de-12-de-marco-de-2026-692455757
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-920-de-12-de-marco-de-2026-692455757
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 59840
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 59840.
+  ◦ Sem conteúdo após fallback: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-920-de-12-de-marco-de-2026-692455757
+  • Link 8/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-933-de-12-de-marco-de-2026-692455678
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-933-de-12-de-marco-de-2026-692455678
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 60043
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 60043.
+  ◦ Sem conteúdo após fallback: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-933-de-12-de-marco-de-2026-692455678
+  • Link 9/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-941-de-12-de-marco-de-2026-692446784
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-941-de-12-de-marco-de-2026-692446784
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 60195
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 60195.
+  • Link 10/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-897-de-11-de-marco-de-2026-692445388
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-897-de-11-de-marco-de-2026-692445388
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 60271
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 60271.
+  • Link 11/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-900-de-11-de-marco-de-2026-692442730
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-900-de-11-de-marco-de-2026-692442730
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 60363
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 60363.
+  ◦ Sem conteúdo após fallback: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-900-de-11-de-marco-de-2026-692442730
+  • Link 12/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-945-de-12-de-marco-de-2026-692440626
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-945-de-12-de-marco-de-2026-692440626
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 60470
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 60470.
+  • Link 13/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-891-de-10-de-marco-de-2026-692438874
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-891-de-10-de-marco-de-2026-692438874
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 60618
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 60618.
+  ◦ Sem conteúdo após fallback: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-891-de-10-de-marco-de-2026-692438874
+  • Link 14/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-942-de-12-de-marco-de-2026-692426782
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-942-de-12-de-marco-de-2026-692426782
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 60716
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 60716.
+  • Link 15/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-19.081-de-10-de-marco-de-2026-692419736
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-19.081-de-10-de-marco-de-2026-692419736
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 60776
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 60776.
+  • Link 16/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-898-de-11-de-marco-de-2026-692158153
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-898-de-11-de-marco-de-2026-692158153
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 60830
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 60830.
+✅ Link salvo (AGENTE): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-898-de-11-de-marco-de-2026-692158153
+  • Link 17/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-881-de-10-de-marco-de-2026-692153966
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-881-de-10-de-marco-de-2026-692153966
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 60899
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 60899.
+✅ Link salvo (AGENTE): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-881-de-10-de-marco-de-2026-692153966
+  • Link 18/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-902-de-11-de-marco-de-2026-692147253
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-902-de-11-de-marco-de-2026-692147253
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 61024
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 61024.
+  ◦ Sem conteúdo após fallback: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-902-de-11-de-marco-de-2026-692147253
+  • Link 19/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-882-de-10-de-marco-de-2026-692117501
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-882-de-10-de-marco-de-2026-692117501
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 61161
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 61161.
+✅ Link salvo (AGENTE): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-882-de-10-de-marco-de-2026-692117501
+  • Link 20/20: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-255-de-4-de-marco-de-2026-691830645
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-255-de-4-de-marco-de-2026-691830645
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 61229
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 61229.
+
+🧿 Processando página 2/10...
+- 20 links encontrados nesta página
+  • Link 1/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-889-de-10-de-marco-de-2026-691820659
+  • Link 2/20: https://www.in.gov.br/web/dou/-/despacho-de-9-de-marco-de-2026-691815218
+  • Link 3/20: https://www.in.gov.br/web/dou/-/portaria-dgp-n-877-de-9-de-marco-de-2026-691813569
+  • Link 4/20: https://www.in.gov.br/web/dou/-/portaria-dg/pf-n-152-de-6-de-marco-de-2026-691547183
+  • Link 5/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-821-de-5-de-marco-de-2026-691547104
+  • Link 6/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-840-de-5-de-marco-de-2026-691532634
+  • Link 7/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-845-de-5-de-marco-de-2026-691520947
+  • Link 8/20: https://www.in.gov.br/web/dou/-/despacho-de-4-de-marco-de-2026-691511880
+  • Link 9/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-743-de-26-de-fevereiro-de-2026-691504877
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-743-de-26-de-fevereiro-de-2026-691504877
+  • Link 10/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-829-de-5-de-marco-de-2026-691232382
+  • Link 11/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-843-de-5-de-marco-de-2026-691229303
+  • Link 12/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-850-de-5-de-marco-de-2026-691213582
+  • Link 13/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-846-de-5-de-marco-de-2026-691207769
+  • Link 14/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-842-de-5-de-marco-de-2026-691195956
+  • Link 15/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-848-de-5-de-marco-de-2026-691195821
+  • Link 16/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-844-de-5-de-marco-de-2026-691176601
+  • Link 17/20: https://www.in.gov.br/web/dou/-/edital-n-25-pf-policial-de-5-de-marco-de-2026-691093201
+  • Link 18/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-824-de-5-de-marco-de-2026-690901712
+  • Link 19/20: https://www.in.gov.br/web/dou/-/despachos-de-4-de-marco-de-2026-690892203
+  • Link 20/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-830-de-5-de-marco-de-2026-690892124
+
+🧿 Processando página 3/10...
+- 20 links encontrados nesta página
+  • Link 1/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-834-de-5-de-marco-de-2026-690890045
+  • Link 2/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-826-de-5-de-marco-de-2026-690881384
+  • Link 3/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-828-de-5-de-marco-de-2026-690879783
+  • Link 4/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-819-de-4-de-marco-de-2026-690860488
+  • Link 5/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-832-de-5-de-marco-de-2026-690860409
+  • Link 6/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-790-de-3-de-marco-de-2026-690823071
+  • Link 7/20: https://www.in.gov.br/web/dou/-/portarias-de-pessoal-cggp/saa/mjsp-de-3-de-marco-de-2026-690791651
+  • Link 8/20: https://www.in.gov.br/web/dou/-/despacho-n-61-de-2-de-marco-de-2026-690776643
+  • Link 9/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-781-de-2-de-marco-de-2026-690279282
+  • Link 10/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-758-de-27-de-fevereiro-de-2026-690277154
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-758-de-27-de-fevereiro-de-2026-690277154
+  • Link 11/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-762-de-27-de-fevereiro-de-2026-690275181
+  • Link 12/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-797-de-3-de-marco-de-2026-690267751
+  • Link 13/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-779-de-2-de-marco-de-2026-690263065
+  • Link 14/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-766-de-2-de-marco-de-2026-690256428
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-766-de-2-de-marco-de-2026-690256428
+  • Link 15/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-777-de-2-de-marco-de-2026-690255196
+  • Link 16/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-786-de-2-de-marco-de-2026-690255117
+  • Link 17/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-793-de-3-de-marco-de-2026-690249266
+  • Link 18/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-782-de-2-de-marco-de-2026-690243186
+  • Link 19/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-789-de-2-de-marco-de-2026-690243107
+  • Link 20/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-798-de-3-de-marco-de-2026-690238626
+
+🧿 Processando página 4/10...
+- 20 links encontrados nesta página
+  • Link 1/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-788-de-2-de-marco-de-2026-690237843
+  • Link 2/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-738-de-26-de-fevereiro-de-2026-689972746
+✅ Link salvo (AGENTE): https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-738-de-26-de-fevereiro-de-2026-689972746
+  • Link 3/20: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-760-de-27-de-fevereiro-de-2026-689967060

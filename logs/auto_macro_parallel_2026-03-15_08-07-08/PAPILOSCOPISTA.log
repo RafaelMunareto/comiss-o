@@ -1,0 +1,74 @@
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 61263
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 61263.
+Usando período: 01-02-2026 até 15-03-2026 (env override se definido)
+
+🔎 Processando cargo: PAPILOSCOPISTA
+URL: https://in.gov.br/consulta/-/buscar/dou?q=%22PAPILOSCOPISTA+POLICIAL+FEDERAL%22&s=todos&exactDate=personalizado&sortType=0&publishFrom=01-02-2026&publishTo=15-03-2026
+Página ativa inicial: 1 | Total de páginas: 2
+
+🧿 Processando página 1/2...
+- 20 links encontrados nesta página
+  • Link 1/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-905-de-11-de-marco-de-2026-692474194
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-905-de-11-de-marco-de-2026-692474194
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 61410
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 61410.
+  • Link 2/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-918-de-12-de-marco-de-2026-692428650
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-918-de-12-de-marco-de-2026-692428650
+  • Link 3/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-894-de-11-de-marco-de-2026-692158232
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-894-de-11-de-marco-de-2026-692158232
+✅ Link salvo (PAPILOSCOPISTA): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-894-de-11-de-marco-de-2026-692158232
+  • Link 4/20: https://in.gov.br/web/dou/-/portaria-dgp-n-877-de-9-de-marco-de-2026-691813569
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp-n-877-de-9-de-marco-de-2026-691813569
+  • Link 5/20: https://in.gov.br/web/dou/-/edital-n-25-pf-policial-de-5-de-marco-de-2026-691093201
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/edital-n-25-pf-policial-de-5-de-marco-de-2026-691093201
+  • Link 6/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-144-de-3-de-marco-de-2026-690859983
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-144-de-3-de-marco-de-2026-690859983
+  • Link 7/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-780-de-2-de-marco-de-2026-690256349
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-780-de-2-de-marco-de-2026-690256349
+  • Link 8/20: https://in.gov.br/web/dou/-/edital-n-24-pf-policial-de-27-de-fevereiro-de-2026-689896456
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/edital-n-24-pf-policial-de-27-de-fevereiro-de-2026-689896456
+  • Link 9/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-591-de-18-de-fevereiro-de-2026-688988345
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-591-de-18-de-fevereiro-de-2026-688988345
+✅ Link salvo (PAPILOSCOPISTA): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-591-de-18-de-fevereiro-de-2026-688988345
+  • Link 10/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-592-de-18-de-fevereiro-de-2026-688712200
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-592-de-18-de-fevereiro-de-2026-688712200
+✅ Link salvo (PAPILOSCOPISTA): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-592-de-18-de-fevereiro-de-2026-688712200
+  • Link 11/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-622-de-20-de-fevereiro-de-2026-688432862
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-622-de-20-de-fevereiro-de-2026-688432862
+  • Link 12/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-528-de-10-de-fevereiro-de-2026-687474315
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-528-de-10-de-fevereiro-de-2026-687474315
+✅ Link salvo (PAPILOSCOPISTA): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-528-de-10-de-fevereiro-de-2026-687474315
+  • Link 13/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-529-de-10-de-fevereiro-de-2026-687448044
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-529-de-10-de-fevereiro-de-2026-687448044
+✅ Link salvo (PAPILOSCOPISTA): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-529-de-10-de-fevereiro-de-2026-687448044
+  • Link 14/20: https://in.gov.br/web/dou/-/edital-n-23-pf-policial-de-12-de-fevereiro-de-2026-687196254
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/edital-n-23-pf-policial-de-12-de-fevereiro-de-2026-687196254
+  • Link 15/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-542-de-10-de-fevereiro-de-2026-686849267
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-542-de-10-de-fevereiro-de-2026-686849267
+  • Link 16/20: https://in.gov.br/web/dou/-/edital-n-22-pf-policial-de-10-de-fevereiro-de-2026-686685578
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/edital-n-22-pf-policial-de-10-de-fevereiro-de-2026-686685578
+  • Link 17/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-100-de-6-de-fevereiro-de-2026-686581850
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-100-de-6-de-fevereiro-de-2026-686581850
+  • Link 18/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-500-de-9-de-fevereiro-de-2026-686321605
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-500-de-9-de-fevereiro-de-2026-686321605
+  • Link 19/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-88-de-4-de-fevereiro-de-2026-686289062
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-88-de-4-de-fevereiro-de-2026-686289062
+  • Link 20/20: https://in.gov.br/web/dou/-/portaria-dgp-n-378-de-4-de-fevereiro-de-2026-685752500
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp-n-378-de-4-de-fevereiro-de-2026-685752500
+
+🧿 Processando página 2/2...
+- 4 links encontrados nesta página
+  • Link 1/4: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-438-de-4-de-fevereiro-de-2026-685724740
+  • Link 2/4: https://www.in.gov.br/web/dou/-/portaria-dgp-n-380-de-4-de-fevereiro-de-2026-685689551
+  • Link 3/4: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-316-de-28-de-janeiro-de-2026-684537492
+  • Link 4/4: https://www.in.gov.br/web/dou/-/portaria-dgp/pf-n-273-de-27-de-janeiro-de-2026-684530445
+
+✅ Finalizado para PAPILOSCOPISTA
+🔗 Total de links válidos: 5
+📄 Arquivo salvo em: /Users/munareto/Documents/codes/comissao/links_PAPILOSCOPISTA.txt
+
+🎯 Todos os cargos processados com sucesso.

@@ -1,7 +1,7 @@
-Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 57816
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 49263
 Only local connections are allowed.
 Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
-ChromeDriver was started successfully on port 57816.
+ChromeDriver was started successfully on port 49263.
 Usando período: 01-01-2026 até 12-03-2026 (env override se definido)
 
 🔎 Processando cargo: ESCRIVA
@@ -12,111 +12,111 @@ Página ativa inicial: 1 | Total de páginas: 1
 - 17 links encontrados nesta página
   • Link 1/17: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-837-de-5-de-marco-de-2026-691225665
   ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-837-de-5-de-marco-de-2026-691225665
-Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 57845
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 49293
 Only local connections are allowed.
 Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
-ChromeDriver was started successfully on port 57845.
+ChromeDriver was started successfully on port 49293.
   • Link 2/17: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-685-de-23-de-fevereiro-de-2026-689293408
   ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-685-de-23-de-fevereiro-de-2026-689293408
-Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 57894
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 49336
 Only local connections are allowed.
 Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
-ChromeDriver was started successfully on port 57894.
+ChromeDriver was started successfully on port 49336.
   • Link 3/17: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-535-de-10-de-fevereiro-de-2026-686817722
   ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-535-de-10-de-fevereiro-de-2026-686817722
-Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 57941
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 49385
 Only local connections are allowed.
 Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
-ChromeDriver was started successfully on port 57941.
+ChromeDriver was started successfully on port 49385.
   • Link 4/17: https://in.gov.br/web/dou/-/portaria-dg/pf-n-101-de-9-de-fevereiro-de-2026-686583208
   ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-101-de-9-de-fevereiro-de-2026-686583208
-Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 57986
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 49435
 Only local connections are allowed.
 Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
-ChromeDriver was started successfully on port 57986.
+ChromeDriver was started successfully on port 49435.
   • Link 5/17: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-376-de-4-de-fevereiro-de-2026-686025392
   ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-376-de-4-de-fevereiro-de-2026-686025392
-Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 58042
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 49489
 Only local connections are allowed.
 Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
-ChromeDriver was started successfully on port 58042.
+ChromeDriver was started successfully on port 49489.
 ✅ Link salvo (ESCRIVA): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-376-de-4-de-fevereiro-de-2026-686025392
   • Link 6/17: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-386-de-4-de-fevereiro-de-2026-685436682
   ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-386-de-4-de-fevereiro-de-2026-685436682
-Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 58099
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 49543
 Only local connections are allowed.
 Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
-ChromeDriver was started successfully on port 58099.
+ChromeDriver was started successfully on port 49543.
   • Link 7/17: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-444-de-4-de-fevereiro-de-2026-685420538
   ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-444-de-4-de-fevereiro-de-2026-685420538
-Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 58154
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 49603
 Only local connections are allowed.
 Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
-ChromeDriver was started successfully on port 58154.
+ChromeDriver was started successfully on port 49603.
   • Link 8/17: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-407-de-4-de-fevereiro-de-2026-685411639
   ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-407-de-4-de-fevereiro-de-2026-685411639
-Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 58210
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 49658
 Only local connections are allowed.
 Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
-ChromeDriver was started successfully on port 58210.
+ChromeDriver was started successfully on port 49658.
   • Link 9/17: https://in.gov.br/web/dou/-/portaria-dg/pf-n-70-de-2-de-fevereiro-de-2026-685156863
   ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-70-de-2-de-fevereiro-de-2026-685156863
-Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 58268
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 49706
 Only local connections are allowed.
 Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
-ChromeDriver was started successfully on port 58268.
+ChromeDriver was started successfully on port 49706.
   • Link 10/17: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-264-de-27-de-janeiro-de-2026-684868228
   ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-264-de-27-de-janeiro-de-2026-684868228
-Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 58324
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 49761
 Only local connections are allowed.
 Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
-ChromeDriver was started successfully on port 58324.
+ChromeDriver was started successfully on port 49761.
 ✅ Link salvo (ESCRIVA): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-264-de-27-de-janeiro-de-2026-684868228
   • Link 11/17: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-320-de-28-de-janeiro-de-2026-684855173
   ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-320-de-28-de-janeiro-de-2026-684855173
-Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 58381
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 49815
 Only local connections are allowed.
 Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
-ChromeDriver was started successfully on port 58381.
+ChromeDriver was started successfully on port 49815.
   • Link 12/17: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-129-de-29-de-janeiro-de-2026-684598486
   ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-129-de-29-de-janeiro-de-2026-684598486
-Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 58442
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 49871
 Only local connections are allowed.
 Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
-ChromeDriver was started successfully on port 58442.
+ChromeDriver was started successfully on port 49871.
   • Link 13/17: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-281-de-28-de-janeiro-de-2026-684572153
   ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-281-de-28-de-janeiro-de-2026-684572153
-Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 58496
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 49965
 Only local connections are allowed.
 Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
-ChromeDriver was started successfully on port 58496.
+ChromeDriver was started successfully on port 49965.
   • Link 14/17: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-307-de-28-de-janeiro-de-2026-683937601
   ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-307-de-28-de-janeiro-de-2026-683937601
-Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 58556
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 50026
 Only local connections are allowed.
 Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
-ChromeDriver was started successfully on port 58556.
+ChromeDriver was started successfully on port 50026.
   • Link 15/17: https://in.gov.br/web/dou/-/portarias-de-pessoal-se/mjsp-de-19-de-janeiro-de-2026-683095397
   ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portarias-de-pessoal-se/mjsp-de-19-de-janeiro-de-2026-683095397
-Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 58611
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 50081
 Only local connections are allowed.
 Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
-ChromeDriver was started successfully on port 58611.
+ChromeDriver was started successfully on port 50081.
   • Link 16/17: https://in.gov.br/web/dou/-/portaria-dg/pf-n-18-de-12-de-janeiro-de-2026-681228068
   ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-18-de-12-de-janeiro-de-2026-681228068
-Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 58671
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 50142
 Only local connections are allowed.
 Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
-ChromeDriver was started successfully on port 58671.
+ChromeDriver was started successfully on port 50142.
   • Link 17/17: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-66-de-9-de-janeiro-de-2026-680902445
   ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-66-de-9-de-janeiro-de-2026-680902445
-Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 58729
+Starting ChromeDriver 145.0.7632.117 (de4e5d6e13b995f5e04137970c0e8ec456017467-refs/branch-heads/7632@{#3101}) on port 50197
 Only local connections are allowed.
 Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
-ChromeDriver was started successfully on port 58729.
+ChromeDriver was started successfully on port 50197.
 
 ✅ Finalizado para ESCRIVA
 🔗 Total de links válidos: 2
-📄 Arquivo salvo em: /Users/munareto/Documents/codes/comissao/links_ESCRIVA.txt
+📄 Arquivo salvo em: /Users/munareto/Documents/codes/comissao/scripts/links_ESCRIVA.txt
 
 🎯 Todos os cargos processados com sucesso.

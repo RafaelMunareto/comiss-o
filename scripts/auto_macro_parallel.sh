@@ -3,6 +3,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 ROOT_DIR="$(pwd)"
+export ROOT_DIR
 
 LOG_DIR="logs"
 mkdir -p "$LOG_DIR"
@@ -17,7 +18,7 @@ APPROVED_API_URL="${APPROVED_API_URL:-https://www.comissaoaprovadospf.com.br/api
 # Quantos cargos em paralelo.
 # Default = 5 para manter 1 browser por cargo "principal"
 # (PERITO / ESCRIVAO / AGENTE / DELEGADO / PAPILOSCOPISTA).
-# ESCRIVA roda depois, usando a vaga liberada de ESCRIVAO.
+# Quando ONLY_CARGO=ESCRIVAO, a macro também gera ESCRIVA.
 PARALLEL_JOBS="${PARALLEL_JOBS:-5}"
 
 # Respeita override do chamador; se vazio, a macro usa o padrão interno (ontem -> hoje).
@@ -30,7 +31,15 @@ cargos=(
   "AGENTE"
   "DELEGADO"
   "PAPILOSCOPISTA"
+)
+
+summary_cargos=(
+  "PERITO_CRIMINAL"
+  "ESCRIVAO"
   "ESCRIVA"
+  "AGENTE"
+  "DELEGADO"
+  "PAPILOSCOPISTA"
 )
 
 {
@@ -40,8 +49,6 @@ cargos=(
     echo "Período (env): START_DATE=${START_DATE:-<macro default>} END_DATE=${END_DATE:-<macro default>}"
   fi
 
-  cd scripts
-
   echo "[build] compilando macro..."
   dotnet build /tmp/macro_dou_proj || echo "dotnet build falhou" >&2
   DLL="/tmp/macro_dou_proj/bin/Debug/net9.0/MacroDouTmp.dll"
@@ -50,15 +57,18 @@ cargos=(
   else
     declare -a pids=()
     declare -a names=()
-    escrivao_pid=""
 
     launch_cargo() {
       local cargo="$1"
       local cargo_log="$RUN_DIR_ABS/${cargo}.log"
       local pid
-      rm -f "links_${cargo}.txt"
+      rm -f "$ROOT_DIR/links_${cargo}.txt"
+      if [[ "$cargo" == "ESCRIVAO" ]]; then
+        rm -f "$ROOT_DIR/links_ESCRIVA.txt"
+      fi
       echo "[run] iniciando $cargo -> $cargo_log"
       (
+        cd "$ROOT_DIR"
         export ONLY_CARGO="$cargo"
         [[ -n "$START_DATE" ]] && export START_DATE
         [[ -n "$END_DATE" ]] && export END_DATE
@@ -67,29 +77,28 @@ cargos=(
       pid="$!"
       pids+=("$pid")
       names+=("$cargo")
-      if [[ "$cargo" == "ESCRIVAO" ]]; then
-        escrivao_pid="$pid"
-      fi
     }
 
     cargo_finished_ok() {
       local cargo="$1"
       local cargo_log="$2"
-      [[ -f "$cargo_log" ]] && grep -Fq "✅ Finalizado para ${cargo}" "$cargo_log"
+      if [[ ! -f "$cargo_log" ]]; then
+        return 1
+      fi
+
+      if [[ "$cargo" == "ESCRIVAO" ]]; then
+        grep -Fq "✅ Finalizado para ESCRIVAO" "$cargo_log" \
+          && grep -Fq "✅ Finalizado para ESCRIVA" "$cargo_log"
+        return
+      fi
+
+      grep -Fq "✅ Finalizado para ${cargo}" "$cargo_log"
     }
 
     for cargo in "${cargos[@]}"; do
       while true; do
         running=$(jobs -rp | wc -l | tr -d ' ')
-        escriva_waiting_escrivao=0
-        # Garante que ESCRIVA reutilize a mesma vaga de paralelismo do ESCRIVAO.
-        # Em bash jobs não existe "thread fixa", então usamos dependência de término.
-        if [[ "$cargo" == "ESCRIVA" && -n "$escrivao_pid" ]]; then
-          if kill -0 "$escrivao_pid" 2>/dev/null; then
-            escriva_waiting_escrivao=1
-          fi
-        fi
-        if [[ "${running:-0}" -lt "$PARALLEL_JOBS" && "$escriva_waiting_escrivao" -eq 0 ]]; then
+        if [[ "${running:-0}" -lt "$PARALLEL_JOBS" ]]; then
           break
         fi
         sleep 1
@@ -105,7 +114,7 @@ cargos=(
       cargo_log="$RUN_DIR_ABS/${cargo}.log"
       if wait "$pid" && cargo_finished_ok "$cargo" "$cargo_log"; then
         count=0
-        [[ -f "links_${cargo}.txt" ]] && count=$(wc -l < "links_${cargo}.txt" | tr -d ' ')
+        [[ -f "$ROOT_DIR/links_${cargo}.txt" ]] && count=$(wc -l < "$ROOT_DIR/links_${cargo}.txt" | tr -d ' ')
         echo "[ok] $cargo concluído (links=${count})"
       else
         echo "[falha] $cargo (ver $cargo_log)" >&2
@@ -124,8 +133,12 @@ cargos=(
         for attempt in $(seq 1 "$RETRY_FAILED_CARGOS"); do
           retry_log="$RUN_DIR_ABS/${cargo}.retry${attempt}.log"
           echo "[retry] $cargo tentativa $attempt -> $retry_log"
-          rm -f "links_${cargo}.txt"
+          rm -f "$ROOT_DIR/links_${cargo}.txt"
+          if [[ "$cargo" == "ESCRIVAO" ]]; then
+            rm -f "$ROOT_DIR/links_ESCRIVA.txt"
+          fi
           (
+            cd "$ROOT_DIR"
             export ONLY_CARGO="$cargo"
             [[ -n "$START_DATE" ]] && export START_DATE
             [[ -n "$END_DATE" ]] && export END_DATE
@@ -134,7 +147,7 @@ cargos=(
 
           if cargo_finished_ok "$cargo" "$retry_log"; then
             count=0
-            [[ -f "links_${cargo}.txt" ]] && count=$(wc -l < "links_${cargo}.txt" | tr -d ' ')
+            [[ -f "$ROOT_DIR/links_${cargo}.txt" ]] && count=$(wc -l < "$ROOT_DIR/links_${cargo}.txt" | tr -d ' ')
             echo "[ok] $cargo concluído no retry (links=${count})"
             ok_retry=1
             fail_count=$((fail_count - 1))
@@ -153,9 +166,9 @@ cargos=(
     fi
 
     echo "[resumo] links gerados:"
-    for cargo in "${cargos[@]}"; do
-      if [[ -f "links_${cargo}.txt" ]]; then
-        count=$(wc -l < "links_${cargo}.txt" | tr -d ' ')
+    for cargo in "${summary_cargos[@]}"; do
+      if [[ -f "$ROOT_DIR/links_${cargo}.txt" ]]; then
+        count=$(wc -l < "$ROOT_DIR/links_${cargo}.txt" | tr -d ' ')
         echo "  - $cargo: $count"
       else
         echo "  - $cargo: (sem arquivo)"
@@ -182,7 +195,7 @@ cargos=(
       curl -s -X PUT "$APPROVED_API_URL" -H 'Content-Type: application/json' \
       -d @<(node - <<'JS'
 const path = require('path');
-const db = new (require('better-sqlite3'))(path.join(__dirname, '..', 'data', 'app.db'));
+const db = new (require('better-sqlite3'))(path.join(process.env.ROOT_DIR, 'data', 'app.db'));
 const rows = db.prepare('SELECT cargo, total_aprovados as totalAprovados, cargos_vagos as cargosVagos, bi, macro FROM approved_by_cargo').all();
 console.log(JSON.stringify(rows));
 JS

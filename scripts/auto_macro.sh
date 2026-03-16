@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+ROOT_DIR="$(pwd)"
+export ROOT_DIR
 
 LOG_DIR="logs"
 mkdir -p "$LOG_DIR"
@@ -11,9 +13,11 @@ APPROVED_API_URL="${APPROVED_API_URL:-https://www.comissaoaprovadospf.com.br/api
 
 {
   echo "[$(date)] início"
-  cd scripts
   # 1) Rodar coleta DOU (janela ontem->hoje)
-  dotnet run --project /tmp/macro_dou_proj || echo "macro_dou falhou" >&2
+  (
+    cd "$ROOT_DIR"
+    dotnet run --project /tmp/macro_dou_proj
+  ) || echo "macro_dou falhou" >&2
   # 2) Atualizar MACRO no SQLite
   macro_update_ok=0
   if npm run macro:update; then
@@ -30,7 +34,7 @@ APPROVED_API_URL="${APPROVED_API_URL:-https://www.comissaoaprovadospf.com.br/api
       -d @<(node - <<'JS'
 const fs = require('fs');
 const path = require('path');
-const db = new (require('better-sqlite3'))(path.join(__dirname, '..', 'data', 'app.db'));
+const db = new (require('better-sqlite3'))(path.join(process.env.ROOT_DIR, 'data', 'app.db'));
 const rows = db.prepare('SELECT cargo, total_aprovados as totalAprovados, cargos_vagos as cargosVagos, bi, macro FROM approved_by_cargo').all();
 console.log(JSON.stringify(rows));
 JS
