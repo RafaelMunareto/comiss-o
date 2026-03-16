@@ -12,6 +12,7 @@ LOG="$LOG_DIR/auto_macro_parallel_$TS.log"
 RUN_DIR="$LOG_DIR/auto_macro_parallel_$TS"
 mkdir -p "$RUN_DIR"
 RUN_DIR_ABS="$ROOT_DIR/$RUN_DIR"
+MACRO_PROJECT="$ROOT_DIR/scripts/MacroDouTmp.csproj"
 SYNC_APPROVED_TO_PROD="${SYNC_APPROVED_TO_PROD:-false}"
 APPROVED_API_URL="${APPROVED_API_URL:-https://www.comissaoaprovadospf.com.br/api/approved}"
 
@@ -50,8 +51,8 @@ summary_cargos=(
   fi
 
   echo "[build] compilando macro..."
-  dotnet build /tmp/macro_dou_proj || echo "dotnet build falhou" >&2
-  DLL="/tmp/macro_dou_proj/bin/Debug/net9.0/MacroDouTmp.dll"
+  dotnet build "$MACRO_PROJECT" || echo "dotnet build falhou" >&2
+  DLL="$ROOT_DIR/scripts/bin/Debug/net9.0/MacroDouTmp.dll"
   if [[ ! -f "$DLL" ]]; then
     echo "macro_dou (dll) não encontrada em $DLL" >&2
   else

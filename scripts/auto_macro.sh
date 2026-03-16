@@ -8,6 +8,7 @@ LOG_DIR="logs"
 mkdir -p "$LOG_DIR"
 TS=$(date +"%Y-%m-%d_%H-%M-%S")
 LOG="$LOG_DIR/auto_macro_$TS.log"
+MACRO_PROJECT="$ROOT_DIR/scripts/MacroDouTmp.csproj"
 SYNC_APPROVED_TO_PROD="${SYNC_APPROVED_TO_PROD:-false}"
 APPROVED_API_URL="${APPROVED_API_URL:-https://www.comissaoaprovadospf.com.br/api/approved}"
 
@@ -16,7 +17,7 @@ APPROVED_API_URL="${APPROVED_API_URL:-https://www.comissaoaprovadospf.com.br/api
   # 1) Rodar coleta DOU (janela ontem->hoje)
   (
     cd "$ROOT_DIR"
-    dotnet run --project /tmp/macro_dou_proj
+    dotnet run --project "$MACRO_PROJECT"
   ) || echo "macro_dou falhou" >&2
   # 2) Atualizar MACRO no SQLite
   macro_update_ok=0

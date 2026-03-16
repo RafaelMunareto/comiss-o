@@ -70,7 +70,7 @@ export function CandidateTable({
   const [modalidadeFilter, setModalidadeFilter] = useState<Modalidade | 'Todos'>('Todos');
   const [situacaoFilter, setSituacaoFilter] = useState<'Todos' | 'Aprovado' | 'Reprovado'>('Aprovado');
   const [areaFilter, setAreaFilter] = useState<string | 'Todas'>('Todas');
-  const [sortField, setSortField] = useState<'inscricao' | 'nome' | 'area' | 'modalidade' | 'geral' | 'ampla' | 'ppp' | 'pcd' | 'notaTotal' | 'notaObj' | 'notaDiscProv' | 'notaDiscFinal' | 'notaCB' | 'notaEsp' | 'provaOral' | 'taf' | 'exame' | 'subjudice' | 'biopsico' | 'hetero' | 'gestante' | 'psicotec' | 'cb' | 'situacao'>('notaTotal');
+  const [sortField, setSortField] = useState<'inscricao' | 'nome' | 'area' | 'modalidade' | 'geral' | 'ampla' | 'ppp' | 'pcd' | 'notaTotal' | 'notaObj' | 'notaDiscProv' | 'notaDiscFinal' | 'titulos' | 'notaCB' | 'notaEsp' | 'provaOral' | 'taf' | 'exame' | 'subjudice' | 'biopsico' | 'hetero' | 'gestante' | 'psicotec' | 'cb' | 'situacao'>('notaTotal');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
 
   const filteredCandidates = useMemo(() => {
@@ -110,6 +110,8 @@ export function CandidateTable({
   }, [candidates, searchTerm, cargoFilter, modalidadeFilter, situacaoFilter, areaFilter]);
 
   const isDelegadoView = cargoFilter === 'Delegado' || currentCargo === 'delegado';
+  const isPeritoView = cargoFilter === 'Perito' || currentCargo === 'perito';
+  const showTitulosCol = isDelegadoView || isPeritoView;
 
   // Quais colunas de classificação mostrar conforme filtro de modalidade
   // Ocultamos classificação geral conforme solicitado
@@ -141,6 +143,7 @@ export function CandidateTable({
         case 'notaObj': return toNumberOrNull(c.notaObjetiva ?? (c as any).nota_objetiva) ?? -Infinity;
         case 'notaDiscProv': return toNumberOrNull(c.notaDiscursivaProvisoria ?? (c as any).nota_discursiva_provisoria) ?? -Infinity;
         case 'notaDiscFinal': return toNumberOrNull(c.notaDiscursivaFinal ?? (c as any).nota_discursiva_final) ?? -Infinity;
+        case 'titulos': return toNumberOrNull(c.provaTitulos ?? c.fases?.provasTitulos?.pontos) ?? -Infinity;
         case 'notaCB': return toNumberOrNull((c as any).notaCB) ?? -Infinity;
         case 'notaEsp': return toNumberOrNull((c as any).notaEsp) ?? -Infinity;
         case 'provaOral': return toNumberOrNull((c as any).provaOral ?? (c as any).prova_oral) ?? -Infinity;
@@ -216,6 +219,13 @@ export function CandidateTable({
   useEffect(() => {
     onPageChange(1);
   }, [searchTerm, modalidadeFilter, situacaoFilter, areaFilter, cargoFilter]);
+
+  useEffect(() => {
+    if (!showTitulosCol && sortField === 'titulos') {
+      setSortField('notaTotal');
+      setSortDir('desc');
+    }
+  }, [showTitulosCol, sortField]);
 
   // Calcular estatísticas
   const stats = useMemo(() => {
@@ -587,6 +597,7 @@ export function CandidateTable({
                   !isDelegadoView ? ['Nota Esp.', 'notaEsp', 'center'] : null,
                   isDelegadoView ? ['Prova Oral', 'provaOral', 'center'] : ['Disc. Prov.', 'notaDiscProv', 'center'],
                   ['Disc. Final', 'notaDiscFinal', 'center'],
+                  showTitulosCol ? ['Titulos', 'titulos', 'center'] : null,
                   ['TAF', 'taf', 'center'],
                   ['Exame Médico', 'exame', 'center'],
                   ['Biopsico', 'biopsico', 'center'],
@@ -744,6 +755,16 @@ export function CandidateTable({
                       })()}
                     </span>
                   </td>
+                  {showTitulosCol && (
+                    <td className="px-3 py-2 text-center">
+                      <span className="text-yellow-300 font-semibold text-sm">
+                        {(() => {
+                          const val = candidate.provaTitulos ?? candidate.fases?.provasTitulos?.pontos;
+                          return val !== undefined && val !== null ? Number(val).toFixed(2) : '-';
+                        })()}
+                      </span>
+                    </td>
+                  )}
                   <td className="px-3 py-2">
                     <div className="flex justify-center">
                       <StatusIcon status={phaseToBool(candidate.fases?.taf?.status ?? (candidate as any).taf)} />

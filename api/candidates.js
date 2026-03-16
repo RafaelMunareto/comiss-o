@@ -55,7 +55,9 @@ const peritoAreaToCargo = {
 const baseQuery = (table, options = {}) => {
   const tableRef = `public.${table}`;
   const hasCbColumn = options.hasCbColumn === true;
+  const hasProvaTitulosColumn = options.hasProvaTitulosColumn === true;
   const cbExpr = hasCbColumn ? 'src.cb::text' : 'NULL::text';
+  const provaTitulosExpr = hasProvaTitulosColumn ? "(to_jsonb(src) ->> 'prova_titulos')::numeric" : 'NULL::numeric';
   return `
   WITH base AS (
     SELECT
@@ -91,7 +93,7 @@ const baseQuery = (table, options = {}) => {
       to_jsonb(src) ->> 'taf' AS taf,
       to_jsonb(src) ->> 'exame_medico' AS exame_medico,
       to_jsonb(src) ->> 'psicotecnico' AS psicotecnico,
-      ${table === 'perito_pf' ? "(to_jsonb(src) ->> 'prova_titulos')::numeric AS prova_titulos" : 'NULL::numeric AS prova_titulos'},
+      ${provaTitulosExpr} AS prova_titulos,
       CASE
         WHEN LOWER(COALESCE(to_jsonb(src) ->> 'modalidade', '')) LIKE '%indig%' THEN 'Indigena'
         WHEN LOWER(COALESCE(to_jsonb(src) ->> 'modalidade', '')) LIKE '%pcd%'
@@ -124,6 +126,7 @@ const baseQuery = (table, options = {}) => {
     prova_oral_raw AS prova_oral,
     nota_discursiva,
     nota_total,
+    prova_titulos,
     taf,
     exame_medico,
     psicotecnico,
@@ -204,6 +207,7 @@ const orderClause = (field, dir) => {
     case 'notaobj': return `nota_objetiva ${d} NULLS LAST`;
     case 'notadiscprov': return `nota_discursiva_provisoria ${d} NULLS LAST`;
     case 'notadiscfinal': return `nota_discursiva_final ${d} NULLS LAST`;
+    case 'titulos': return `prova_titulos ${d} NULLS LAST`;
     case 'provaoral': return `prova_oral ${d} NULLS LAST`;
     case 'hetero': return `hetero ${d} NULLS LAST`;
     case 'situacao': return `situacao ${d}`;
@@ -223,6 +227,7 @@ const getTableColumnFlags = async (sql, table) => {
   const set = new Set(rows.map((r) => (r.column_name || '').toLowerCase()));
   return {
     hasCbColumn: set.has('cb'),
+    hasProvaTitulosColumn: set.has('prova_titulos'),
   };
 };
 
@@ -302,7 +307,7 @@ export const countAprovadosByCargoFromClassificacao = async (sql) => {
 
   const pairs = await Promise.all(
     approvedCargoTables.map(async ({ cargo, table }) => {
-      const flags = tableFlagsByTable.get(table) || { hasCbColumn: false };
+      const flags = tableFlagsByTable.get(table) || { hasCbColumn: false, hasProvaTitulosColumn: false };
       const rows = await sql.query(`SELECT * FROM (${baseQuery(table, flags)}) t`);
       const cfg = tableConfigs.find((c) => c.table === table) || { table, cargo, offset: 0 };
       const aprovados = rows.map((row) => mapRow(row, cfg)).reduce((acc, c) => {
@@ -489,7 +494,7 @@ export default async function handler(req, res) {
     );
     const results = await Promise.all(
       selectedConfigs.map(async (config) => {
-        const tableFlags = tableFlagsByTable.get(config.table) || { hasCbColumn: false };
+        const tableFlags = tableFlagsByTable.get(config.table) || { hasCbColumn: false, hasProvaTitulosColumn: false };
         const whereClauses = [];
         if (areaFilter && areaFilter !== 'Todas') whereClauses.push(`area = '${areaFilter.replace(/'/g, "''")}'`);
         if (modalidadeFilter && modalidadeFilter !== 'Todos') {

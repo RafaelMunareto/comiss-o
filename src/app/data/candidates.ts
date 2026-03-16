@@ -53,6 +53,7 @@ export type Candidate = {
   gestante?: number | null;
   notaObjetiva?: number | null;
   notaDiscursiva?: number | null;
+  provaTitulos?: number | null;
   situacao?: StatusFase;
   situacaoFinal: 'Aprovado' | 'Eliminado' | 'Em Andamento' | string;
   fases: {
