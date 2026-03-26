@@ -1,0 +1,29 @@
+Starting ChromeDriver 146.0.7680.153 (85fd829a1b2049479ead5ed578f5ed105a094fe4-refs/branch-heads/7680@{#2745}) on port 56757
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 56757.
+Usando período: 20-03-2026 até 20-03-2026 (env override se definido)
+
+🔎 Processando cargo: ESCRIVAO
+URL: https://in.gov.br/consulta/-/buscar/dou?q=%22ESCRIVAO+DE+POLICIA+FEDERAL%22&s=todos&exactDate=personalizado&sortType=0&publishFrom=20-03-2026&publishTo=20-03-2026
+Página ativa inicial: 1 | Total de páginas: 1
+
+🧿 Processando página 1/1...
+- 1 links encontrados nesta página
+  • Link 1/1: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.009-de-18-de-marco-de-2026-694140325
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.009-de-18-de-marco-de-2026-694140325
+Starting ChromeDriver 146.0.7680.153 (85fd829a1b2049479ead5ed578f5ed105a094fe4-refs/branch-heads/7680@{#2745}) on port 57009
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 57009.
+
+✅ Finalizado para ESCRIVAO
+🔗 Total de links válidos: 0
+📄 Arquivo salvo em: /Users/munareto/Documents/codes/comissao/links_ESCRIVAO.txt
+
+🔎 Processando cargo: ESCRIVA
+URL: https://in.gov.br/consulta/-/buscar/dou?q=%22ESCRIVA+DE+POLICIA+FEDERAL%22&s=todos&exactDate=personalizado&sortType=0&publishFrom=20-03-2026&publishTo=20-03-2026
+ℹ️ Nenhum resultado encontrado. Pulando para o próximo cargo.
+📄 Arquivo salvo em: /Users/munareto/Documents/codes/comissao/links_ESCRIVA.txt
+
+🎯 Todos os cargos processados com sucesso.

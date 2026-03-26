@@ -1,0 +1,54 @@
+Starting ChromeDriver 146.0.7680.165 (4b989da09e15a7dc0de0785cb5ff232aadae3f0f-refs/branch-heads/7680@{#2932}) on port 51886
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 51886.
+Usando período: 25-03-2026 até 26-03-2026 (env override se definido)
+
+🔎 Processando cargo: DELEGADO
+URL: https://in.gov.br/consulta/-/buscar/dou?q=%22DELEGADO+DE+POLICIA+FEDERAL%22&s=todos&exactDate=personalizado&sortType=0&publishFrom=25-03-2026&publishTo=26-03-2026
+Página ativa inicial: 1 | Total de páginas: 1
+
+🧿 Processando página 1/1...
+- 16 links encontrados nesta página
+  • Link 1/16: https://in.gov.br/web/dou/-/retificacao-695506037
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/retificacao-695506037
+Starting ChromeDriver 146.0.7680.165 (4b989da09e15a7dc0de0785cb5ff232aadae3f0f-refs/branch-heads/7680@{#2932}) on port 52063
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 52063.
+  • Link 2/16: https://in.gov.br/web/dou/-/portaria-dg/pf-n-193-de-24-de-marco-de-2026-695503748
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-193-de-24-de-marco-de-2026-695503748
+  • Link 3/16: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.093-de-24-de-marco-de-2026-695499800
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.093-de-24-de-marco-de-2026-695499800
+  • Link 4/16: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.087-de-24-de-marco-de-2026-695496326
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.087-de-24-de-marco-de-2026-695496326
+  • Link 5/16: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.091-de-24-de-marco-de-2026-695496247
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.091-de-24-de-marco-de-2026-695496247
+  • Link 6/16: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.103-de-24-de-marco-de-2026-695489147
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.103-de-24-de-marco-de-2026-695489147
+  • Link 7/16: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.096-de-24-de-marco-de-2026-695487167
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.096-de-24-de-marco-de-2026-695487167
+  • Link 8/16: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.104-de-24-de-marco-de-2026-695483190
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.104-de-24-de-marco-de-2026-695483190
+  • Link 9/16: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.102-de-24-de-marco-de-2026-695478555
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.102-de-24-de-marco-de-2026-695478555
+  • Link 10/16: https://in.gov.br/web/dou/-/portaria-dg/pf-n-194-de-24-de-marco-de-2026-695464214
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-194-de-24-de-marco-de-2026-695464214
+  • Link 11/16: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.108-de-24-de-marco-de-2026-695462184
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.108-de-24-de-marco-de-2026-695462184
+  • Link 12/16: https://in.gov.br/web/dou/-/portarias-dg/pf-de-17-de-marco-de-2026-695100722
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portarias-dg/pf-de-17-de-marco-de-2026-695100722
+  • Link 13/16: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-339-de-19-de-marco-de-2026-695094930
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-339-de-19-de-marco-de-2026-695094930
+  • Link 14/16: https://in.gov.br/web/dou/-/portaria-dg/pf-n-185-de-17-de-marco-de-2026-695078377
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-185-de-17-de-marco-de-2026-695078377
+  • Link 15/16: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.043-de-20-de-marco-de-2026-695078298
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.043-de-20-de-marco-de-2026-695078298
+  • Link 16/16: https://in.gov.br/web/dou/-/portaria-dg/pf-n-191-de-23-de-marco-de-2026-695059483
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-191-de-23-de-marco-de-2026-695059483
+
+✅ Finalizado para DELEGADO
+🔗 Total de links válidos: 0
+📄 Arquivo salvo em: /Users/munareto/Documents/codes/comissao/links_DELEGADO.txt
+
+🎯 Todos os cargos processados com sucesso.

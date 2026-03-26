@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("MacroDouTmp")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+269f078acb50d06532d78a9c9ac83d25d7b41fc7")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+02538a546bd64ec8439ab15d3c366c091adb2ea6")]
 [assembly: System.Reflection.AssemblyProductAttribute("MacroDouTmp")]
 [assembly: System.Reflection.AssemblyTitleAttribute("MacroDouTmp")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

@@ -1,0 +1,63 @@
+Starting ChromeDriver 146.0.7680.153 (85fd829a1b2049479ead5ed578f5ed105a094fe4-refs/branch-heads/7680@{#2745}) on port 54258
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 54258.
+Usando período: 21-03-2026 até 23-03-2026 (env override se definido)
+
+🔎 Processando cargo: AGENTE
+URL: https://in.gov.br/consulta/-/buscar/dou?q=%22AGENTE+DE+POLICIA+FEDERAL%22&s=todos&exactDate=personalizado&sortType=0&publishFrom=21-03-2026&publishTo=23-03-2026
+Página ativa inicial: 1 | Total de páginas: 1
+
+🧿 Processando página 1/1...
+- 16 links encontrados nesta página
+  • Link 1/16: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.020-de-19-de-marco-de-2026-694541090
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.020-de-19-de-marco-de-2026-694541090
+Starting ChromeDriver 146.0.7680.153 (85fd829a1b2049479ead5ed578f5ed105a094fe4-refs/branch-heads/7680@{#2745}) on port 54435
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 54435.
+✅ Link salvo (AGENTE): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.020-de-19-de-marco-de-2026-694541090
+  • Link 2/16: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.048-de-20-de-marco-de-2026-694541065
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.048-de-20-de-marco-de-2026-694541065
+  • Link 3/16: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.017-de-19-de-marco-de-2026-694535560
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.017-de-19-de-marco-de-2026-694535560
+✅ Link salvo (AGENTE): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.017-de-19-de-marco-de-2026-694535560
+  • Link 4/16: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.015-de-19-de-marco-de-2026-694532791
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.015-de-19-de-marco-de-2026-694532791
+  • Link 5/16: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.060-de-20-de-marco-de-2026-694532712
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.060-de-20-de-marco-de-2026-694532712
+  • Link 6/16: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.040-de-20-de-marco-de-2026-694525604
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.040-de-20-de-marco-de-2026-694525604
+  • Link 7/16: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.013-de-19-de-marco-de-2026-694518443
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.013-de-19-de-marco-de-2026-694518443
+  • Link 8/16: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.058-de-20-de-marco-de-2026-694514376
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.058-de-20-de-marco-de-2026-694514376
+  • Link 9/16: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.062-de-20-de-marco-de-2026-694514297
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.062-de-20-de-marco-de-2026-694514297
+  • Link 10/16: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.003-de-18-de-marco-de-2026-694493727
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.003-de-18-de-marco-de-2026-694493727
+✅ Link salvo (AGENTE): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.003-de-18-de-marco-de-2026-694493727
+  • Link 11/16: https://in.gov.br/web/dou/-/despachos-de-20-de-marco-de-2026-694487752
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/despachos-de-20-de-marco-de-2026-694487752
+  • Link 12/16: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.016-de-19-de-marco-de-2026-694487729
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.016-de-19-de-marco-de-2026-694487729
+  • Link 13/16: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.052-de-20-de-marco-de-2026-694487650
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.052-de-20-de-marco-de-2026-694487650
+  ◦ Retry browser isolado 2/3: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.052-de-20-de-marco-de-2026-694487650
+Starting ChromeDriver 146.0.7680.153 (85fd829a1b2049479ead5ed578f5ed105a094fe4-refs/branch-heads/7680@{#2745}) on port 54687
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 54687.
+  • Link 14/16: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.059-de-20-de-marco-de-2026-694487515
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.059-de-20-de-marco-de-2026-694487515
+  • Link 15/16: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.065-de-20-de-marco-de-2026-694486488
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.065-de-20-de-marco-de-2026-694486488
+  • Link 16/16: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.023-de-19-de-marco-de-2026-694486465
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.023-de-19-de-marco-de-2026-694486465
+✅ Link salvo (AGENTE): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.023-de-19-de-marco-de-2026-694486465
+
+✅ Finalizado para AGENTE
+🔗 Total de links válidos: 4
+📄 Arquivo salvo em: /Users/munareto/Documents/codes/comissao/links_AGENTE.txt
+
+🎯 Todos os cargos processados com sucesso.

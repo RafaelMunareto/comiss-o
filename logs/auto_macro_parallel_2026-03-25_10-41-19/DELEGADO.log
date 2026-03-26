@@ -1,0 +1,639 @@
+Starting ChromeDriver 146.0.7680.165 (4b989da09e15a7dc0de0785cb5ff232aadae3f0f-refs/branch-heads/7680@{#2932}) on port 52722
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 52722.
+Usando período: 01-02-2026 até 25-03-2026 (env override se definido)
+
+🔎 Processando cargo: DELEGADO
+URL: https://in.gov.br/consulta/-/buscar/dou?q=%22DELEGADO+DE+POLICIA+FEDERAL%22&s=todos&exactDate=personalizado&sortType=0&publishFrom=01-02-2026&publishTo=25-03-2026
+Página ativa inicial: 1 | Total de páginas: 15
+
+🧿 Processando página 1/15...
+- 20 links encontrados nesta página
+  • Link 1/20: https://in.gov.br/web/dou/-/portarias-dg/pf-de-17-de-marco-de-2026-695100722
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portarias-dg/pf-de-17-de-marco-de-2026-695100722
+Starting ChromeDriver 146.0.7680.165 (4b989da09e15a7dc0de0785cb5ff232aadae3f0f-refs/branch-heads/7680@{#2932}) on port 52884
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 52884.
+  • Link 2/20: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-339-de-19-de-marco-de-2026-695094930
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-339-de-19-de-marco-de-2026-695094930
+  • Link 3/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-185-de-17-de-marco-de-2026-695078377
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-185-de-17-de-marco-de-2026-695078377
+  • Link 4/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.043-de-20-de-marco-de-2026-695078298
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.043-de-20-de-marco-de-2026-695078298
+  • Link 5/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-191-de-23-de-marco-de-2026-695059483
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-191-de-23-de-marco-de-2026-695059483
+  • Link 6/20: https://in.gov.br/web/dou/-/retificacao-694986805
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/retificacao-694986805
+  • Link 7/20: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-334-de-17-de-marco-de-2026-694843252
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-334-de-17-de-marco-de-2026-694843252
+  • Link 8/20: https://in.gov.br/web/dou/-/decisao-n-65-de-20-de-marco-de-2026-694827954
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/decisao-n-65-de-20-de-marco-de-2026-694827954
+  • Link 9/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.064-de-20-de-marco-de-2026-694540934
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.064-de-20-de-marco-de-2026-694540934
+  • Link 10/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.024-de-19-de-marco-de-2026-694539194
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.024-de-19-de-marco-de-2026-694539194
+  • Link 11/20: https://in.gov.br/web/dou/-/portarias-dg/pf-de-17-de-marco-de-2026-694535718
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portarias-dg/pf-de-17-de-marco-de-2026-694535718
+  • Link 12/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-774-de-2-de-marco-de-2026-694535639
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-774-de-2-de-marco-de-2026-694535639
+  • Link 13/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.041-de-20-de-marco-de-2026-694530421
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.041-de-20-de-marco-de-2026-694530421
+  • Link 14/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.047-de-20-de-marco-de-2026-694528207
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.047-de-20-de-marco-de-2026-694528207
+  • Link 15/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.066-de-20-de-marco-de-2026-694525525
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.066-de-20-de-marco-de-2026-694525525
+  • Link 16/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-773-de-2-de-marco-de-2026-694522837
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-773-de-2-de-marco-de-2026-694522837
+  • Link 17/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.008-de-18-de-marco-de-2026-694518629
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.008-de-18-de-marco-de-2026-694518629
+  • Link 18/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.050-de-20-de-marco-de-2026-694518550
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.050-de-20-de-marco-de-2026-694518550
+  • Link 19/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.039-de-20-de-marco-de-2026-694508006
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.039-de-20-de-marco-de-2026-694508006
+  • Link 20/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.042-de-20-de-marco-de-2026-694504589
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.042-de-20-de-marco-de-2026-694504589
+
+🧿 Processando página 2/15...
+- 20 links encontrados nesta página
+  • Link 1/20: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-316-de-12-de-marco-de-2026-694503379
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-316-de-12-de-marco-de-2026-694503379
+  • Link 2/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.063-de-20-de-marco-de-2026-694503283
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.063-de-20-de-marco-de-2026-694503283
+  • Link 3/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-775-de-2-de-marco-de-2026-694501282
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-775-de-2-de-marco-de-2026-694501282
+  • Link 4/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.051-de-20-de-marco-de-2026-694498774
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.051-de-20-de-marco-de-2026-694498774
+  • Link 5/20: https://in.gov.br/web/dou/-/despachos-de-20-de-marco-de-2026-694487752
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/despachos-de-20-de-marco-de-2026-694487752
+  • Link 6/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.019-de-19-de-marco-de-2026-694471800
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.019-de-19-de-marco-de-2026-694471800
+  • Link 7/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.007-de-18-de-marco-de-2026-694151533
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.007-de-18-de-marco-de-2026-694151533
+  • Link 8/20: https://in.gov.br/web/dou/-/portaria-df/pf-n-169-de-13-de-marco-de-2026-694134033
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-df/pf-n-169-de-13-de-marco-de-2026-694134033
+  • Link 9/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.006-de-18-de-marco-de-2026-694124634
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.006-de-18-de-marco-de-2026-694124634
+  • Link 10/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.011-de-18-de-marco-de-2026-694124555
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.011-de-18-de-marco-de-2026-694124555
+  • Link 11/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-180-de-17-de-marco-de-2026-694124425
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-180-de-17-de-marco-de-2026-694124425
+  • Link 12/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-987-de-17-de-marco-de-2026-693862877
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-987-de-17-de-marco-de-2026-693862877
+  • Link 13/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-989-de-17-de-marco-de-2026-693855283
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-989-de-17-de-marco-de-2026-693855283
+  • Link 14/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-996-de-17-de-marco-de-2026-693826634
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-996-de-17-de-marco-de-2026-693826634
+  • Link 15/20: https://in.gov.br/web/dou/-/despachos-de-18-de-marco-de-2026-693808835
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/despachos-de-18-de-marco-de-2026-693808835
+  • Link 16/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-170-de-13-de-marco-de-2026-693520473
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-170-de-13-de-marco-de-2026-693520473
+  • Link 17/20: https://in.gov.br/web/dou/-/despachos-de-16-de-marco-de-2026-693501869
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/despachos-de-16-de-marco-de-2026-693501869
+  • Link 18/20: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-326-de-16-de-marco-de-2026-693499961
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-326-de-16-de-marco-de-2026-693499961
+  • Link 19/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-969-de-13-de-marco-de-2026-693495670
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-969-de-13-de-marco-de-2026-693495670
+  • Link 20/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-179-de-13-de-marco-de-2026-693485572
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-179-de-13-de-marco-de-2026-693485572
+
+🧿 Processando página 3/15...
+- 20 links encontrados nesta página
+  • Link 1/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-961-de-13-de-marco-de-2026-693479351
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-961-de-13-de-marco-de-2026-693479351
+  • Link 2/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-178-de-13-de-marco-de-2026-693473969
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-178-de-13-de-marco-de-2026-693473969
+  • Link 3/20: https://in.gov.br/web/dou/-/portarias-de-pessoal-cggp/saa/mjsp-de-17-de-marco-de-2026-693469847
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portarias-de-pessoal-cggp/saa/mjsp-de-17-de-marco-de-2026-693469847
+  • Link 4/20: https://in.gov.br/web/dou/-/edital-n-26-pf-policial-de-16-de-marco-de-2026-693219535
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/edital-n-26-pf-policial-de-16-de-marco-de-2026-693219535
+  • Link 5/20: https://in.gov.br/web/dou/-/portarias-dg/pf-de-13-de-marco-de-2026-693185601
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portarias-dg/pf-de-13-de-marco-de-2026-693185601
+  • Link 6/20: https://in.gov.br/web/dou/-/portarias-de-pessoal-se/mjsp-de-6-de-marco-de-2026-693168512
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portarias-de-pessoal-se/mjsp-de-6-de-marco-de-2026-693168512
+  • Link 7/20: https://in.gov.br/web/dou/-/portarias-dg/pf-de-13-de-marco-de-2026-693154690
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portarias-dg/pf-de-13-de-marco-de-2026-693154690
+  • Link 8/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-161-de-10-de-marco-de-2026-692845406
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-161-de-10-de-marco-de-2026-692845406
+  • Link 9/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-166-de-12-de-marco-de-2026-692834587
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-166-de-12-de-marco-de-2026-692834587
+  • Link 10/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-921-de-12-de-marco-de-2026-692831585
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-921-de-12-de-marco-de-2026-692831585
+  • Link 11/20: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-283-de-9-de-marco-de-2026-692825396
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-283-de-9-de-marco-de-2026-692825396
+  • Link 12/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-916-de-12-de-marco-de-2026-692825317
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-916-de-12-de-marco-de-2026-692825317
+  • Link 13/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-40-de-16-de-janeiro-de-2026-692821737
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-40-de-16-de-janeiro-de-2026-692821737
+  • Link 14/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-160-de-10-de-marco-de-2026-692816498
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-160-de-10-de-marco-de-2026-692816498
+  • Link 15/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-168-de-12-de-marco-de-2026-692816419
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-168-de-12-de-marco-de-2026-692816419
+  • Link 16/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-915-de-12-de-marco-de-2026-692810361
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-915-de-12-de-marco-de-2026-692810361
+  • Link 17/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-167-de-12-de-marco-de-2026-692808783
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-167-de-12-de-marco-de-2026-692808783
+  • Link 18/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-952-de-12-de-marco-de-2026-692803276
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-952-de-12-de-marco-de-2026-692803276
+  • Link 19/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-967-de-13-de-marco-de-2026-692803197
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-967-de-13-de-marco-de-2026-692803197
+  • Link 20/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-927-de-12-de-marco-de-2026-692801004
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-927-de-12-de-marco-de-2026-692801004
+
+🧿 Processando página 4/15...
+- 20 links encontrados nesta página
+  • Link 1/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-959-de-13-de-marco-de-2026-692799700
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-959-de-13-de-marco-de-2026-692799700
+  • Link 2/20: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-292-de-10-de-marco-de-2026-692791671
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-292-de-10-de-marco-de-2026-692791671
+  • Link 3/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-926-de-12-de-marco-de-2026-692787538
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-926-de-12-de-marco-de-2026-692787538
+  • Link 4/20: https://in.gov.br/web/dou/-/edital-n-1/2026-692785079
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/edital-n-1/2026-692785079
+  • Link 5/20: https://in.gov.br/web/dou/-/despacho-de-12-de-marco-de-2026-692783174
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/despacho-de-12-de-marco-de-2026-692783174
+  • Link 6/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-940-de-12-de-marco-de-2026-692767125
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-940-de-12-de-marco-de-2026-692767125
+  • Link 7/20: https://in.gov.br/web/dou/-/portarias-de-pessoal-se/mjsp-de-10-de-marco-de-2026-692479313
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portarias-de-pessoal-se/mjsp-de-10-de-marco-de-2026-692479313
+  • Link 8/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-950-de-12-de-marco-de-2026-692479155
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-950-de-12-de-marco-de-2026-692479155
+  • Link 9/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-924-de-12-de-marco-de-2026-692466876
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-924-de-12-de-marco-de-2026-692466876
+  • Link 10/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-944-de-12-de-marco-de-2026-692465008
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-944-de-12-de-marco-de-2026-692465008
+  • Link 11/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-904-de-11-de-marco-de-2026-692456765
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-904-de-11-de-marco-de-2026-692456765
+✅ Link salvo (DELEGADO): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-904-de-11-de-marco-de-2026-692456765
+  • Link 12/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-949-de-12-de-marco-de-2026-692451229
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-949-de-12-de-marco-de-2026-692451229
+  • Link 13/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-919-de-12-de-marco-de-2026-692449528
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-919-de-12-de-marco-de-2026-692449528
+  • Link 14/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-925-de-12-de-marco-de-2026-692449505
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-925-de-12-de-marco-de-2026-692449505
+  • Link 15/20: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-293-de-11-de-marco-de-2026-692440705
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-293-de-11-de-marco-de-2026-692440705
+  • Link 16/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-19.081-de-10-de-marco-de-2026-692419736
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-19.081-de-10-de-marco-de-2026-692419736
+  • Link 17/20: https://in.gov.br/web/dou/-/despacho-de-11-de-marco-de-2026-692160128
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/despacho-de-11-de-marco-de-2026-692160128
+  • Link 18/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-812-de-4-de-marco-de-2026-692151282
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-812-de-4-de-marco-de-2026-692151282
+  • Link 19/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-895-de-11-de-marco-de-2026-692100000
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-895-de-11-de-marco-de-2026-692100000
+✅ Link salvo (DELEGADO): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-895-de-11-de-marco-de-2026-692100000
+  • Link 20/20: https://in.gov.br/web/dou/-/extrato-de-rescisao-do-contrato-n-19/2024-uasg-200360-691945513
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/extrato-de-rescisao-do-contrato-n-19/2024-uasg-200360-691945513
+
+🧿 Processando página 5/15...
+- 20 links encontrados nesta página
+  • Link 1/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-887-de-10-de-marco-de-2026-691841887
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-887-de-10-de-marco-de-2026-691841887
+  • Link 2/20: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-255-de-4-de-marco-de-2026-691830645
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-255-de-4-de-marco-de-2026-691830645
+  • Link 3/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-858-de-9-de-marco-de-2026-691824045
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-858-de-9-de-marco-de-2026-691824045
+  • Link 4/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-886-de-10-de-marco-de-2026-691817232
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-886-de-10-de-marco-de-2026-691817232
+  • Link 5/20: https://in.gov.br/web/dou/-/despacho-de-9-de-marco-de-2026-691815218
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/despacho-de-9-de-marco-de-2026-691815218
+  • Link 6/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-888-de-10-de-marco-de-2026-691815144
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-888-de-10-de-marco-de-2026-691815144
+  • Link 7/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-857-de-6-de-marco-de-2026-691813597
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-857-de-6-de-marco-de-2026-691813597
+  • Link 8/20: https://in.gov.br/web/dou/-/portaria-dgp-n-877-de-9-de-marco-de-2026-691813569
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp-n-877-de-9-de-marco-de-2026-691813569
+  • Link 9/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-134-de-2-de-marco-de-2026-691547262
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-134-de-2-de-marco-de-2026-691547262
+  • Link 10/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-836-de-5-de-marco-de-2026-691530314
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-836-de-5-de-marco-de-2026-691530314
+  • Link 11/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-149-de-6-de-marco-de-2026-691529922
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-149-de-6-de-marco-de-2026-691529922
+  • Link 12/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-823-de-5-de-marco-de-2026-691522118
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-823-de-5-de-marco-de-2026-691522118
+  • Link 13/20: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-265-de-6-de-marco-de-2026-691521026
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-265-de-6-de-marco-de-2026-691521026
+  • Link 14/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-155-de-6-de-marco-de-2026-691516061
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-155-de-6-de-marco-de-2026-691516061
+  • Link 15/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-148-de-5-de-marco-de-2026-691516043
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-148-de-5-de-marco-de-2026-691516043
+  • Link 16/20: https://in.gov.br/web/dou/-/despacho-de-4-de-marco-de-2026-691511880
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/despacho-de-4-de-marco-de-2026-691511880
+  • Link 17/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-835-de-5-de-marco-de-2026-691234829
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-835-de-5-de-marco-de-2026-691234829
+  • Link 18/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-841-de-5-de-marco-de-2026-691225586
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-841-de-5-de-marco-de-2026-691225586
+  • Link 19/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-130-de-26-de-fevereiro-de-2026-691215873
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-130-de-26-de-fevereiro-de-2026-691215873
+  • Link 20/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-133-de-2-de-marco-de-2026-691197518
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-133-de-2-de-marco-de-2026-691197518
+
+🧿 Processando página 6/15...
+- 20 links encontrados nesta página
+  • Link 1/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-852-de-6-de-marco-de-2026-691197439
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-852-de-6-de-marco-de-2026-691197439
+  • Link 2/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-849-de-5-de-marco-de-2026-691181553
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-849-de-5-de-marco-de-2026-691181553
+  • Link 3/20: https://in.gov.br/web/dou/-/edital-n-25-pf-policial-de-5-de-marco-de-2026-691093201
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/edital-n-25-pf-policial-de-5-de-marco-de-2026-691093201
+  • Link 4/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-141-de-3-de-marco-de-2026-690908269
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-141-de-3-de-marco-de-2026-690908269
+  • Link 5/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-138-de-3-de-marco-de-2026-690902895
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-138-de-3-de-marco-de-2026-690902895
+  • Link 6/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-142-de-3-de-marco-de-2026-690900053
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-142-de-3-de-marco-de-2026-690900053
+  • Link 7/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-139-de-3-de-marco-de-2026-690899974
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-139-de-3-de-marco-de-2026-690899974
+  • Link 8/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-831-de-5-de-marco-de-2026-690899895
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-831-de-5-de-marco-de-2026-690899895
+  • Link 9/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-135-de-2-de-marco-de-2026-690896731
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-135-de-2-de-marco-de-2026-690896731
+  • Link 10/20: https://in.gov.br/web/dou/-/despachos-de-4-de-marco-de-2026-690892203
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/despachos-de-4-de-marco-de-2026-690892203
+  • Link 11/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-833-de-5-de-marco-de-2026-690883357
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-833-de-5-de-marco-de-2026-690883357
+  • Link 12/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-140-de-3-de-marco-de-2026-690869753
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-140-de-3-de-marco-de-2026-690869753
+  • Link 13/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-143-de-3-de-marco-de-2026-690867438
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-143-de-3-de-marco-de-2026-690867438
+  • Link 14/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-137-de-3-de-marco-de-2026-690856110
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-137-de-3-de-marco-de-2026-690856110
+  • Link 15/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-791-de-3-de-marco-de-2026-690808045
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-791-de-3-de-marco-de-2026-690808045
+  • Link 16/20: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-219-de-25-de-fevereiro-de-2026-690797447
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-219-de-25-de-fevereiro-de-2026-690797447
+  • Link 17/20: https://in.gov.br/web/dou/-/portarias-de-pessoal-cggp/saa/mjsp-de-3-de-marco-de-2026-690791651
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portarias-de-pessoal-cggp/saa/mjsp-de-3-de-marco-de-2026-690791651
+  • Link 18/20: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-242-de-3-de-marco-de-2026-690782830
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-242-de-3-de-marco-de-2026-690782830
+  • Link 19/20: https://in.gov.br/web/dou/-/despacho-n-61-de-2-de-marco-de-2026-690776643
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/despacho-n-61-de-2-de-marco-de-2026-690776643
+  • Link 20/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-776-de-2-de-marco-de-2026-690285366
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-776-de-2-de-marco-de-2026-690285366
+
+🧿 Processando página 7/15...
+- 20 links encontrados nesta página
+  • Link 1/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-787-de-2-de-marco-de-2026-690277075
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-787-de-2-de-marco-de-2026-690277075
+  • Link 2/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-799-de-3-de-marco-de-2026-690275102
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-799-de-3-de-marco-de-2026-690275102
+  • Link 3/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-802-de-3-de-marco-de-2026-690272414
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-802-de-3-de-marco-de-2026-690272414
+  • Link 4/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-801-de-3-de-marco-de-2026-690269649
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-801-de-3-de-marco-de-2026-690269649
+  • Link 5/20: https://in.gov.br/web/dou/-/retificacao-690267672
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/retificacao-690267672
+  • Link 6/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-800-de-3-de-marco-de-2026-690262981
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-800-de-3-de-marco-de-2026-690262981
+  • Link 7/20: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-243-de-3-de-marco-de-2026-690261747
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-243-de-3-de-marco-de-2026-690261747
+  • Link 8/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-772-de-2-de-marco-de-2026-690245214
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-772-de-2-de-marco-de-2026-690245214
+  • Link 9/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-783-de-2-de-marco-de-2026-690245135
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-783-de-2-de-marco-de-2026-690245135
+  • Link 10/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-132-de-27-de-fevereiro-de-2026-690241158
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-132-de-27-de-fevereiro-de-2026-690241158
+  • Link 11/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-794-de-3-de-marco-de-2026-690238705
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-794-de-3-de-marco-de-2026-690238705
+  • Link 12/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-784-de-2-de-marco-de-2026-690237973
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-784-de-2-de-marco-de-2026-690237973
+  • Link 13/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-785-de-2-de-marco-de-2026-690232841
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-785-de-2-de-marco-de-2026-690232841
+  • Link 14/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-795-de-3-de-marco-de-2026-690232762
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-795-de-3-de-marco-de-2026-690232762
+  • Link 15/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-778-de-2-de-marco-de-2026-690218025
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-778-de-2-de-marco-de-2026-690218025
+  • Link 16/20: https://in.gov.br/web/dou/-/edital-de-notificacao-n-1/2026-690216969
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/edital-de-notificacao-n-1/2026-690216969
+  • Link 17/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-670-de-23-de-fevereiro-de-2026-689967218
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-670-de-23-de-fevereiro-de-2026-689967218
+  • Link 18/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-114-de-19-de-fevereiro-de-2026-689962954
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-114-de-19-de-fevereiro-de-2026-689962954
+  • Link 19/20: https://in.gov.br/web/dou/-/edital-de-notificacao-n-1/2026-689962006
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/edital-de-notificacao-n-1/2026-689962006
+  • Link 20/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-125-de-26-de-fevereiro-de-2026-689960505
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-125-de-26-de-fevereiro-de-2026-689960505
+
+🧿 Processando página 8/15...
+- 20 links encontrados nesta página
+  • Link 1/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-128-de-26-de-fevereiro-de-2026-689957661
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-128-de-26-de-fevereiro-de-2026-689957661
+  • Link 2/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-127-de-26-de-fevereiro-de-2026-689937541
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-127-de-26-de-fevereiro-de-2026-689937541
+  • Link 3/20: https://in.gov.br/web/dou/-/despacho-de-27-de-fevereiro-de-2026-689932539
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/despacho-de-27-de-fevereiro-de-2026-689932539
+  • Link 4/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-671-de-23-de-fevereiro-de-2026-689932511
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-671-de-23-de-fevereiro-de-2026-689932511
+  • Link 5/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-126-de-26-de-fevereiro-de-2026-689921302
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-126-de-26-de-fevereiro-de-2026-689921302
+  • Link 6/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-761-de-27-de-fevereiro-de-2026-689911363
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-761-de-27-de-fevereiro-de-2026-689911363
+  • Link 7/20: https://in.gov.br/web/dou/-/edital-n-24-pf-policial-de-27-de-fevereiro-de-2026-689896456
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/edital-n-24-pf-policial-de-27-de-fevereiro-de-2026-689896456
+  • Link 8/20: https://in.gov.br/web/dou/-/edital-n-2-de-26-de-fevereiro-de-2026-689876834
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/edital-n-2-de-26-de-fevereiro-de-2026-689876834
+  • Link 9/20: https://in.gov.br/web/dou/-/edital-n-2-de-26-de-fevereiro-de-2026-689783515
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/edital-n-2-de-26-de-fevereiro-de-2026-689783515
+  • Link 10/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-764-de-27-de-fevereiro-de-2026-689668533
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-764-de-27-de-fevereiro-de-2026-689668533
+  • Link 11/20: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-141-de-3-de-fevereiro-de-2026-689639355
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-141-de-3-de-fevereiro-de-2026-689639355
+  • Link 12/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-763-de-27-de-fevereiro-de-2026-689614397
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-763-de-27-de-fevereiro-de-2026-689614397
+  • Link 13/20: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-97-de-22-de-fevereiro-de-2026-689328169
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-97-de-22-de-fevereiro-de-2026-689328169
+  • Link 14/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-701-de-23-de-fevereiro-de-2026-689325880
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-701-de-23-de-fevereiro-de-2026-689325880
+  • Link 15/20: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-189-de-12-de-fevereiro-de-2026-689310099
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-189-de-12-de-fevereiro-de-2026-689310099
+  • Link 16/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-688-de-23-de-fevereiro-de-2026-689308073
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-688-de-23-de-fevereiro-de-2026-689308073
+  • Link 17/20: https://in.gov.br/web/dou/-/portaria-n-122-dg/pf-de-25-de-fevereiro-de-2026-689275479
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-n-122-dg/pf-de-25-de-fevereiro-de-2026-689275479
+  • Link 18/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-667-de-23-de-fevereiro-de-2026-689275405
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-667-de-23-de-fevereiro-de-2026-689275405
+  • Link 19/20: https://in.gov.br/web/dou/-/despacho-n-55-de-26-de-fevereiro-de-2026-689265652
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/despacho-n-55-de-26-de-fevereiro-de-2026-689265652
+  • Link 20/20: https://in.gov.br/web/dou/-/extrato-de-acordo-de-cooperacao-tecnica-689037391
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/extrato-de-acordo-de-cooperacao-tecnica-689037391
+
+🧿 Processando página 9/15...
+- 20 links encontrados nesta página
+  • Link 1/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-657-de-23-de-fevereiro-de-2026-689020355
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-657-de-23-de-fevereiro-de-2026-689020355
+✅ Link salvo (DELEGADO): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-657-de-23-de-fevereiro-de-2026-689020355
+  • Link 2/20: https://in.gov.br/web/dou/-/despacho-n-51-de-20-de-fevereiro-de-2026-688987137
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/despacho-n-51-de-20-de-fevereiro-de-2026-688987137
+  • Link 3/20: https://in.gov.br/web/dou/-/extrato-de-acordo-de-cooperacao-tecnica-n-1/2026-sr/pf/ma-688938131
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/extrato-de-acordo-de-cooperacao-tecnica-n-1/2026-sr/pf/ma-688938131
+  • Link 4/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-668-de-23-de-fevereiro-de-2026-688742764
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-668-de-23-de-fevereiro-de-2026-688742764
+  • Link 5/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-689-de-23-de-fevereiro-de-2026-688742685
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-689-de-23-de-fevereiro-de-2026-688742685
+  • Link 6/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-680-de-23-de-fevereiro-de-2026-688735255
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-680-de-23-de-fevereiro-de-2026-688735255
+  • Link 7/20: https://in.gov.br/web/dou/-/portaria-de-pessoal-n-36-de-23-de-fevereiro-de-2026-688733278
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-de-pessoal-n-36-de-23-de-fevereiro-de-2026-688733278
+✅ Link salvo (DELEGADO): https://in.gov.br/web/dou/-/portaria-de-pessoal-n-36-de-23-de-fevereiro-de-2026-688733278
+  • Link 8/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-707-de-23-de-fevereiro-de-2026-688733040
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-707-de-23-de-fevereiro-de-2026-688733040
+  • Link 9/20: https://in.gov.br/web/dou/-/portaria-de-pessoal-n-35-de-23-de-fevereiro-de-2026-688729330
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-de-pessoal-n-35-de-23-de-fevereiro-de-2026-688729330
+✅ Link salvo (DELEGADO): https://in.gov.br/web/dou/-/portaria-de-pessoal-n-35-de-23-de-fevereiro-de-2026-688729330
+  • Link 10/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-693-de-23-de-fevereiro-de-2026-688729251
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-693-de-23-de-fevereiro-de-2026-688729251
+  • Link 11/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-682-de-23-de-fevereiro-de-2026-688728226
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-682-de-23-de-fevereiro-de-2026-688728226
+  • Link 12/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-675-de-23-de-fevereiro-de-2026-688715479
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-675-de-23-de-fevereiro-de-2026-688715479
+  • Link 13/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-703-de-23-de-fevereiro-de-2026-688715270
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-703-de-23-de-fevereiro-de-2026-688715270
+  • Link 14/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-658-de-23-de-fevereiro-de-2026-688715191
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-658-de-23-de-fevereiro-de-2026-688715191
+✅ Link salvo (DELEGADO): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-658-de-23-de-fevereiro-de-2026-688715191
+  • Link 15/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-681-de-23-de-fevereiro-de-2026-688705488
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-681-de-23-de-fevereiro-de-2026-688705488
+  • Link 16/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-699-de-23-de-fevereiro-de-2026-688702389
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-699-de-23-de-fevereiro-de-2026-688702389
+  • Link 17/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-687-de-23-de-fevereiro-de-2026-688700674
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-687-de-23-de-fevereiro-de-2026-688700674
+  • Link 18/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-677-de-23-de-fevereiro-de-2026-688700646
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-677-de-23-de-fevereiro-de-2026-688700646
+  • Link 19/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-679-de-23-de-fevereiro-de-2026-688696520
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-679-de-23-de-fevereiro-de-2026-688696520
+  • Link 20/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-708-de-23-de-fevereiro-de-2026-688696441
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-708-de-23-de-fevereiro-de-2026-688696441
+
+🧿 Processando página 10/15...
+- 20 links encontrados nesta página
+  • Link 1/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-601-de-18-de-fevereiro-de-2026-688694502
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-601-de-18-de-fevereiro-de-2026-688694502
+  • Link 2/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-710-de-23-de-fevereiro-de-2026-688692333
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-710-de-23-de-fevereiro-de-2026-688692333
+  • Link 3/20: https://in.gov.br/web/dou/-/edital-de-notificacao-n-5/cpad-107091/crg-de-20-de-fevereiro-de-2026-688474110
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/edital-de-notificacao-n-5/cpad-107091/crg-de-20-de-fevereiro-de-2026-688474110
+  • Link 4/20: https://in.gov.br/web/dou/-/edital-de-notificacao-n-6/cpad-107015/crg-de-20-de-fevereiro-de-2026-688457376
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/edital-de-notificacao-n-6/cpad-107015/crg-de-20-de-fevereiro-de-2026-688457376
+  • Link 5/20: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-182-de-11-de-fevereiro-de-2026-688187515
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-182-de-11-de-fevereiro-de-2026-688187515
+  • Link 6/20: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-201-de-19-de-fevereiro-de-2026-688157764
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-201-de-19-de-fevereiro-de-2026-688157764
+  • Link 7/20: https://in.gov.br/web/dou/-/portarias-de-pessoal-se/mjsp-de-11-de-fevereiro-de-2026-688149157
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portarias-de-pessoal-se/mjsp-de-11-de-fevereiro-de-2026-688149157
+  • Link 8/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-107-de-11-de-fevereiro-de-2026-687881038
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-107-de-11-de-fevereiro-de-2026-687881038
+  • Link 9/20: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-191-de-13-de-fevereiro-de-2026-687870419
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-191-de-13-de-fevereiro-de-2026-687870419
+  • Link 10/20: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-194-de-13-de-fevereiro-de-2026-687864292
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-194-de-13-de-fevereiro-de-2026-687864292
+  • Link 11/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-110-de-12-de-fevereiro-de-2026-687864208
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-110-de-12-de-fevereiro-de-2026-687864208
+  • Link 12/20: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-193-de-13-de-fevereiro-de-2026-687839014
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-193-de-13-de-fevereiro-de-2026-687839014
+  • Link 13/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-105-de-12-de-fevereiro-de-2026-687648443
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-105-de-12-de-fevereiro-de-2026-687648443
+  • Link 14/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-106-de-12-de-fevereiro-de-2026-687642621
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-106-de-12-de-fevereiro-de-2026-687642621
+  • Link 15/20: https://in.gov.br/web/dou/-/portarias-de-pessoal-cggp/saa/mjsp-de-13-de-fevereiro-de-2026-687632460
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portarias-de-pessoal-cggp/saa/mjsp-de-13-de-fevereiro-de-2026-687632460
+  • Link 16/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-111-de-12-de-fevereiro-de-2026-687631495
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-111-de-12-de-fevereiro-de-2026-687631495
+  • Link 17/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-516-de-10-de-fevereiro-de-2026-687478741
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-516-de-10-de-fevereiro-de-2026-687478741
+✅ Link salvo (DELEGADO): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-516-de-10-de-fevereiro-de-2026-687478741
+  • Link 18/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-514-de-10-de-fevereiro-de-2026-687474394
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-514-de-10-de-fevereiro-de-2026-687474394
+✅ Link salvo (DELEGADO): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-514-de-10-de-fevereiro-de-2026-687474394
+  • Link 19/20: https://in.gov.br/web/dou/-/retificacao-687460519
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/retificacao-687460519
+  • Link 20/20: https://in.gov.br/web/dou/-/edital-n-23-pf-policial-de-12-de-fevereiro-de-2026-687196254
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/edital-n-23-pf-policial-de-12-de-fevereiro-de-2026-687196254
+
+🧿 Processando página 11/15...
+- 20 links encontrados nesta página
+  • Link 1/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-103-de-11-de-fevereiro-de-2026-687133675
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-103-de-11-de-fevereiro-de-2026-687133675
+  • Link 2/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-104-de-11-de-fevereiro-de-2026-687110431
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-104-de-11-de-fevereiro-de-2026-687110431
+  • Link 3/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-549-de-10-de-fevereiro-de-2026-687089165
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-549-de-10-de-fevereiro-de-2026-687089165
+  • Link 4/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-531-de-10-de-fevereiro-de-2026-687086629
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-531-de-10-de-fevereiro-de-2026-687086629
+  • Link 5/20: https://in.gov.br/web/dou/-/despachos-de-12-de-fevereiro-de-2026-687084552
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/despachos-de-12-de-fevereiro-de-2026-687084552
+  • Link 6/20: https://in.gov.br/web/dou/-/extrato-de-contrato-n-49/2026-uasg-200340-n-processo-08204.003058/2025-97-687007632
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/extrato-de-contrato-n-49/2026-uasg-200340-n-processo-08204.003058/2025-97-687007632
+  • Link 7/20: https://in.gov.br/web/dou/-/despachos-de-10-de-fevereiro-de-2026-686883862
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/despachos-de-10-de-fevereiro-de-2026-686883862
+  • Link 8/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-543-de-10-de-fevereiro-de-2026-686880771
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-543-de-10-de-fevereiro-de-2026-686880771
+  • Link 9/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-551-de-10-de-fevereiro-de-2026-686880692
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-551-de-10-de-fevereiro-de-2026-686880692
+  • Link 10/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-540-de-10-de-fevereiro-de-2026-686861988
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-540-de-10-de-fevereiro-de-2026-686861988
+  • Link 11/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-554-de-10-de-fevereiro-de-2026-686857966
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-554-de-10-de-fevereiro-de-2026-686857966
+  • Link 12/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-99-de-6-de-fevereiro-de-2026-686851653
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-99-de-6-de-fevereiro-de-2026-686851653
+  • Link 13/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-548-de-10-de-fevereiro-de-2026-686844465
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-548-de-10-de-fevereiro-de-2026-686844465
+  • Link 14/20: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-98-de-22-de-janeiro-de-2026-686833442
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-98-de-22-de-janeiro-de-2026-686833442
+  • Link 15/20: https://in.gov.br/web/dou/-/edital-n-22-pf-policial-de-10-de-fevereiro-de-2026-686685578
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/edital-n-22-pf-policial-de-10-de-fevereiro-de-2026-686685578
+  • Link 16/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-484-de-9-de-fevereiro-de-2026-686608227
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-484-de-9-de-fevereiro-de-2026-686608227
+  • Link 17/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-494-de-9-de-fevereiro-de-2026-686608148
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-494-de-9-de-fevereiro-de-2026-686608148
+  • Link 18/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-96-de-6-de-fevereiro-de-2026-686603493
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-96-de-6-de-fevereiro-de-2026-686603493
+  • Link 19/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-98-de-6-de-fevereiro-de-2026-686599410
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-98-de-6-de-fevereiro-de-2026-686599410
+  • Link 20/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-486-de-9-de-fevereiro-de-2026-686588027
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-486-de-9-de-fevereiro-de-2026-686588027
+
+🧿 Processando página 12/15...
+- 20 links encontrados nesta página
+  • Link 1/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-97-de-6-de-fevereiro-de-2026-686580113
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-97-de-6-de-fevereiro-de-2026-686580113
+  • Link 2/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-493-de-9-de-fevereiro-de-2026-686578665
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-493-de-9-de-fevereiro-de-2026-686578665
+  • Link 3/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-499-de-9-de-fevereiro-de-2026-686578654
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-499-de-9-de-fevereiro-de-2026-686578654
+  • Link 4/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-491-de-9-de-fevereiro-de-2026-686573579
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-491-de-9-de-fevereiro-de-2026-686573579
+  • Link 5/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-492-de-9-de-fevereiro-de-2026-686569203
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-492-de-9-de-fevereiro-de-2026-686569203
+  • Link 6/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-495-de-9-de-fevereiro-de-2026-686561782
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-495-de-9-de-fevereiro-de-2026-686561782
+  • Link 7/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-487-de-9-de-fevereiro-de-2026-686558727
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-487-de-9-de-fevereiro-de-2026-686558727
+  • Link 8/20: https://in.gov.br/web/dou/-/extrato-de-apostilamento-n-5/2026-uasg-200394-686398936
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/extrato-de-apostilamento-n-5/2026-uasg-200394-686398936
+  • Link 9/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-498-de-9-de-fevereiro-de-2026-686329059
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-498-de-9-de-fevereiro-de-2026-686329059
+  • Link 10/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-95-de-5-de-fevereiro-de-2026-686312918
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-95-de-5-de-fevereiro-de-2026-686312918
+  • Link 11/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-94-de-5-de-fevereiro-de-2026-686304336
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-94-de-5-de-fevereiro-de-2026-686304336
+  • Link 12/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-497-de-9-de-fevereiro-de-2026-686303143
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-497-de-9-de-fevereiro-de-2026-686303143
+  • Link 13/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-489-de-9-de-fevereiro-de-2026-686297945
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-489-de-9-de-fevereiro-de-2026-686297945
+  • Link 14/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-93-de-5-de-fevereiro-de-2026-686288061
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-93-de-5-de-fevereiro-de-2026-686288061
+  • Link 15/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-267-de-27-de-janeiro-de-2026-686280727
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-267-de-27-de-janeiro-de-2026-686280727
+✅ Link salvo (DELEGADO): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-267-de-27-de-janeiro-de-2026-686280727
+  • Link 16/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-390-de-4-de-fevereiro-de-2026-686062359
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-390-de-4-de-fevereiro-de-2026-686062359
+  • Link 17/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-421-de-4-de-fevereiro-de-2026-686053900
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-421-de-4-de-fevereiro-de-2026-686053900
+  • Link 18/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-452-de-4-de-fevereiro-de-2026-686053821
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-452-de-4-de-fevereiro-de-2026-686053821
+  • Link 19/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-83-de-4-de-fevereiro-de-2026-686032242
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-83-de-4-de-fevereiro-de-2026-686032242
+  • Link 20/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-394-de-4-de-fevereiro-de-2026-686031779
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-394-de-4-de-fevereiro-de-2026-686031779
+
+🧿 Processando página 13/15...
+- 20 links encontrados nesta página
+  • Link 1/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-415-de-4-de-fevereiro-de-2026-686013700
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-415-de-4-de-fevereiro-de-2026-686013700
+  • Link 2/20: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-147-de-4-de-fevereiro-de-2026-685752816
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-147-de-4-de-fevereiro-de-2026-685752816
+  • Link 3/20: https://in.gov.br/web/dou/-/portaria-dgp-n-378-de-4-de-fevereiro-de-2026-685752500
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp-n-378-de-4-de-fevereiro-de-2026-685752500
+  • Link 4/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-54-de-28-de-janeiro-de-2026-685750292
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-54-de-28-de-janeiro-de-2026-685750292
+  • Link 5/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-457-de-5-de-fevereiro-de-2026-685750134
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-457-de-5-de-fevereiro-de-2026-685750134
+  • Link 6/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-84-de-4-de-fevereiro-de-2026-685740644
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-84-de-4-de-fevereiro-de-2026-685740644
+  • Link 7/20: https://in.gov.br/web/dou/-/despacho-de-4-de-fevereiro-de-2026-685740616
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/despacho-de-4-de-fevereiro-de-2026-685740616
+  • Link 8/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-456-de-5-de-fevereiro-de-2026-685723758
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-456-de-5-de-fevereiro-de-2026-685723758
+  • Link 9/20: https://in.gov.br/web/dou/-/portarias-dg/pf-de-5-de-fevereiro-de-2026-685710348
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portarias-dg/pf-de-5-de-fevereiro-de-2026-685710348
+  • Link 10/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-86-de-4-de-fevereiro-de-2026-685703231
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-86-de-4-de-fevereiro-de-2026-685703231
+  • Link 11/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-79-de-5-de-fevereiro-de-2026-685689867
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-79-de-5-de-fevereiro-de-2026-685689867
+  • Link 12/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-459-de-5-de-fevereiro-de-2026-685689709
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-459-de-5-de-fevereiro-de-2026-685689709
+  • Link 13/20: https://in.gov.br/web/dou/-/portaria-dgp-n-380-de-4-de-fevereiro-de-2026-685689551
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp-n-380-de-4-de-fevereiro-de-2026-685689551
+  • Link 14/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-403-de-0-de-fevereiro-de-2026-685447067
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-403-de-0-de-fevereiro-de-2026-685447067
+  • Link 15/20: https://in.gov.br/web/dou/-/despacho-n-30-de-3-de-fevereiro-de-2026-685443822
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/despacho-n-30-de-3-de-fevereiro-de-2026-685443822
+  • Link 16/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-391-de-4-de-fevereiro-de-2026-685441519
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-391-de-4-de-fevereiro-de-2026-685441519
+  • Link 17/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-404-de-4-de-fevereiro-de-2026-685427381
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-404-de-4-de-fevereiro-de-2026-685427381
+  • Link 18/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-75-de-2-de-fevereiro-de-2026-685424648
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-75-de-2-de-fevereiro-de-2026-685424648
+  • Link 19/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-76-de-3-de-fevereiro-de-2026-685415225
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-76-de-3-de-fevereiro-de-2026-685415225
+  • Link 20/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-436-de-4-de-fevereiro-de-2026-685415202
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-436-de-4-de-fevereiro-de-2026-685415202
+
+🧿 Processando página 14/15...
+- 20 links encontrados nesta página
+  • Link 1/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-435-de-4-de-fevereiro-de-2026-685413453
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-435-de-4-de-fevereiro-de-2026-685413453
+  • Link 2/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-424-de-4-de-fevereiro-de-2026-685411613
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-424-de-4-de-fevereiro-de-2026-685411613
+  • Link 3/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-441-de-4-de-fevereiro-de-2026-685411481
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-441-de-4-de-fevereiro-de-2026-685411481
+  • Link 4/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-410-de-4-de-fevereiro-de-2026-685403244
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-410-de-4-de-fevereiro-de-2026-685403244
+  • Link 5/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-393-de-4-de-fevereiro-de-2026-685399271
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-393-de-4-de-fevereiro-de-2026-685399271
+  • Link 6/20: https://in.gov.br/web/dou/-/portarias-de-pessoal-se/mjsp-de-28-de-janeiro-de-2026-685156891
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portarias-de-pessoal-se/mjsp-de-28-de-janeiro-de-2026-685156891
+  • Link 7/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-68-de-30-de-janeiro-de-2026-685135232
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-68-de-30-de-janeiro-de-2026-685135232
+  • Link 8/20: https://in.gov.br/web/dou/-/despachos-de-2-de-fevereiro-de-2026-685128754
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/despachos-de-2-de-fevereiro-de-2026-685128754
+  • Link 9/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-65-de-29-de-janeiro-de-2026-685119214
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-65-de-29-de-janeiro-de-2026-685119214
+  • Link 10/20: https://in.gov.br/web/dou/-/extrato-de-doacao-684914107
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/extrato-de-doacao-684914107
+  • Link 11/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-303-de-28-de-janeiro-de-2026-684903427
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-303-de-28-de-janeiro-de-2026-684903427
+  • Link 12/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-267-de-27-de-janeiro-de-2026-684900634
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-267-de-27-de-janeiro-de-2026-684900634
+✅ Link salvo (DELEGADO): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-267-de-27-de-janeiro-de-2026-684900634
+  • Link 13/20: https://in.gov.br/web/dou/-/despachos-de-30-de-janeiro-de-2026-684898446
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/despachos-de-30-de-janeiro-de-2026-684898446
+  • Link 14/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-291-de-28-de-janeiro-de-2026-684861775
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-291-de-28-de-janeiro-de-2026-684861775
+  • Link 15/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-265-de-27-de-janeiro-de-2026-684855094
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-265-de-27-de-janeiro-de-2026-684855094
+✅ Link salvo (DELEGADO): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-265-de-27-de-janeiro-de-2026-684855094
+  • Link 16/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-255-de-27-de-janeiro-de-2026-684852563
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-255-de-27-de-janeiro-de-2026-684852563
+  • Link 17/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-288-de-28-de-janeiro-de-2026-684852484
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-288-de-28-de-janeiro-de-2026-684852484
+  • Link 18/20: https://in.gov.br/web/dou/-/portarias-dg/pf-de-29-de-janeiro-de-2026-684587653
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portarias-dg/pf-de-29-de-janeiro-de-2026-684587653
+  • Link 19/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-53-de-27-de-janeiro-de-2026-684565966
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-53-de-27-de-janeiro-de-2026-684565966
+  • Link 20/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-280-de-28-de-janeiro-de-2026-684521432
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-280-de-28-de-janeiro-de-2026-684521432
+
+🧿 Processando página 15/15...
+- 1 links encontrados nesta página
+  • Link 1/1: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-311-de-28-de-janeiro-de-2026-684513247
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-311-de-28-de-janeiro-de-2026-684513247
+↺ Link descartado por nome repetido (JOSE MARCELO PREVITALLI NASCIMENTO): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-267-de-27-de-janeiro-de-2026-684900634
+
+✅ Finalizado para DELEGADO
+🧹 Duplicados por nome removidos: 1
+🔗 Total de links válidos: 10
+📄 Arquivo salvo em: /Users/munareto/Documents/codes/comissao/links_DELEGADO.txt
+
+🎯 Todos os cargos processados com sucesso.

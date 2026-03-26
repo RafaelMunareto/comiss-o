@@ -1,0 +1,21 @@
+Starting ChromeDriver 146.0.7680.153 (85fd829a1b2049479ead5ed578f5ed105a094fe4-refs/branch-heads/7680@{#2745}) on port 54260
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 54260.
+Usando período: 21-03-2026 até 23-03-2026 (env override se definido)
+
+🔎 Processando cargo: PAPILOSCOPISTA
+URL: https://in.gov.br/consulta/-/buscar/dou?q=%22PAPILOSCOPISTA+POLICIAL+FEDERAL%22&s=todos&exactDate=personalizado&sortType=0&publishFrom=21-03-2026&publishTo=23-03-2026
+Página ativa inicial: 1 | Total de páginas: 1
+
+🧿 Processando página 1/1...
+- 2 links encontrados nesta página
+  • Link 1/2: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-974-de-16-de-marco-de-2026-694536352
+✅ Link salvo (PAPILOSCOPISTA): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-974-de-16-de-marco-de-2026-694536352
+  • Link 2/2: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.049-de-20-de-marco-de-2026-694494647
+
+✅ Finalizado para PAPILOSCOPISTA
+🔗 Total de links válidos: 1
+📄 Arquivo salvo em: /Users/munareto/Documents/codes/comissao/links_PAPILOSCOPISTA.txt
+
+🎯 Todos os cargos processados com sucesso.

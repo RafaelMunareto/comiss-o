@@ -1,0 +1,40 @@
+Starting ChromeDriver 146.0.7680.153 (85fd829a1b2049479ead5ed578f5ed105a094fe4-refs/branch-heads/7680@{#2745}) on port 54257
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 54257.
+Usando período: 21-03-2026 até 23-03-2026 (env override se definido)
+
+🔎 Processando cargo: ESCRIVAO
+URL: https://in.gov.br/consulta/-/buscar/dou?q=%22ESCRIVAO+DE+POLICIA+FEDERAL%22&s=todos&exactDate=personalizado&sortType=0&publishFrom=21-03-2026&publishTo=23-03-2026
+Página ativa inicial: 1 | Total de páginas: 1
+
+🧿 Processando página 1/1...
+- 5 links encontrados nesta página
+  • Link 1/5: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.022-de-19-de-marco-de-2026-694530500
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.022-de-19-de-marco-de-2026-694530500
+Starting ChromeDriver 146.0.7680.153 (85fd829a1b2049479ead5ed578f5ed105a094fe4-refs/branch-heads/7680@{#2745}) on port 54456
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 54456.
+✅ Link salvo (ESCRIVAO): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.022-de-19-de-marco-de-2026-694530500
+  • Link 2/5: https://in.gov.br/web/dou/-/portaria-coger/mjsp-n-324-de-20-de-marco-de-2026-694525683
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-coger/mjsp-n-324-de-20-de-marco-de-2026-694525683
+  • Link 3/5: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.021-de-19-de-marco-de-2026-694518471
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.021-de-19-de-marco-de-2026-694518471
+✅ Link salvo (ESCRIVAO): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.021-de-19-de-marco-de-2026-694518471
+  • Link 4/5: https://in.gov.br/web/dou/-/portaria-coger/mjsp-n-322-de-20-de-marco-de-2026-694498853
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-coger/mjsp-n-322-de-20-de-marco-de-2026-694498853
+  • Link 5/5: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.025-de-19-de-marco-de-2026-694493857
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.025-de-19-de-marco-de-2026-694493857
+✅ Link salvo (ESCRIVAO): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.025-de-19-de-marco-de-2026-694493857
+
+✅ Finalizado para ESCRIVAO
+🔗 Total de links válidos: 3
+📄 Arquivo salvo em: /Users/munareto/Documents/codes/comissao/links_ESCRIVAO.txt
+
+🔎 Processando cargo: ESCRIVA
+URL: https://in.gov.br/consulta/-/buscar/dou?q=%22ESCRIVA+DE+POLICIA+FEDERAL%22&s=todos&exactDate=personalizado&sortType=0&publishFrom=21-03-2026&publishTo=23-03-2026
+ℹ️ Nenhum resultado encontrado. Pulando para o próximo cargo.
+📄 Arquivo salvo em: /Users/munareto/Documents/codes/comissao/links_ESCRIVA.txt
+
+🎯 Todos os cargos processados com sucesso.

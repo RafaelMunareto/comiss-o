@@ -1,0 +1,20 @@
+[Thu Mar 26 09:26:17 -03 2026] início
+PARALLEL_JOBS=5
+Período (env): START_DATE=01-02-2026 END_DATE=26-03-2026
+[build] compilando macro...
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  MacroDouTmp -> /Users/munareto/Documents/codes/comissao/scripts/bin/Debug/net9.0/MacroDouTmp.dll
+
+Compilação com êxito.
+    0 Aviso(s)
+    0 Erro(s)
+
+Tempo Decorrido 00:00:02.30
+[run] iniciando PERITO_CRIMINAL -> /Users/munareto/Documents/codes/comissao/logs/auto_macro_parallel_2026-03-26_09-26-17/PERITO_CRIMINAL.log
+[run] iniciando ESCRIVAO -> /Users/munareto/Documents/codes/comissao/logs/auto_macro_parallel_2026-03-26_09-26-17/ESCRIVAO.log
+[run] iniciando AGENTE -> /Users/munareto/Documents/codes/comissao/logs/auto_macro_parallel_2026-03-26_09-26-17/AGENTE.log
+[run] iniciando DELEGADO -> /Users/munareto/Documents/codes/comissao/logs/auto_macro_parallel_2026-03-26_09-26-17/DELEGADO.log
+[run] iniciando PAPILOSCOPISTA -> /Users/munareto/Documents/codes/comissao/logs/auto_macro_parallel_2026-03-26_09-26-17/PAPILOSCOPISTA.log
+[ok] PERITO_CRIMINAL concluído (links=5)
+[ok] ESCRIVAO concluído (links=9)

@@ -1,0 +1,35 @@
+Starting ChromeDriver 146.0.7680.165 (4b989da09e15a7dc0de0785cb5ff232aadae3f0f-refs/branch-heads/7680@{#2932}) on port 51884
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 51884.
+Usando período: 25-03-2026 até 26-03-2026 (env override se definido)
+
+🔎 Processando cargo: ESCRIVAO
+URL: https://in.gov.br/consulta/-/buscar/dou?q=%22ESCRIVAO+DE+POLICIA+FEDERAL%22&s=todos&exactDate=personalizado&sortType=0&publishFrom=25-03-2026&publishTo=26-03-2026
+Página ativa inicial: 1 | Total de páginas: 1
+
+🧿 Processando página 1/1...
+- 3 links encontrados nesta página
+  • Link 1/3: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.095-de-24-de-marco-de-2026-695483269
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.095-de-24-de-marco-de-2026-695483269
+Starting ChromeDriver 146.0.7680.165 (4b989da09e15a7dc0de0785cb5ff232aadae3f0f-refs/branch-heads/7680@{#2932}) on port 52022
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 52022.
+  • Link 2/3: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.068-de-23-de-marco-de-2026-695100564
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.068-de-23-de-marco-de-2026-695100564
+✅ Link salvo (ESCRIVAO): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.068-de-23-de-marco-de-2026-695100564
+  • Link 3/3: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.075-de-23-de-marco-de-2026-695086323
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.075-de-23-de-marco-de-2026-695086323
+✅ Link salvo (ESCRIVAO): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.075-de-23-de-marco-de-2026-695086323
+
+✅ Finalizado para ESCRIVAO
+🔗 Total de links válidos: 2
+📄 Arquivo salvo em: /Users/munareto/Documents/codes/comissao/links_ESCRIVAO.txt
+
+🔎 Processando cargo: ESCRIVA
+URL: https://in.gov.br/consulta/-/buscar/dou?q=%22ESCRIVA+DE+POLICIA+FEDERAL%22&s=todos&exactDate=personalizado&sortType=0&publishFrom=25-03-2026&publishTo=26-03-2026
+ℹ️ Nenhum resultado encontrado. Pulando para o próximo cargo.
+📄 Arquivo salvo em: /Users/munareto/Documents/codes/comissao/links_ESCRIVA.txt
+
+🎯 Todos os cargos processados com sucesso.

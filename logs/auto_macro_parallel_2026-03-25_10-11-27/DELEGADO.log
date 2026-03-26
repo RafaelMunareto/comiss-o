@@ -1,0 +1,60 @@
+Starting ChromeDriver 146.0.7680.165 (4b989da09e15a7dc0de0785cb5ff232aadae3f0f-refs/branch-heads/7680@{#2932}) on port 51808
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 51808.
+Usando período: 01-02-2026 até 25-03-2026 (env override se definido)
+
+🔎 Processando cargo: DELEGADO
+URL: https://in.gov.br/consulta/-/buscar/dou?q=%22DELEGADO+DE+POLICIA+FEDERAL%22&s=todos&exactDate=personalizado&sortType=0&publishFrom=01-02-2026&publishTo=25-03-2026
+Página ativa inicial: 1 | Total de páginas: 15
+
+🧿 Processando página 1/15...
+- 20 links encontrados nesta página
+  • Link 1/20: https://in.gov.br/web/dou/-/portarias-dg/pf-de-17-de-marco-de-2026-695100722
+  • Link 2/20: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-339-de-19-de-marco-de-2026-695094930
+  • Link 3/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-185-de-17-de-marco-de-2026-695078377
+  • Link 4/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.043-de-20-de-marco-de-2026-695078298
+  • Link 5/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-191-de-23-de-marco-de-2026-695059483
+  • Link 6/20: https://in.gov.br/web/dou/-/retificacao-694986805
+  • Link 7/20: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-334-de-17-de-marco-de-2026-694843252
+  • Link 8/20: https://in.gov.br/web/dou/-/decisao-n-65-de-20-de-marco-de-2026-694827954
+  • Link 9/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.064-de-20-de-marco-de-2026-694540934
+  • Link 10/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.024-de-19-de-marco-de-2026-694539194
+  • Link 11/20: https://in.gov.br/web/dou/-/portarias-dg/pf-de-17-de-marco-de-2026-694535718
+  • Link 12/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-774-de-2-de-marco-de-2026-694535639
+  • Link 13/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.041-de-20-de-marco-de-2026-694530421
+  • Link 14/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.047-de-20-de-marco-de-2026-694528207
+  • Link 15/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.066-de-20-de-marco-de-2026-694525525
+  • Link 16/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-773-de-2-de-marco-de-2026-694522837
+  • Link 17/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.008-de-18-de-marco-de-2026-694518629
+  • Link 18/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.050-de-20-de-marco-de-2026-694518550
+  • Link 19/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.039-de-20-de-marco-de-2026-694508006
+  • Link 20/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.042-de-20-de-marco-de-2026-694504589
+
+🧿 Processando página 2/15...
+- 0 links encontrados nesta página
+
+🧿 Processando página 3/15...
+- 0 links encontrados nesta página
+
+🧿 Processando página 4/15...
+- 0 links encontrados nesta página
+
+🧿 Processando página 5/15...
+⚠️ Sessão principal caiu na página 5. Recriando navegador (2/3): no such window: target window already closed
+from unknown error: web view not found
+  (Session info: chrome=146.0.7680.155)
+Starting ChromeDriver 146.0.7680.165 (4b989da09e15a7dc0de0785cb5ff232aadae3f0f-refs/branch-heads/7680@{#2932}) on port 52153
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 52153.
+⚠️ Falha ao recuperar links da página 5: Timed out after 30 seconds
+
+🧿 Processando página 6/15...
+⚠️ Sessão principal caiu na página 6. Recriando navegador (2/3): no such window: target window already closed
+from unknown error: web view not found
+  (Session info: chrome=146.0.7680.155)
+Starting ChromeDriver 146.0.7680.165 (4b989da09e15a7dc0de0785cb5ff232aadae3f0f-refs/branch-heads/7680@{#2932}) on port 52376
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 52376.

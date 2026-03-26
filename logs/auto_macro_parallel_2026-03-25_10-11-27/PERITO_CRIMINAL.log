@@ -1,0 +1,55 @@
+Starting ChromeDriver 146.0.7680.165 (4b989da09e15a7dc0de0785cb5ff232aadae3f0f-refs/branch-heads/7680@{#2932}) on port 51806
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 51806.
+Usando período: 01-02-2026 até 25-03-2026 (env override se definido)
+
+🔎 Processando cargo: PERITO_CRIMINAL
+URL: https://in.gov.br/consulta/-/buscar/dou?q=%22CRIMINAL+FEDERAL%22&s=todos&exactDate=personalizado&sortType=0&publishFrom=01-02-2026&publishTo=25-03-2026
+Página ativa inicial: 1 | Total de páginas: 3
+
+🧿 Processando página 1/3...
+- 20 links encontrados nesta página
+  • Link 1/20: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-345-de-20-de-marco-de-2026-695085248
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-345-de-20-de-marco-de-2026-695085248
+Starting ChromeDriver 146.0.7680.165 (4b989da09e15a7dc0de0785cb5ff232aadae3f0f-refs/branch-heads/7680@{#2932}) on port 51978
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 51978.
+  • Link 2/20: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-347-de-20-de-marco-de-2026-695059562
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-347-de-20-de-marco-de-2026-695059562
+  • Link 3/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.045-de-20-de-marco-de-2026-694514477
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.045-de-20-de-marco-de-2026-694514477
+  • Link 4/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.061-de-20-de-marco-de-2026-694504467
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.061-de-20-de-marco-de-2026-694504467
+  • Link 5/20: https://in.gov.br/web/dou/-/despachos-de-20-de-marco-de-2026-694487752
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/despachos-de-20-de-marco-de-2026-694487752
+  • Link 6/20: https://in.gov.br/web/dou/-/edital-progep/ufms-n-23-de-16-de-marco-de-2026-693346047
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/edital-progep/ufms-n-23-de-16-de-marco-de-2026-693346047
+  • Link 7/20: https://in.gov.br/web/dou/-/edital-n-26-pf-policial-de-16-de-marco-de-2026-693219535
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/edital-n-26-pf-policial-de-16-de-marco-de-2026-693219535
+  • Link 8/20: https://in.gov.br/web/dou/-/portarias-dg/pf-de-13-de-marco-de-2026-693180705
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portarias-dg/pf-de-13-de-marco-de-2026-693180705
+  • Link 9/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-962-de-13-de-marco-de-2026-692799779
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-962-de-13-de-marco-de-2026-692799779
+  • Link 10/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-158-de-10-de-marco-de-2026-692791592
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-158-de-10-de-marco-de-2026-692791592
+  • Link 11/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-159-de-10-de-marco-de-2026-692767206
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-159-de-10-de-marco-de-2026-692767206
+  • Link 12/20: https://in.gov.br/web/dou/-/portarias-de-pessoal-se/mjsp-de-10-de-marco-de-2026-692479313
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portarias-de-pessoal-se/mjsp-de-10-de-marco-de-2026-692479313
+  ◦ Retry browser isolado 2/3: https://in.gov.br/web/dou/-/portarias-de-pessoal-se/mjsp-de-10-de-marco-de-2026-692479313
+Starting ChromeDriver 146.0.7680.165 (4b989da09e15a7dc0de0785cb5ff232aadae3f0f-refs/branch-heads/7680@{#2932}) on port 52215
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 52215.
+  ◦ Retry browser isolado 3/3: https://in.gov.br/web/dou/-/portarias-de-pessoal-se/mjsp-de-10-de-marco-de-2026-692479313
+  ◦ Sem conteúdo após fallback: https://in.gov.br/web/dou/-/portarias-de-pessoal-se/mjsp-de-10-de-marco-de-2026-692479313
+  • Link 13/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-19.081-de-10-de-marco-de-2026-692419736
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-19.081-de-10-de-marco-de-2026-692419736
+Starting ChromeDriver 146.0.7680.165 (4b989da09e15a7dc0de0785cb5ff232aadae3f0f-refs/branch-heads/7680@{#2932}) on port 52377
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 52377.
+  • Link 14/20: https://in.gov.br/web/dou/-/despacho-de-11-de-marco-de-2026-692160128
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/despacho-de-11-de-marco-de-2026-692160128

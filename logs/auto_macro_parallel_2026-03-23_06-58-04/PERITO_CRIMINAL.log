@@ -1,0 +1,28 @@
+Starting ChromeDriver 146.0.7680.153 (85fd829a1b2049479ead5ed578f5ed105a094fe4-refs/branch-heads/7680@{#2745}) on port 54256
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 54256.
+Usando período: 21-03-2026 até 23-03-2026 (env override se definido)
+
+🔎 Processando cargo: PERITO_CRIMINAL
+URL: https://in.gov.br/consulta/-/buscar/dou?q=%22CRIMINAL+FEDERAL%22&s=todos&exactDate=personalizado&sortType=0&publishFrom=21-03-2026&publishTo=23-03-2026
+Página ativa inicial: 1 | Total de páginas: 1
+
+🧿 Processando página 1/1...
+- 3 links encontrados nesta página
+  • Link 1/3: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.045-de-20-de-marco-de-2026-694514477
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.045-de-20-de-marco-de-2026-694514477
+Starting ChromeDriver 146.0.7680.153 (85fd829a1b2049479ead5ed578f5ed105a094fe4-refs/branch-heads/7680@{#2745}) on port 54455
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 54455.
+  • Link 2/3: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.061-de-20-de-marco-de-2026-694504467
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.061-de-20-de-marco-de-2026-694504467
+  • Link 3/3: https://in.gov.br/web/dou/-/despachos-de-20-de-marco-de-2026-694487752
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/despachos-de-20-de-marco-de-2026-694487752
+
+✅ Finalizado para PERITO_CRIMINAL
+🔗 Total de links válidos: 0
+📄 Arquivo salvo em: /Users/munareto/Documents/codes/comissao/links_PERITO_CRIMINAL.txt
+
+🎯 Todos os cargos processados com sucesso.

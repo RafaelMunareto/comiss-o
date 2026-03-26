@@ -1,0 +1,40 @@
+Starting ChromeDriver 146.0.7680.153 (85fd829a1b2049479ead5ed578f5ed105a094fe4-refs/branch-heads/7680@{#2745}) on port 55032
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 55032.
+Usando período: 19-03-2026 até 20-03-2026 (env override se definido)
+
+🔎 Processando cargo: DELEGADO
+URL: https://in.gov.br/consulta/-/buscar/dou?q=%22DELEGADO+DE+POLICIA+FEDERAL%22&s=todos&exactDate=personalizado&sortType=0&publishFrom=19-03-2026&publishTo=20-03-2026
+Página ativa inicial: 1 | Total de páginas: 1
+
+🧿 Processando página 1/1...
+- 9 links encontrados nesta página
+  • Link 1/9: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.007-de-18-de-marco-de-2026-694151533
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.007-de-18-de-marco-de-2026-694151533
+Starting ChromeDriver 146.0.7680.153 (85fd829a1b2049479ead5ed578f5ed105a094fe4-refs/branch-heads/7680@{#2745}) on port 55216
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 55216.
+  • Link 2/9: https://in.gov.br/web/dou/-/portaria-df/pf-n-169-de-13-de-marco-de-2026-694134033
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-df/pf-n-169-de-13-de-marco-de-2026-694134033
+  • Link 3/9: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.006-de-18-de-marco-de-2026-694124634
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.006-de-18-de-marco-de-2026-694124634
+  • Link 4/9: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.011-de-18-de-marco-de-2026-694124555
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.011-de-18-de-marco-de-2026-694124555
+  • Link 5/9: https://in.gov.br/web/dou/-/portaria-dg/pf-n-180-de-17-de-marco-de-2026-694124425
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-180-de-17-de-marco-de-2026-694124425
+  • Link 6/9: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-987-de-17-de-marco-de-2026-693862877
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-987-de-17-de-marco-de-2026-693862877
+  • Link 7/9: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-989-de-17-de-marco-de-2026-693855283
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-989-de-17-de-marco-de-2026-693855283
+  • Link 8/9: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-996-de-17-de-marco-de-2026-693826634
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-996-de-17-de-marco-de-2026-693826634
+  • Link 9/9: https://in.gov.br/web/dou/-/despachos-de-18-de-marco-de-2026-693808835
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/despachos-de-18-de-marco-de-2026-693808835
+
+✅ Finalizado para DELEGADO
+🔗 Total de links válidos: 0
+📄 Arquivo salvo em: /Users/munareto/Documents/codes/comissao/links_DELEGADO.txt
+
+🎯 Todos os cargos processados com sucesso.

@@ -1,0 +1,40 @@
+Starting ChromeDriver 146.0.7680.153 (85fd829a1b2049479ead5ed578f5ed105a094fe4-refs/branch-heads/7680@{#2745}) on port 64104
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 64104.
+Usando período: 19-03-2026 até 21-03-2026 (env override se definido)
+
+🔎 Processando cargo: AGENTE
+URL: https://in.gov.br/consulta/-/buscar/dou?q=%22AGENTE+DE+POLICIA+FEDERAL%22&s=todos&exactDate=personalizado&sortType=0&publishFrom=19-03-2026&publishTo=21-03-2026
+Página ativa inicial: 1 | Total de páginas: 1
+
+🧿 Processando página 1/1...
+- 9 links encontrados nesta página
+  • Link 1/9: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.005-de-18-de-marco-de-2026-694157487
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.005-de-18-de-marco-de-2026-694157487
+Starting ChromeDriver 146.0.7680.153 (85fd829a1b2049479ead5ed578f5ed105a094fe4-refs/branch-heads/7680@{#2745}) on port 64319
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 64319.
+  • Link 2/9: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.010-de-18-de-marco-de-2026-694126855
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.010-de-18-de-marco-de-2026-694126855
+  • Link 3/9: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-994-de-17-de-marco-de-2026-693862793
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-994-de-17-de-marco-de-2026-693862793
+  • Link 4/9: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-985-de-17-de-marco-de-2026-693848017
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-985-de-17-de-marco-de-2026-693848017
+  • Link 5/9: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-997-de-17-de-marco-de-2026-693840568
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-997-de-17-de-marco-de-2026-693840568
+  • Link 6/9: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-991-de-17-de-marco-de-2026-693832358
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-991-de-17-de-marco-de-2026-693832358
+  • Link 7/9: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-980-de-17-de-marco-de-2026-693820383
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-980-de-17-de-marco-de-2026-693820383
+  • Link 8/9: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-981-de-17-de-marco-de-2026-693811383
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-981-de-17-de-marco-de-2026-693811383
+  • Link 9/9: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-995-de-17-de-marco-de-2026-693811304
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-995-de-17-de-marco-de-2026-693811304
+
+✅ Finalizado para AGENTE
+🔗 Total de links válidos: 0
+📄 Arquivo salvo em: /Users/munareto/Documents/codes/comissao/links_AGENTE.txt
+
+🎯 Todos os cargos processados com sucesso.

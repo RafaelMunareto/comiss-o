@@ -1,0 +1,56 @@
+Starting ChromeDriver 146.0.7680.153 (85fd829a1b2049479ead5ed578f5ed105a094fe4-refs/branch-heads/7680@{#2745}) on port 53025
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 53025.
+Usando período: 18-03-2026 até 19-03-2026 (env override se definido)
+
+🔎 Processando cargo: DELEGADO
+URL: https://in.gov.br/consulta/-/buscar/dou?q=%22DELEGADO+DE+POLICIA+FEDERAL%22&s=todos&exactDate=personalizado&sortType=0&publishFrom=18-03-2026&publishTo=19-03-2026
+Página ativa inicial: 1 | Total de páginas: 1
+
+🧿 Processando página 1/1...
+- 12 links encontrados nesta página
+  • Link 1/12: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-987-de-17-de-marco-de-2026-693862877
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-987-de-17-de-marco-de-2026-693862877
+Starting ChromeDriver 146.0.7680.153 (85fd829a1b2049479ead5ed578f5ed105a094fe4-refs/branch-heads/7680@{#2745}) on port 53198
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 53198.
+[1773949907.942][SEVERE]: Timed out receiving message from renderer: 45.000
+[1773949907.942][SEVERE]: Timed out receiving message from renderer: -0.005
+[1773949907.957][SEVERE]: Timed out receiving message from renderer: -0.005
+  ◦ Retry browser isolado 2/3: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-987-de-17-de-marco-de-2026-693862877
+Starting ChromeDriver 146.0.7680.153 (85fd829a1b2049479ead5ed578f5ed105a094fe4-refs/branch-heads/7680@{#2745}) on port 53447
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 53447.
+[1773949955.980][SEVERE]: Timed out receiving message from renderer: 45.000
+[1773949955.981][SEVERE]: Timed out receiving message from renderer: 45.000
+  • Link 2/12: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-989-de-17-de-marco-de-2026-693855283
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-989-de-17-de-marco-de-2026-693855283
+  • Link 3/12: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-996-de-17-de-marco-de-2026-693826634
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-996-de-17-de-marco-de-2026-693826634
+  • Link 4/12: https://in.gov.br/web/dou/-/despachos-de-18-de-marco-de-2026-693808835
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/despachos-de-18-de-marco-de-2026-693808835
+  • Link 5/12: https://in.gov.br/web/dou/-/portaria-dg/pf-n-170-de-13-de-marco-de-2026-693520473
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-170-de-13-de-marco-de-2026-693520473
+  • Link 6/12: https://in.gov.br/web/dou/-/despachos-de-16-de-marco-de-2026-693501869
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/despachos-de-16-de-marco-de-2026-693501869
+  • Link 7/12: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-326-de-16-de-marco-de-2026-693499961
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-326-de-16-de-marco-de-2026-693499961
+  • Link 8/12: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-969-de-13-de-marco-de-2026-693495670
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-969-de-13-de-marco-de-2026-693495670
+  • Link 9/12: https://in.gov.br/web/dou/-/portaria-dg/pf-n-179-de-13-de-marco-de-2026-693485572
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-179-de-13-de-marco-de-2026-693485572
+  • Link 10/12: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-961-de-13-de-marco-de-2026-693479351
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-961-de-13-de-marco-de-2026-693479351
+  • Link 11/12: https://in.gov.br/web/dou/-/portaria-dg/pf-n-178-de-13-de-marco-de-2026-693473969
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-178-de-13-de-marco-de-2026-693473969
+  • Link 12/12: https://in.gov.br/web/dou/-/portarias-de-pessoal-cggp/saa/mjsp-de-17-de-marco-de-2026-693469847
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portarias-de-pessoal-cggp/saa/mjsp-de-17-de-marco-de-2026-693469847
+
+✅ Finalizado para DELEGADO
+🔗 Total de links válidos: 0
+📄 Arquivo salvo em: /Users/munareto/Documents/codes/comissao/links_DELEGADO.txt
+
+🎯 Todos os cargos processados com sucesso.
