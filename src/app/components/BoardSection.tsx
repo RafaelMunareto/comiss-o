@@ -18,10 +18,10 @@ const boardMembers = [
     phone: '85 9115-9915',
   },
   {
-    name: 'Estevão Monteiro',
+    name: 'Anthony Nunes',
     position: 'Representante Geral Estadual',
     examRole: 'Agente',
-    phone: '24 98154-9894',
+    phone: '81 8484-2336',
   },
   {
     name: 'Renata Pereira',

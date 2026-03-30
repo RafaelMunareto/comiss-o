@@ -1,0 +1,35 @@
+[Fri Mar 27 09:46:24 -03 2026] início
+PARALLEL_JOBS=5
+Período (env): START_DATE=01-02-2026 END_DATE=27-03-2026
+[build] compilando macro...
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  MacroDouTmp -> /Users/munareto/Documents/codes/comissao/scripts/bin/Debug/net9.0/MacroDouTmp.dll
+
+Compilação com êxito.
+    0 Aviso(s)
+    0 Erro(s)
+
+Tempo Decorrido 00:00:01.89
+[run] iniciando PERITO_CRIMINAL -> /Users/munareto/Documents/codes/comissao/logs/auto_macro_parallel_2026-03-27_09-46-24/PERITO_CRIMINAL.log
+[run] iniciando ESCRIVAO -> /Users/munareto/Documents/codes/comissao/logs/auto_macro_parallel_2026-03-27_09-46-24/ESCRIVAO.log
+[run] iniciando AGENTE -> /Users/munareto/Documents/codes/comissao/logs/auto_macro_parallel_2026-03-27_09-46-24/AGENTE.log
+[run] iniciando DELEGADO -> /Users/munareto/Documents/codes/comissao/logs/auto_macro_parallel_2026-03-27_09-46-24/DELEGADO.log
+[run] iniciando PAPILOSCOPISTA -> /Users/munareto/Documents/codes/comissao/logs/auto_macro_parallel_2026-03-27_09-46-24/PAPILOSCOPISTA.log
+[ok] ESCRIVAO concluído (links=1)
+[retry] tentando novamente cargos com falha (x1)...
+[retry] PERITO_CRIMINAL tentativa 1 -> /Users/munareto/Documents/codes/comissao/logs/auto_macro_parallel_2026-03-27_09-46-24/PERITO_CRIMINAL.retry1.log
+[ok] PERITO_CRIMINAL concluído no retry (links=5)
+[retry] AGENTE tentativa 1 -> /Users/munareto/Documents/codes/comissao/logs/auto_macro_parallel_2026-03-27_09-46-24/AGENTE.retry1.log
+[retry] DELEGADO tentativa 1 -> /Users/munareto/Documents/codes/comissao/logs/auto_macro_parallel_2026-03-27_09-46-24/DELEGADO.retry1.log
+[retry] PAPILOSCOPISTA tentativa 1 -> /Users/munareto/Documents/codes/comissao/logs/auto_macro_parallel_2026-03-27_09-46-24/PAPILOSCOPISTA.retry1.log
+[ok] PAPILOSCOPISTA concluído no retry (links=4)
+[resumo] links gerados:
+  - PERITO_CRIMINAL: 5
+  - ESCRIVAO: 1
+  - ESCRIVA: 1
+  - AGENTE: (sem arquivo)
+  - DELEGADO: (sem arquivo)
+  - PAPILOSCOPISTA: 4
+[skip] sync de /api/approved desativado (SYNC_APPROVED_TO_PROD=false)
+[Fri Mar 27 10:33:19 -03 2026] fim

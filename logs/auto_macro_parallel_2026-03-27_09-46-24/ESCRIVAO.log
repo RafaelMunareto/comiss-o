@@ -1,0 +1,218 @@
+Starting ChromeDriver 146.0.7680.165 (4b989da09e15a7dc0de0785cb5ff232aadae3f0f-refs/branch-heads/7680@{#2932}) on port 51675
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 51675.
+Usando período: 01-02-2026 até 27-03-2026 (env override se definido)
+
+🔎 Processando cargo: ESCRIVAO
+URL: https://in.gov.br/consulta/-/buscar/dou?q=%22ESCRIVAO+DE+POLICIA+FEDERAL%22&s=todos&exactDate=personalizado&sortType=0&publishFrom=01-02-2026&publishTo=27-03-2026
+Página ativa inicial: 1 | Total de páginas: 4
+
+🧿 Processando página 1/4...
+- 20 links encontrados nesta página
+  • Link 1/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.095-de-24-de-marco-de-2026-695483269
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.095-de-24-de-marco-de-2026-695483269
+Starting ChromeDriver 146.0.7680.165 (4b989da09e15a7dc0de0785cb5ff232aadae3f0f-refs/branch-heads/7680@{#2932}) on port 51844
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 51844.
+[1774615815.989][SEVERE]: Timed out receiving message from renderer: 45.000
+[1774615815.989][SEVERE]: Timed out receiving message from renderer: -0.003
+[1774615815.997][SEVERE]: Timed out receiving message from renderer: -0.003
+  ◦ Retry browser isolado 2/3: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.095-de-24-de-marco-de-2026-695483269
+Starting ChromeDriver 146.0.7680.165 (4b989da09e15a7dc0de0785cb5ff232aadae3f0f-refs/branch-heads/7680@{#2932}) on port 51874
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 51874.
+  • Link 2/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.068-de-23-de-marco-de-2026-695100564
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.068-de-23-de-marco-de-2026-695100564
+[1774615869.411][SEVERE]: Timed out receiving message from renderer: 45.000
+[1774615869.411][SEVERE]: Timed out receiving message from renderer: -0.004
+[1774615869.416][SEVERE]: Timed out receiving message from renderer: -0.004
+  • Link 3/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.075-de-23-de-marco-de-2026-695086323
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.075-de-23-de-marco-de-2026-695086323
+✅ Link salvo (ESCRIVAO): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.075-de-23-de-marco-de-2026-695086323
+  • Link 4/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.022-de-19-de-marco-de-2026-694530500
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.022-de-19-de-marco-de-2026-694530500
+[1774615921.580][SEVERE]: Timed out receiving message from renderer: 45.000
+[1774615921.580][SEVERE]: Timed out receiving message from renderer: -0.004
+[1774615921.585][SEVERE]: Timed out receiving message from renderer: -0.004
+✅ Link salvo (ESCRIVAO): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.022-de-19-de-marco-de-2026-694530500
+  • Link 5/20: https://in.gov.br/web/dou/-/portaria-coger/mjsp-n-324-de-20-de-marco-de-2026-694525683
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-coger/mjsp-n-324-de-20-de-marco-de-2026-694525683
+[1774615968.469][SEVERE]: Timed out receiving message from renderer: 45.000
+[1774615968.470][SEVERE]: Timed out receiving message from renderer: -0.004
+[1774615968.474][SEVERE]: Timed out receiving message from renderer: -0.004
+✅ Link salvo (ESCRIVAO): https://in.gov.br/web/dou/-/portaria-coger/mjsp-n-324-de-20-de-marco-de-2026-694525683
+  • Link 6/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.021-de-19-de-marco-de-2026-694518471
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.021-de-19-de-marco-de-2026-694518471
+[1774616015.421][SEVERE]: Timed out receiving message from renderer: 45.000
+[1774616015.422][SEVERE]: Timed out receiving message from renderer: -0.005
+[1774616015.426][SEVERE]: Timed out receiving message from renderer: -0.005
+✅ Link salvo (ESCRIVAO): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.021-de-19-de-marco-de-2026-694518471
+  • Link 7/20: https://in.gov.br/web/dou/-/portaria-coger/mjsp-n-322-de-20-de-marco-de-2026-694498853
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-coger/mjsp-n-322-de-20-de-marco-de-2026-694498853
+[1774616062.283][SEVERE]: Timed out receiving message from renderer: 45.000
+[1774616062.284][SEVERE]: Timed out receiving message from renderer: -0.005
+[1774616062.288][SEVERE]: Timed out receiving message from renderer: -0.005
+✅ Link salvo (ESCRIVAO): https://in.gov.br/web/dou/-/portaria-coger/mjsp-n-322-de-20-de-marco-de-2026-694498853
+  • Link 8/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.025-de-19-de-marco-de-2026-694493857
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.025-de-19-de-marco-de-2026-694493857
+[1774616109.141][SEVERE]: Timed out receiving message from renderer: 45.000
+[1774616109.141][SEVERE]: Timed out receiving message from renderer: -0.005
+[1774616109.146][SEVERE]: Timed out receiving message from renderer: -0.005
+✅ Link salvo (ESCRIVAO): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.025-de-19-de-marco-de-2026-694493857
+  • Link 9/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.009-de-18-de-marco-de-2026-694140325
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.009-de-18-de-marco-de-2026-694140325
+[1774616156.052][SEVERE]: Timed out receiving message from renderer: 45.000
+[1774616156.053][SEVERE]: Timed out receiving message from renderer: -0.003
+[1774616156.057][SEVERE]: Timed out receiving message from renderer: -0.003
+✅ Link salvo (ESCRIVAO): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.009-de-18-de-marco-de-2026-694140325
+  • Link 10/20: https://in.gov.br/web/dou/-/despachos-de-18-de-marco-de-2026-693808835
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/despachos-de-18-de-marco-de-2026-693808835
+[1774616202.917][SEVERE]: Timed out receiving message from renderer: 45.000
+[1774616202.917][SEVERE]: Timed out receiving message from renderer: -0.005
+[1774616202.922][SEVERE]: Timed out receiving message from renderer: -0.005
+✅ Link salvo (ESCRIVAO): https://in.gov.br/web/dou/-/despachos-de-18-de-marco-de-2026-693808835
+  • Link 11/20: https://in.gov.br/web/dou/-/edital-n-26-pf-policial-de-16-de-marco-de-2026-693219535
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/edital-n-26-pf-policial-de-16-de-marco-de-2026-693219535
+  • Link 12/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-965-de-13-de-marco-de-2026-692823060
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-965-de-13-de-marco-de-2026-692823060
+  • Link 13/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-966-de-13-de-marco-de-2026-692816340
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-966-de-13-de-marco-de-2026-692816340
+  • Link 14/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-943-de-12-de-marco-de-2026-692803294
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-943-de-12-de-marco-de-2026-692803294
+  • Link 15/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-931-de-12-de-marco-de-2026-692800901
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-931-de-12-de-marco-de-2026-692800901
+  • Link 16/20: https://in.gov.br/web/dou/-/edital-n-1/2026-692785079
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/edital-n-1/2026-692785079
+  • Link 17/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-923-de-12-de-marco-de-2026-692442843
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-923-de-12-de-marco-de-2026-692442843
+  • Link 18/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-868-de-9-de-marco-de-2026-692426991
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-868-de-9-de-marco-de-2026-692426991
+  • Link 19/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-936-de-12-de-marco-de-2026-692426861
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-936-de-12-de-marco-de-2026-692426861
+  • Link 20/20: https://in.gov.br/web/dou/-/despacho-de-11-de-marco-de-2026-692160128
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/despacho-de-11-de-marco-de-2026-692160128
+
+🧿 Processando página 2/4...
+- 0 links encontrados nesta página
+
+🧿 Processando página 3/4...
+- 0 links encontrados nesta página
+
+🧿 Processando página 4/4...
+- 0 links encontrados nesta página
+↺ Link descartado por nome repetido (PHELIPE ANDRADE DINIZ PINTO): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.022-de-19-de-marco-de-2026-694530500
+↺ Link descartado por nome repetido (PHELIPE ANDRADE DINIZ PINTO): https://in.gov.br/web/dou/-/portaria-coger/mjsp-n-324-de-20-de-marco-de-2026-694525683
+↺ Link descartado por nome repetido (PHELIPE ANDRADE DINIZ PINTO): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.021-de-19-de-marco-de-2026-694518471
+↺ Link descartado por nome repetido (PHELIPE ANDRADE DINIZ PINTO): https://in.gov.br/web/dou/-/portaria-coger/mjsp-n-322-de-20-de-marco-de-2026-694498853
+↺ Link descartado por nome repetido (PHELIPE ANDRADE DINIZ PINTO): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.025-de-19-de-marco-de-2026-694493857
+↺ Link descartado por nome repetido (PHELIPE ANDRADE DINIZ PINTO): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.009-de-18-de-marco-de-2026-694140325
+↺ Link descartado por nome repetido (PHELIPE ANDRADE DINIZ PINTO): https://in.gov.br/web/dou/-/despachos-de-18-de-marco-de-2026-693808835
+
+✅ Finalizado para ESCRIVAO
+🧹 Duplicados por nome removidos: 7
+🔗 Total de links válidos: 1
+📄 Arquivo salvo em: /Users/munareto/Documents/codes/comissao/links_ESCRIVAO.txt
+
+🔎 Processando cargo: ESCRIVA
+URL: https://in.gov.br/consulta/-/buscar/dou?q=%22ESCRIVA+DE+POLICIA+FEDERAL%22&s=todos&exactDate=personalizado&sortType=0&publishFrom=01-02-2026&publishTo=27-03-2026
+Página ativa inicial: 1 | Total de páginas: 1
+
+🧿 Processando página 1/1...
+- 18 links encontrados nesta página
+  • Link 1/18: https://in.gov.br/web/dou/-/portaria-dg/pf-n-195-de-24-de-marco-de-2026-695480473
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-195-de-24-de-marco-de-2026-695480473
+Starting ChromeDriver 146.0.7680.165 (4b989da09e15a7dc0de0785cb5ff232aadae3f0f-refs/branch-heads/7680@{#2932}) on port 52057
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 52057.
+[1774616483.396][SEVERE]: Timed out receiving message from renderer: 45.000
+[1774616483.397][SEVERE]: Timed out receiving message from renderer: -0.001
+[1774616483.401][SEVERE]: Timed out receiving message from renderer: -0.001
+  ◦ Retry browser isolado 2/3: https://in.gov.br/web/dou/-/portaria-dg/pf-n-195-de-24-de-marco-de-2026-695480473
+Starting ChromeDriver 146.0.7680.165 (4b989da09e15a7dc0de0785cb5ff232aadae3f0f-refs/branch-heads/7680@{#2932}) on port 52108
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 52108.
+[1774616530.877][SEVERE]: Timed out receiving message from renderer: 45.000
+[1774616530.877][SEVERE]: Timed out receiving message from renderer: -0.000
+[1774616530.881][SEVERE]: Timed out receiving message from renderer: -0.000
+  ◦ Retry browser isolado 3/3: https://in.gov.br/web/dou/-/portaria-dg/pf-n-195-de-24-de-marco-de-2026-695480473
+Starting ChromeDriver 146.0.7680.165 (4b989da09e15a7dc0de0785cb5ff232aadae3f0f-refs/branch-heads/7680@{#2932}) on port 52166
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 52166.
+[1774616578.487][SEVERE]: Timed out receiving message from renderer: 45.000
+[1774616578.488][SEVERE]: Timed out receiving message from renderer: -0.005
+[1774616578.495][SEVERE]: Timed out receiving message from renderer: -0.005
+  ◦ Sem conteúdo após fallback: https://in.gov.br/web/dou/-/portaria-dg/pf-n-195-de-24-de-marco-de-2026-695480473
+  • Link 2/18: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-993-de-17-de-marco-de-2026-693818157
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-993-de-17-de-marco-de-2026-693818157
+Starting ChromeDriver 146.0.7680.165 (4b989da09e15a7dc0de0785cb5ff232aadae3f0f-refs/branch-heads/7680@{#2932}) on port 52219
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 52219.
+[1774616630.170][SEVERE]: Timed out receiving message from renderer: 45.000
+[1774616630.171][SEVERE]: Timed out receiving message from renderer: -0.004
+[1774616630.176][SEVERE]: Timed out receiving message from renderer: -0.004
+  ◦ Retry browser isolado 2/3: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-993-de-17-de-marco-de-2026-693818157
+Starting ChromeDriver 146.0.7680.165 (4b989da09e15a7dc0de0785cb5ff232aadae3f0f-refs/branch-heads/7680@{#2932}) on port 52277
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 52277.
+  • Link 3/18: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-935-de-12-de-marco-de-2026-692821660
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-935-de-12-de-marco-de-2026-692821660
+  • Link 4/18: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-869-de-9-de-marco-de-2026-692446919
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-869-de-9-de-marco-de-2026-692446919
+  • Link 5/18: https://in.gov.br/web/dou/-/portaria-dg/pf-n-19.081-de-10-de-marco-de-2026-692419736
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-19.081-de-10-de-marco-de-2026-692419736
+  • Link 6/18: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-837-de-5-de-marco-de-2026-691225665
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-837-de-5-de-marco-de-2026-691225665
+  • Link 7/18: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-685-de-23-de-fevereiro-de-2026-689293408
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-685-de-23-de-fevereiro-de-2026-689293408
+[1774616694.094][SEVERE]: Timed out receiving message from renderer: 45.000
+[1774616694.094][SEVERE]: Timed out receiving message from renderer: -0.004
+[1774616694.099][SEVERE]: Timed out receiving message from renderer: -0.004
+  • Link 8/18: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-535-de-10-de-fevereiro-de-2026-686817722
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-535-de-10-de-fevereiro-de-2026-686817722
+[1774616741.352][SEVERE]: Timed out receiving message from renderer: 45.000
+[1774616741.352][SEVERE]: Timed out receiving message from renderer: -0.004
+[1774616741.357][SEVERE]: Timed out receiving message from renderer: -0.004
+  • Link 9/18: https://in.gov.br/web/dou/-/portaria-dg/pf-n-101-de-9-de-fevereiro-de-2026-686583208
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-101-de-9-de-fevereiro-de-2026-686583208
+[1774616791.360][SEVERE]: Timed out receiving message from renderer: 45.000
+[1774616791.360][SEVERE]: Timed out receiving message from renderer: -0.003
+[1774616791.365][SEVERE]: Timed out receiving message from renderer: -0.003
+  • Link 10/18: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-376-de-4-de-fevereiro-de-2026-686025392
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-376-de-4-de-fevereiro-de-2026-686025392
+[1774616838.227][SEVERE]: Timed out receiving message from renderer: 45.000
+[1774616838.228][SEVERE]: Timed out receiving message from renderer: -0.003
+[1774616838.232][SEVERE]: Timed out receiving message from renderer: -0.003
+  • Link 11/18: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-386-de-4-de-fevereiro-de-2026-685436682
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-386-de-4-de-fevereiro-de-2026-685436682
+[1774616885.099][SEVERE]: Timed out receiving message from renderer: 45.000
+[1774616885.100][SEVERE]: Timed out receiving message from renderer: -0.005
+[1774616885.105][SEVERE]: Timed out receiving message from renderer: -0.005
+  • Link 12/18: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-444-de-4-de-fevereiro-de-2026-685420538
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-444-de-4-de-fevereiro-de-2026-685420538
+  • Link 13/18: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-407-de-4-de-fevereiro-de-2026-685411639
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-407-de-4-de-fevereiro-de-2026-685411639
+  • Link 14/18: https://in.gov.br/web/dou/-/portaria-dg/pf-n-70-de-2-de-fevereiro-de-2026-685156863
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-70-de-2-de-fevereiro-de-2026-685156863
+  • Link 15/18: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-264-de-27-de-janeiro-de-2026-684868228
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-264-de-27-de-janeiro-de-2026-684868228
+✅ Link salvo (ESCRIVA): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-264-de-27-de-janeiro-de-2026-684868228
+  • Link 16/18: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-320-de-28-de-janeiro-de-2026-684855173
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-320-de-28-de-janeiro-de-2026-684855173
+  • Link 17/18: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-129-de-29-de-janeiro-de-2026-684598486
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-129-de-29-de-janeiro-de-2026-684598486
+  • Link 18/18: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-281-de-28-de-janeiro-de-2026-684572153
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-281-de-28-de-janeiro-de-2026-684572153
+
+✅ Finalizado para ESCRIVA
+🔗 Total de links válidos: 1
+📄 Arquivo salvo em: /Users/munareto/Documents/codes/comissao/links_ESCRIVA.txt
+
+🎯 Todos os cargos processados com sucesso.

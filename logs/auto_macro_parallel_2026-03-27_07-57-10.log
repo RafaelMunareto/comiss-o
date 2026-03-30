@@ -1,0 +1,35 @@
+[Fri Mar 27 07:57:10 -03 2026] início
+PARALLEL_JOBS=5
+[build] compilando macro...
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+/Users/munareto/Documents/codes/comissao/scripts/macro_dou.cs(477,17): warning CS8602: Desreferência de uma referência possivelmente nula. [/Users/munareto/Documents/codes/comissao/scripts/MacroDouTmp.csproj]
+  MacroDouTmp -> /Users/munareto/Documents/codes/comissao/scripts/bin/Debug/net9.0/MacroDouTmp.dll
+
+Compilação com êxito.
+
+/Users/munareto/Documents/codes/comissao/scripts/macro_dou.cs(477,17): warning CS8602: Desreferência de uma referência possivelmente nula. [/Users/munareto/Documents/codes/comissao/scripts/MacroDouTmp.csproj]
+    1 Aviso(s)
+    0 Erro(s)
+
+Tempo Decorrido 00:00:07.06
+[run] iniciando PERITO_CRIMINAL -> /Users/munareto/Documents/codes/comissao/logs/auto_macro_parallel_2026-03-27_07-57-10/PERITO_CRIMINAL.log
+[run] iniciando ESCRIVAO -> /Users/munareto/Documents/codes/comissao/logs/auto_macro_parallel_2026-03-27_07-57-10/ESCRIVAO.log
+[run] iniciando AGENTE -> /Users/munareto/Documents/codes/comissao/logs/auto_macro_parallel_2026-03-27_07-57-10/AGENTE.log
+[run] iniciando DELEGADO -> /Users/munareto/Documents/codes/comissao/logs/auto_macro_parallel_2026-03-27_07-57-10/DELEGADO.log
+[run] iniciando PAPILOSCOPISTA -> /Users/munareto/Documents/codes/comissao/logs/auto_macro_parallel_2026-03-27_07-57-10/PAPILOSCOPISTA.log
+[ok] PERITO_CRIMINAL concluído (links=0)
+[ok] ESCRIVAO concluído (links=0)
+[ok] AGENTE concluído (links=0)
+[ok] DELEGADO concluído (links=1)
+[retry] tentando novamente cargos com falha (x1)...
+[retry] PAPILOSCOPISTA tentativa 1 -> /Users/munareto/Documents/codes/comissao/logs/auto_macro_parallel_2026-03-27_07-57-10/PAPILOSCOPISTA.retry1.log
+[resumo] links gerados:
+  - PERITO_CRIMINAL: 0
+  - ESCRIVAO: 0
+  - ESCRIVA: 0
+  - AGENTE: 0
+  - DELEGADO: 1
+  - PAPILOSCOPISTA: 0
+[skip] sync de /api/approved desativado (SYNC_APPROVED_TO_PROD=false)
+[Fri Mar 27 08:02:01 -03 2026] fim

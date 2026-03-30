@@ -1,0 +1,14 @@
+Starting ChromeDriver 146.0.7680.165 (4b989da09e15a7dc0de0785cb5ff232aadae3f0f-refs/branch-heads/7680@{#2932}) on port 52742
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 52742.
+Usando período: 01-02-2026 até 27-03-2026 (env override se definido)
+
+🔎 Processando cargo: DELEGADO
+URL: https://in.gov.br/consulta/-/buscar/dou?q=%22DELEGADO+DE+POLICIA+FEDERAL%22&s=todos&exactDate=personalizado&sortType=0&publishFrom=01-02-2026&publishTo=27-03-2026
+[1774617670.449][SEVERE]: Timed out receiving message from renderer: 240.000
+[1774617670.449][SEVERE]: Timed out receiving message from renderer: -0.004
+[1774617670.454][SEVERE]: Timed out receiving message from renderer: -0.004
+❌ Erro ao acessar URL para DELEGADO: The HTTP request to the remote WebDriver server for URL http://localhost:52742/session/de9a253c793fc67f07225c322aa58f94/url timed out after 240 seconds.
+
+🎯 Todos os cargos processados com sucesso.

@@ -18,3 +18,17 @@ Tempo Decorrido 00:00:02.30
 [run] iniciando PAPILOSCOPISTA -> /Users/munareto/Documents/codes/comissao/logs/auto_macro_parallel_2026-03-26_09-26-17/PAPILOSCOPISTA.log
 [ok] PERITO_CRIMINAL concluído (links=5)
 [ok] ESCRIVAO concluído (links=9)
+[ok] AGENTE concluído (links=34)
+[ok] PAPILOSCOPISTA concluído (links=6)
+[retry] tentando novamente cargos com falha (x1)...
+[retry] DELEGADO tentativa 1 -> /Users/munareto/Documents/codes/comissao/logs/auto_macro_parallel_2026-03-26_09-26-17/DELEGADO.retry1.log
+[ok] DELEGADO concluído no retry (links=10)
+[resumo] links gerados:
+  - PERITO_CRIMINAL: 5
+  - ESCRIVAO: 9
+  - ESCRIVA: 2
+  - AGENTE: 34
+  - DELEGADO: 10
+  - PAPILOSCOPISTA: 6
+[skip] sync de /api/approved desativado (SYNC_APPROVED_TO_PROD=false)
+[Thu Mar 26 10:12:11 -03 2026] fim
