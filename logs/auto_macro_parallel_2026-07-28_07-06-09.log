@@ -1,0 +1,33 @@
+[Tue Jul 28 07:06:09     2026] início
+PARALLEL_JOBS=5
+Período (env): START_DATE=21-07-2026 END_DATE=28-07-2026
+[build] compilando macro...
+  Determinando os projetos a serem restaurados...
+  Todos os projetos estão atualizados para restauração.
+  MacroDouTmp -> C:\Users\vdcsa_dnttvhy\Documents\comiss-o\scripts\bin\Debug\net9.0\MacroDouTmp.dll
+
+Compilação com êxito.
+    0 Aviso(s)
+    0 Erro(s)
+
+Tempo Decorrido 00:00:02.07
+[run] iniciando PERITO_CRIMINAL -> /c/Users/vdcsa_dnttvhy/Documents/comiss-o/logs/auto_macro_parallel_2026-07-28_07-06-09/PERITO_CRIMINAL.log
+[run] iniciando ESCRIVAO -> /c/Users/vdcsa_dnttvhy/Documents/comiss-o/logs/auto_macro_parallel_2026-07-28_07-06-09/ESCRIVAO.log
+[run] iniciando AGENTE -> /c/Users/vdcsa_dnttvhy/Documents/comiss-o/logs/auto_macro_parallel_2026-07-28_07-06-09/AGENTE.log
+[run] iniciando DELEGADO -> /c/Users/vdcsa_dnttvhy/Documents/comiss-o/logs/auto_macro_parallel_2026-07-28_07-06-09/DELEGADO.log
+[run] iniciando PAPILOSCOPISTA -> /c/Users/vdcsa_dnttvhy/Documents/comiss-o/logs/auto_macro_parallel_2026-07-28_07-06-09/PAPILOSCOPISTA.log
+[retry] tentando novamente cargos com falha (x1)...
+[retry] PERITO_CRIMINAL tentativa 1 -> /c/Users/vdcsa_dnttvhy/Documents/comiss-o/logs/auto_macro_parallel_2026-07-28_07-06-09/PERITO_CRIMINAL.retry1.log
+[retry] ESCRIVAO tentativa 1 -> /c/Users/vdcsa_dnttvhy/Documents/comiss-o/logs/auto_macro_parallel_2026-07-28_07-06-09/ESCRIVAO.retry1.log
+[retry] AGENTE tentativa 1 -> /c/Users/vdcsa_dnttvhy/Documents/comiss-o/logs/auto_macro_parallel_2026-07-28_07-06-09/AGENTE.retry1.log
+[retry] DELEGADO tentativa 1 -> /c/Users/vdcsa_dnttvhy/Documents/comiss-o/logs/auto_macro_parallel_2026-07-28_07-06-09/DELEGADO.retry1.log
+[retry] PAPILOSCOPISTA tentativa 1 -> /c/Users/vdcsa_dnttvhy/Documents/comiss-o/logs/auto_macro_parallel_2026-07-28_07-06-09/PAPILOSCOPISTA.retry1.log
+[resumo] links gerados:
+  - PERITO_CRIMINAL: 4
+  - ESCRIVAO: 2
+  - ESCRIVA: 0
+  - AGENTE: 9
+  - DELEGADO: 0
+  - PAPILOSCOPISTA: 0
+[skip] sync de /api/approved desativado (SYNC_APPROVED_TO_PROD=false)
+[Tue Jul 28 07:08:18     2026] fim

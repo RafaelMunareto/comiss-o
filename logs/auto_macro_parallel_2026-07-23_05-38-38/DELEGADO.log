@@ -1,0 +1,24 @@
+Starting ChromeDriver 150.0.7871.124 (9261fd0a595ac4964ea84e6bd4a025c1173a2ffa-refs/branch-heads/7871@{#3359}) on port 50354
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 50354.
+Usando período: 21-07-2026 até 23-07-2026 (env override se definido)
+
+🔎 Processando cargo: DELEGADO
+URL: https://in.gov.br/consulta/-/buscar/dou?q=%22DELEGADO+DE+POLICIA+FEDERAL%22&s=todos&exactDate=personalizado&sortType=0&publishFrom=21-07-2026&publishTo=23-07-2026
+Página ativa inicial: 1 | Total de páginas: 1
+
+🧿 Processando página 1/1...
+- 6 links encontrados nesta página
+  • Link 1/6: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.544-de-22-de-julho-de-2026-720880974
+  • Link 2/6: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.475-de-16-de-julho-de-2026-720874104
+  • Link 3/6: https://in.gov.br/web/dou/-/despacho-n-302-de-20-de-julho-de-2026-720866890
+  • Link 4/6: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.552-de-22-de-julho-de-2026-720841487
+  • Link 5/6: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.526-de-22-de-julho-de-2026-720832401
+  • Link 6/6: https://in.gov.br/web/dou/-/extrato-de-acordo-de-cooperacao-tecnica-720369749
+
+✅ Finalizado para DELEGADO
+🔗 Total de links válidos: 0
+📄 Arquivo salvo em: C:\Users\vdcsa_dnttvhy\Documents\comiss-o\links_DELEGADO.txt
+
+🎯 Todos os cargos processados com sucesso.

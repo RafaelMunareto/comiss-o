@@ -1,0 +1,36 @@
+[Sun Jul  5 10:15:36     2026] início
+PARALLEL_JOBS=5
+Período (env): START_DATE=01-05-2026 END_DATE=05-07-2026
+[build] compilando macro...
+  Determinando os projetos a serem restaurados...
+C:\Program Files\dotnet\sdk\10.0.301\NuGet.targets(782,5): error : Falha ao ler o NuGet.Config devido ao acesso não autorizado. Caminho: 'C:\Users\vdcsa_dnttvhy\AppData\Roaming\NuGet\NuGet.Config'. [C:\Users\vdcsa_dnttvhy\Documents\comiss-o\scripts\MacroDouTmp.csproj]
+C:\Program Files\dotnet\sdk\10.0.301\NuGet.targets(782,5): error :   Access to the path 'C:\Users\vdcsa_dnttvhy\AppData\Roaming\NuGet' is denied. [C:\Users\vdcsa_dnttvhy\Documents\comiss-o\scripts\MacroDouTmp.csproj]
+
+FALHA da compilação.
+
+C:\Program Files\dotnet\sdk\10.0.301\NuGet.targets(782,5): error : Falha ao ler o NuGet.Config devido ao acesso não autorizado. Caminho: 'C:\Users\vdcsa_dnttvhy\AppData\Roaming\NuGet\NuGet.Config'. [C:\Users\vdcsa_dnttvhy\Documents\comiss-o\scripts\MacroDouTmp.csproj]
+C:\Program Files\dotnet\sdk\10.0.301\NuGet.targets(782,5): error :   Access to the path 'C:\Users\vdcsa_dnttvhy\AppData\Roaming\NuGet' is denied. [C:\Users\vdcsa_dnttvhy\Documents\comiss-o\scripts\MacroDouTmp.csproj]
+    0 Aviso(s)
+    1 Erro(s)
+
+Tempo Decorrido 00:00:02.74
+[run] iniciando PERITO_CRIMINAL -> /c/Users/vdcsa_dnttvhy/Documents/comiss-o/logs/auto_macro_parallel_2026-07-05_10-15-36/PERITO_CRIMINAL.log
+[run] iniciando ESCRIVAO -> /c/Users/vdcsa_dnttvhy/Documents/comiss-o/logs/auto_macro_parallel_2026-07-05_10-15-36/ESCRIVAO.log
+[run] iniciando AGENTE -> /c/Users/vdcsa_dnttvhy/Documents/comiss-o/logs/auto_macro_parallel_2026-07-05_10-15-36/AGENTE.log
+[run] iniciando DELEGADO -> /c/Users/vdcsa_dnttvhy/Documents/comiss-o/logs/auto_macro_parallel_2026-07-05_10-15-36/DELEGADO.log
+[run] iniciando PAPILOSCOPISTA -> /c/Users/vdcsa_dnttvhy/Documents/comiss-o/logs/auto_macro_parallel_2026-07-05_10-15-36/PAPILOSCOPISTA.log
+[retry] tentando novamente cargos com falha (x1)...
+[retry] PERITO_CRIMINAL tentativa 1 -> /c/Users/vdcsa_dnttvhy/Documents/comiss-o/logs/auto_macro_parallel_2026-07-05_10-15-36/PERITO_CRIMINAL.retry1.log
+[retry] ESCRIVAO tentativa 1 -> /c/Users/vdcsa_dnttvhy/Documents/comiss-o/logs/auto_macro_parallel_2026-07-05_10-15-36/ESCRIVAO.retry1.log
+[retry] AGENTE tentativa 1 -> /c/Users/vdcsa_dnttvhy/Documents/comiss-o/logs/auto_macro_parallel_2026-07-05_10-15-36/AGENTE.retry1.log
+[retry] DELEGADO tentativa 1 -> /c/Users/vdcsa_dnttvhy/Documents/comiss-o/logs/auto_macro_parallel_2026-07-05_10-15-36/DELEGADO.retry1.log
+[retry] PAPILOSCOPISTA tentativa 1 -> /c/Users/vdcsa_dnttvhy/Documents/comiss-o/logs/auto_macro_parallel_2026-07-05_10-15-36/PAPILOSCOPISTA.retry1.log
+[resumo] links gerados:
+  - PERITO_CRIMINAL: (sem arquivo)
+  - ESCRIVAO: (sem arquivo)
+  - ESCRIVA: (sem arquivo)
+  - AGENTE: (sem arquivo)
+  - DELEGADO: (sem arquivo)
+  - PAPILOSCOPISTA: (sem arquivo)
+[skip] sync de /api/approved desativado (SYNC_APPROVED_TO_PROD=false)
+[Sun Jul  5 10:15:46     2026] fim

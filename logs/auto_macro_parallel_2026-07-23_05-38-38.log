@@ -1,0 +1,33 @@
+[Thu Jul 23 05:38:38     2026] início
+PARALLEL_JOBS=5
+Período (env): START_DATE=21-07-2026 END_DATE=23-07-2026
+[build] compilando macro...
+  Determinando os projetos a serem restaurados...
+  Todos os projetos estão atualizados para restauração.
+  MacroDouTmp -> C:\Users\vdcsa_dnttvhy\Documents\comiss-o\scripts\bin\Debug\net9.0\MacroDouTmp.dll
+
+Compilação com êxito.
+    0 Aviso(s)
+    0 Erro(s)
+
+Tempo Decorrido 00:00:02.36
+[run] iniciando PERITO_CRIMINAL -> /c/Users/vdcsa_dnttvhy/Documents/comiss-o/logs/auto_macro_parallel_2026-07-23_05-38-38/PERITO_CRIMINAL.log
+[run] iniciando ESCRIVAO -> /c/Users/vdcsa_dnttvhy/Documents/comiss-o/logs/auto_macro_parallel_2026-07-23_05-38-38/ESCRIVAO.log
+[run] iniciando AGENTE -> /c/Users/vdcsa_dnttvhy/Documents/comiss-o/logs/auto_macro_parallel_2026-07-23_05-38-38/AGENTE.log
+[run] iniciando DELEGADO -> /c/Users/vdcsa_dnttvhy/Documents/comiss-o/logs/auto_macro_parallel_2026-07-23_05-38-38/DELEGADO.log
+[run] iniciando PAPILOSCOPISTA -> /c/Users/vdcsa_dnttvhy/Documents/comiss-o/logs/auto_macro_parallel_2026-07-23_05-38-38/PAPILOSCOPISTA.log
+[ok] PERITO_CRIMINAL concluído (links=0)
+[ok] ESCRIVAO concluído (links=0)
+[ok] AGENTE concluído (links=1)
+[ok] DELEGADO concluído (links=0)
+[retry] tentando novamente cargos com falha (x1)...
+[retry] PAPILOSCOPISTA tentativa 1 -> /c/Users/vdcsa_dnttvhy/Documents/comiss-o/logs/auto_macro_parallel_2026-07-23_05-38-38/PAPILOSCOPISTA.retry1.log
+[resumo] links gerados:
+  - PERITO_CRIMINAL: 0
+  - ESCRIVAO: 0
+  - ESCRIVA: 0
+  - AGENTE: 1
+  - DELEGADO: 0
+  - PAPILOSCOPISTA: 0
+[skip] sync de /api/approved desativado (SYNC_APPROVED_TO_PROD=false)
+[Thu Jul 23 05:39:24     2026] fim

@@ -1,0 +1,46 @@
+Starting ChromeDriver 150.0.7871.124 (9261fd0a595ac4964ea84e6bd4a025c1173a2ffa-refs/branch-heads/7871@{#3359}) on port 51510
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 51510.
+Usando per¡odo: 21-07-2026 at‚ 28-07-2026 (env override se definido)
+
+?? Processando cargo: ESCRIVAO
+URL: https://in.gov.br/consulta/-/buscar/dou?q=%22ESCRIVAO+DE+POLICIA+FEDERAL%22&s=todos&exactDate=personalizado&sortType=0&publishFrom=21-07-2026&publishTo=28-07-2026
+P gina ativa inicial: 1 | Total de p ginas: 1
+
+?? Processando p gina 1/1...
+- 11 links encontrados nesta p gina
+   Link 1/11: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.585-de-24-de-julho-de-2026-721680763
+   Link 2/11: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.592-de-24-de-julho-de-2026-721672608
+? Link salvo (ESCRIVAO): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.592-de-24-de-julho-de-2026-721672608
+   Link 3/11: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.586-de-24-de-julho-de-2026-721625634
+   Link 4/11: https://in.gov.br/web/dou/-/edital-n-40-de-23-de-julho-de-2026-721522085
+   Link 5/11: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.515-de-21-de-julho-de-2026-721101005
+? Link salvo (ESCRIVAO): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.515-de-21-de-julho-de-2026-721101005
+   Link 6/11: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.528-de-22-de-julho-de-2026-720881132
+   Link 7/11: https://in.gov.br/web/dou/-/despacho-n-302-de-20-de-julho-de-2026-720866890
+   Link 8/11: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.538-de-22-de-julho-de-2026-720862204
+   Link 9/11: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.546-de-22-de-julho-de-2026-720860069
+   Link 10/11: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.521-de-22-de-julho-de-2026-720847941
+   Link 11/11: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.536-de-22-de-julho-de-2026-720834222
+
+? Finalizado para ESCRIVAO
+?? Total de links v lidos: 2
+?? Arquivo salvo em: C:\Users\vdcsa_dnttvhy\Documents\comiss-o\links_ESCRIVAO.txt
+
+?? Processando cargo: ESCRIVA
+URL: https://in.gov.br/consulta/-/buscar/dou?q=%22ESCRIVA+DE+POLICIA+FEDERAL%22&s=todos&exactDate=personalizado&sortType=0&publishFrom=21-07-2026&publishTo=28-07-2026
+P gina ativa inicial: 1 | Total de p ginas: 1
+
+?? Processando p gina 1/1...
+- 4 links encontrados nesta p gina
+   Link 1/4: https://in.gov.br/web/dou/-/portarias-dgp/pf-de-17-de-julho-de-2026-721406694
+   Link 2/4: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.520-de-22-de-julho-de-2026-720869566
+   Link 3/4: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.547-de-22-de-julho-de-2026-720834143
+   Link 4/4: https://in.gov.br/web/dou/-/portaria-dgp-n-2.497-de-20-de-julho-de-2026-720589475
+
+? Finalizado para ESCRIVA
+?? Total de links v lidos: 0
+?? Arquivo salvo em: C:\Users\vdcsa_dnttvhy\Documents\comiss-o\links_ESCRIVA.txt
+
+?? Todos os cargos processados com sucesso.

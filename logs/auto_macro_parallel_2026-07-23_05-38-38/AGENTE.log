@@ -1,0 +1,55 @@
+Starting ChromeDriver 150.0.7871.124 (9261fd0a595ac4964ea84e6bd4a025c1173a2ffa-refs/branch-heads/7871@{#3359}) on port 50353
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 50353.
+Usando período: 21-07-2026 até 23-07-2026 (env override se definido)
+
+🔎 Processando cargo: AGENTE
+URL: https://in.gov.br/consulta/-/buscar/dou?q=%22AGENTE+DE+POLICIA+FEDERAL%22&s=todos&exactDate=personalizado&sortType=0&publishFrom=21-07-2026&publishTo=23-07-2026
+Página ativa inicial: 1 | Total de páginas: 2
+
+🧿 Processando página 1/2...
+- 20 links encontrados nesta página
+  • Link 1/20: https://in.gov.br/web/dou/-/extrato-de-termo-de-incorporacao-720901470
+  • Link 2/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.462-de-15-de-julho-de-2026-720885471
+  • Link 3/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.542-de-22-de-julho-de-2026-720885392
+  • Link 4/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.524-de-22-de-julho-de-2026-720881211
+  • Link 5/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.540-de-22-de-julho-de-2026-720881053
+  • Link 6/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.531-de-22-de-julho-de-2026-720878761
+  • Link 7/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.535-de-22-de-julho-de-2026-720878682
+  • Link 8/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.545-de-22-de-julho-de-2026-720876002
+  • Link 9/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.527-de-22-de-julho-de-2026-720874025
+  • Link 10/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.525-de-22-de-julho-de-2026-720869436
+  • Link 11/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.534-de-22-de-julho-de-2026-720869357
+  • Link 12/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.548-de-22-de-julho-de-2026-720869278
+  • Link 13/20: https://in.gov.br/web/dou/-/despacho-n-302-de-20-de-julho-de-2026-720866890
+  • Link 14/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.518-de-22-de-julho-de-2026-720866755
+  • Link 15/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.550-de-22-de-julho-de-2026-720866732
+  • Link 16/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.522-de-22-de-julho-de-2026-720862385
+  • Link 17/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.529-de-22-de-julho-de-2026-720862306
+  • Link 18/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.533-de-22-de-julho-de-2026-720862223
+  • Link 19/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.516-de-22-de-julho-de-2026-720854595
+  • Link 20/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.517-de-22-de-julho-de-2026-720852308
+
+🧿 Processando página 2/2...
+- 13 links encontrados nesta página
+  • Link 1/13: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.551-de-22-de-julho-de-2026-720852229
+  • Link 2/13: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.523-de-22-de-julho-de-2026-720851230
+  • Link 3/13: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.482-de-16-de-julho-de-2026-720847964
+  • Link 4/13: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.541-de-22-de-julho-de-2026-720847806
+  • Link 5/13: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.532-de-22-de-julho-de-2026-720847309
+  • Link 6/13: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.556-de-22-de-julho-de-2026-720847225
+  • Link 7/13: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.543-de-22-de-julho-de-2026-720846073
+  • Link 8/13: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.549-de-22-de-julho-de-2026-720842407
+  • Link 9/13: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.519-de-22-de-julho-de-2026-720837198
+  • Link 10/13: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.539-de-22-de-julho-de-2026-720837096
+  • Link 11/13: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.512-de-21-de-julho-de-2026-720835809
+  • Link 12/13: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.530-de-22-de-julho-de-2026-720834301
+  • Link 13/13: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.492-de-16-de-julho-de-2026-720579473
+✅ Link salvo (AGENTE): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.492-de-16-de-julho-de-2026-720579473
+
+✅ Finalizado para AGENTE
+🔗 Total de links válidos: 1
+📄 Arquivo salvo em: C:\Users\vdcsa_dnttvhy\Documents\comiss-o\links_AGENTE.txt
+
+🎯 Todos os cargos processados com sucesso.

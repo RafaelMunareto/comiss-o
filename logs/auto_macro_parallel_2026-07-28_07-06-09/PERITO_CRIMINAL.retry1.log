@@ -1,0 +1,32 @@
+Starting ChromeDriver 150.0.7871.124 (9261fd0a595ac4964ea84e6bd4a025c1173a2ffa-refs/branch-heads/7871@{#3359}) on port 54948
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 54948.
+Usando per¡odo: 21-07-2026 at‚ 28-07-2026 (env override se definido)
+
+?? Processando cargo: PERITO_CRIMINAL
+URL: https://in.gov.br/consulta/-/buscar/dou?q=%22CRIMINAL+FEDERAL%22&s=todos&exactDate=personalizado&sortType=0&publishFrom=21-07-2026&publishTo=28-07-2026
+P gina ativa inicial: 1 | Total de p ginas: 1
+
+?? Processando p gina 1/1...
+- 10 links encontrados nesta p gina
+   Link 1/10: https://in.gov.br/web/dou/-/portaria-dg/pf-n-481-de-24-de-julho-de-2026-721684484
+   Link 2/10: https://in.gov.br/web/dou/-/portaria-dgp-n-2.595-de-24-de-julho-de-2026-721652207
+? Link salvo (PERITO_CRIMINAL): https://in.gov.br/web/dou/-/portaria-dgp-n-2.595-de-24-de-julho-de-2026-721652207
+   Link 3/10: https://in.gov.br/web/dou/-/portaria-dg/pf-n-480-de-24-de-julho-de-2026-721647566
+   Link 4/10: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.470-de-16-de-julho-de-2026-721625713
+? Link salvo (PERITO_CRIMINAL): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.470-de-16-de-julho-de-2026-721625713
+   Link 5/10: https://in.gov.br/web/dou/-/edital-n-40-de-23-de-julho-de-2026-721522085
+   Link 6/10: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.505-de-21-de-julho-de-2026-721397137
+? Link salvo (PERITO_CRIMINAL): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.505-de-21-de-julho-de-2026-721397137
+   Link 7/10: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.537-de-22-de-julho-de-2026-721383828
+   Link 8/10: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.502-de-21-de-julho-de-2026-721119683
+? Link salvo (PERITO_CRIMINAL): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.502-de-21-de-julho-de-2026-721119683
+   Link 9/10: https://in.gov.br/web/dou/-/despacho-n-302-de-20-de-julho-de-2026-720866890
+   Link 10/10: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.555-de-22-de-julho-de-2026-720864517
+
+? Finalizado para PERITO_CRIMINAL
+?? Total de links v lidos: 4
+?? Arquivo salvo em: C:\Users\vdcsa_dnttvhy\Documents\comiss-o\links_PERITO_CRIMINAL.txt
+
+?? Todos os cargos processados com sucesso.

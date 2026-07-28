@@ -1,0 +1,42 @@
+Starting ChromeDriver 150.0.7871.124 (9261fd0a595ac4964ea84e6bd4a025c1173a2ffa-refs/branch-heads/7871@{#3359}) on port 50917
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 50917.
+Usando período: 21-07-2026 até 27-07-2026 (env override se definido)
+
+🔎 Processando cargo: ESCRIVAO
+URL: https://in.gov.br/consulta/-/buscar/dou?q=%22ESCRIVAO+DE+POLICIA+FEDERAL%22&s=todos&exactDate=personalizado&sortType=0&publishFrom=21-07-2026&publishTo=27-07-2026
+Página ativa inicial: 1 | Total de páginas: 1
+
+🧿 Processando página 1/1...
+- 8 links encontrados nesta página
+  • Link 1/8: https://in.gov.br/web/dou/-/edital-n-40-de-23-de-julho-de-2026-721522085
+  • Link 2/8: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.515-de-21-de-julho-de-2026-721101005
+✅ Link salvo (ESCRIVAO): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.515-de-21-de-julho-de-2026-721101005
+  • Link 3/8: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.528-de-22-de-julho-de-2026-720881132
+  • Link 4/8: https://in.gov.br/web/dou/-/despacho-n-302-de-20-de-julho-de-2026-720866890
+  • Link 5/8: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.538-de-22-de-julho-de-2026-720862204
+  • Link 6/8: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.546-de-22-de-julho-de-2026-720860069
+  • Link 7/8: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.521-de-22-de-julho-de-2026-720847941
+  • Link 8/8: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.536-de-22-de-julho-de-2026-720834222
+
+✅ Finalizado para ESCRIVAO
+🔗 Total de links válidos: 1
+📄 Arquivo salvo em: C:\Users\vdcsa_dnttvhy\Documents\comiss-o\links_ESCRIVAO.txt
+
+🔎 Processando cargo: ESCRIVA
+URL: https://in.gov.br/consulta/-/buscar/dou?q=%22ESCRIVA+DE+POLICIA+FEDERAL%22&s=todos&exactDate=personalizado&sortType=0&publishFrom=21-07-2026&publishTo=27-07-2026
+Página ativa inicial: 1 | Total de páginas: 1
+
+🧿 Processando página 1/1...
+- 4 links encontrados nesta página
+  • Link 1/4: https://in.gov.br/web/dou/-/portarias-dgp/pf-de-17-de-julho-de-2026-721406694
+  • Link 2/4: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.520-de-22-de-julho-de-2026-720869566
+  • Link 3/4: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.547-de-22-de-julho-de-2026-720834143
+  • Link 4/4: https://in.gov.br/web/dou/-/portaria-dgp-n-2.497-de-20-de-julho-de-2026-720589475
+
+✅ Finalizado para ESCRIVA
+🔗 Total de links válidos: 0
+📄 Arquivo salvo em: C:\Users\vdcsa_dnttvhy\Documents\comiss-o\links_ESCRIVA.txt
+
+🎯 Todos os cargos processados com sucesso.

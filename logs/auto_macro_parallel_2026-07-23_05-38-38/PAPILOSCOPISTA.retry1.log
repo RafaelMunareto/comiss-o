@@ -1,0 +1,12 @@
+Starting ChromeDriver 150.0.7871.124 (9261fd0a595ac4964ea84e6bd4a025c1173a2ffa-refs/branch-heads/7871@{#3359}) on port 58468
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 58468.
+Usando período: 21-07-2026 até 23-07-2026 (env override se definido)
+
+🔎 Processando cargo: PAPILOSCOPISTA
+URL: https://in.gov.br/consulta/-/buscar/dou?q=%22PAPILOSCOPISTA+POLICIAL+FEDERAL%22&s=todos&exactDate=personalizado&sortType=0&publishFrom=21-07-2026&publishTo=23-07-2026
+ℹ️ Nenhum resultado encontrado. Pulando para o próximo cargo.
+📄 Arquivo salvo em: C:\Users\vdcsa_dnttvhy\Documents\comiss-o\links_PAPILOSCOPISTA.txt
+
+🎯 Todos os cargos processados com sucesso.

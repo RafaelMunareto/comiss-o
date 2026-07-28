@@ -1,0 +1,6 @@
+[Tue Jul 28 07:05:32     2026] início
+PARALLEL_JOBS=5
+Período (env): START_DATE=21-07-2026 END_DATE=28-07-2026
+[build] compilando macro...
+  Determinando os projetos a serem restaurados...
+  C:\Users\vdcsa_dnttvhy\Documents\comiss-o\scripts\MacroDouTmp.csproj restaurado (em 1,24 seg).

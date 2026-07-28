@@ -1,0 +1,17 @@
+Starting ChromeDriver 149.0.7827.155 (07b52360cc15066f987c910ab34dfbcd4a8778d2-refs/branch-heads/7827@{#3246}) on port 61749
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 61749.
+Usando período: 01-05-2026 até 05-07-2026 (env override se definido)
+
+🔎 Processando cargo: ESCRIVAO
+URL: https://in.gov.br/consulta/-/buscar/dou?q=%22ESCRIVAO+DE+POLICIA+FEDERAL%22&s=todos&exactDate=personalizado&sortType=0&publishFrom=01-05-2026&publishTo=05-07-2026
+ℹ️ Nenhum resultado encontrado. Pulando para o próximo cargo.
+📄 Arquivo salvo em: C:\Users\vdcsa_dnttvhy\Documents\comiss-o\links_ESCRIVAO.txt
+
+🔎 Processando cargo: ESCRIVA
+URL: https://in.gov.br/consulta/-/buscar/dou?q=%22ESCRIVA+DE+POLICIA+FEDERAL%22&s=todos&exactDate=personalizado&sortType=0&publishFrom=01-05-2026&publishTo=05-07-2026
+ℹ️ Nenhum resultado encontrado. Pulando para o próximo cargo.
+📄 Arquivo salvo em: C:\Users\vdcsa_dnttvhy\Documents\comiss-o\links_ESCRIVA.txt
+
+🎯 Todos os cargos processados com sucesso.

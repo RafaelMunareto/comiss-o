@@ -9,8 +9,7 @@
       "MacroDouTmp/1.0.0": {
         "dependencies": {
           "Selenium.Support": "4.31.0",
-          "Selenium.WebDriver": "4.31.0",
-          "Selenium.WebDriver.ChromeDriver": "145.0.7632.11700"
+          "Selenium.WebDriver": "4.31.0"
         },
         "runtime": {
           "MacroDouTmp.dll": {}
@@ -34,8 +33,7 @@
             "fileVersion": "4.0.0.0"
           }
         }
-      },
-      "Selenium.WebDriver.ChromeDriver/145.0.7632.11700": {}
+      }
     }
   },
   "libraries": {
@@ -57,13 +55,6 @@
       "sha512": "sha512-RT5Pg6UVyxe/+S/H808VAbfXX4kHQdvo/U28oViwUcCpC4WL7zHq2GgxY/b9zNLTcwJ8zfqu+WmHPifkTx+BCQ==",
       "path": "selenium.webdriver/4.31.0",
       "hashPath": "selenium.webdriver.4.31.0.nupkg.sha512"
-    },
-    "Selenium.WebDriver.ChromeDriver/145.0.7632.11700": {
-      "type": "package",
-      "serviceable": true,
-      "sha512": "sha512-UfgVB5oGDbiUTwBp1Sk66pg8EA40rHwl0ZTwSidOp1W1Ga0mw7wJRKqUT+j+G9/mX9et2Z5A+OyKxw/GCz+hBw==",
-      "path": "selenium.webdriver.chromedriver/145.0.7632.11700",
-      "hashPath": "selenium.webdriver.chromedriver.145.0.7632.11700.nupkg.sha512"
     }
   }
 }

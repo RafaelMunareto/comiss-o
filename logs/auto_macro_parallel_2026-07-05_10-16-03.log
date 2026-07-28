@@ -1,0 +1,36 @@
+[Sun Jul  5 10:16:03     2026] início
+PARALLEL_JOBS=5
+Período (env): START_DATE=01-05-2026 END_DATE=05-07-2026
+[build] compilando macro...
+  Determinando os projetos a serem restaurados...
+  C:\Users\vdcsa_dnttvhy\Documents\comiss-o\scripts\MacroDouTmp.csproj restaurado (em 14,71 seg).
+C:\Users\vdcsa_dnttvhy\Documents\comiss-o\scripts\macro_dou.cs(477,17): warning CS8602: Desreferência de uma referência possivelmente nula. [C:\Users\vdcsa_dnttvhy\Documents\comiss-o\scripts\MacroDouTmp.csproj]
+  MacroDouTmp -> C:\Users\vdcsa_dnttvhy\Documents\comiss-o\scripts\bin\Debug\net9.0\MacroDouTmp.dll
+
+Compilação com êxito.
+
+C:\Users\vdcsa_dnttvhy\Documents\comiss-o\scripts\macro_dou.cs(477,17): warning CS8602: Desreferência de uma referência possivelmente nula. [C:\Users\vdcsa_dnttvhy\Documents\comiss-o\scripts\MacroDouTmp.csproj]
+    1 Aviso(s)
+    0 Erro(s)
+
+Tempo Decorrido 00:00:39.71
+[run] iniciando PERITO_CRIMINAL -> /c/Users/vdcsa_dnttvhy/Documents/comiss-o/logs/auto_macro_parallel_2026-07-05_10-16-03/PERITO_CRIMINAL.log
+[run] iniciando ESCRIVAO -> /c/Users/vdcsa_dnttvhy/Documents/comiss-o/logs/auto_macro_parallel_2026-07-05_10-16-03/ESCRIVAO.log
+[run] iniciando AGENTE -> /c/Users/vdcsa_dnttvhy/Documents/comiss-o/logs/auto_macro_parallel_2026-07-05_10-16-03/AGENTE.log
+[run] iniciando DELEGADO -> /c/Users/vdcsa_dnttvhy/Documents/comiss-o/logs/auto_macro_parallel_2026-07-05_10-16-03/DELEGADO.log
+[run] iniciando PAPILOSCOPISTA -> /c/Users/vdcsa_dnttvhy/Documents/comiss-o/logs/auto_macro_parallel_2026-07-05_10-16-03/PAPILOSCOPISTA.log
+[retry] tentando novamente cargos com falha (x1)...
+[retry] PERITO_CRIMINAL tentativa 1 -> /c/Users/vdcsa_dnttvhy/Documents/comiss-o/logs/auto_macro_parallel_2026-07-05_10-16-03/PERITO_CRIMINAL.retry1.log
+[retry] ESCRIVAO tentativa 1 -> /c/Users/vdcsa_dnttvhy/Documents/comiss-o/logs/auto_macro_parallel_2026-07-05_10-16-03/ESCRIVAO.retry1.log
+[retry] AGENTE tentativa 1 -> /c/Users/vdcsa_dnttvhy/Documents/comiss-o/logs/auto_macro_parallel_2026-07-05_10-16-03/AGENTE.retry1.log
+[retry] DELEGADO tentativa 1 -> /c/Users/vdcsa_dnttvhy/Documents/comiss-o/logs/auto_macro_parallel_2026-07-05_10-16-03/DELEGADO.retry1.log
+[retry] PAPILOSCOPISTA tentativa 1 -> /c/Users/vdcsa_dnttvhy/Documents/comiss-o/logs/auto_macro_parallel_2026-07-05_10-16-03/PAPILOSCOPISTA.retry1.log
+[resumo] links gerados:
+  - PERITO_CRIMINAL: (sem arquivo)
+  - ESCRIVAO: (sem arquivo)
+  - ESCRIVA: (sem arquivo)
+  - AGENTE: (sem arquivo)
+  - DELEGADO: (sem arquivo)
+  - PAPILOSCOPISTA: (sem arquivo)
+[skip] sync de /api/approved desativado (SYNC_APPROVED_TO_PROD=false)
+[Sun Jul  5 10:16:52     2026] fim

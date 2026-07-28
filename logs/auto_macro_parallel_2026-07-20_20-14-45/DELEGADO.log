@@ -1,0 +1,22 @@
+Starting ChromeDriver 150.0.7871.124 (9261fd0a595ac4964ea84e6bd4a025c1173a2ffa-refs/branch-heads/7871@{#3359}) on port 56157
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 56157.
+Usando período: 20-07-2026 até 20-07-2026 (env override se definido)
+
+🔎 Processando cargo: DELEGADO
+URL: https://in.gov.br/consulta/-/buscar/dou?q=%22DELEGADO+DE+POLICIA+FEDERAL%22&s=todos&exactDate=personalizado&sortType=0&publishFrom=20-07-2026&publishTo=20-07-2026
+Página ativa inicial: 1 | Total de páginas: 1
+
+🧿 Processando página 1/1...
+- 4 links encontrados nesta página
+  • Link 1/4: https://in.gov.br/web/dou/-/edital-n-13-pf-administrativo-de-13-de-julho-de-2026-720235270
+  • Link 2/4: https://in.gov.br/web/dou/-/portaria-dg/pf-n-466-de-14-de-julho-de-2026-720067024
+  • Link 3/4: https://in.gov.br/web/dou/-/despachos-de-16-de-julho-de-2026-720042068
+  • Link 4/4: https://in.gov.br/web/dou/-/portaria-dg/pf-n-470-de-15-de-julho-de-2026-720032676
+
+✅ Finalizado para DELEGADO
+🔗 Total de links válidos: 0
+📄 Arquivo salvo em: C:\Users\vdcsa_dnttvhy\Documents\comiss-o\links_DELEGADO.txt
+
+🎯 Todos os cargos processados com sucesso.

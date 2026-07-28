@@ -1,0 +1,92 @@
+Starting ChromeDriver 149.0.7827.155 (07b52360cc15066f987c910ab34dfbcd4a8778d2-refs/branch-heads/7827@{#3246}) on port 50764
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 50764.
+Usando período: 01-05-2026 até 15-07-2026 (env override se definido)
+
+🔎 Processando cargo: PAPILOSCOPISTA
+URL: https://in.gov.br/consulta/-/buscar/dou?q=%22PAPILOSCOPISTA+POLICIAL+FEDERAL%22&s=todos&exactDate=personalizado&sortType=0&publishFrom=01-05-2026&publishTo=15-07-2026
+Página ativa inicial: 1 | Total de páginas: 2
+
+🧿 Processando página 1/2...
+- 20 links encontrados nesta página
+  • Link 1/20: https://in.gov.br/web/dou/-/edital-n-39-de-14-de-julho-de-2026-719140048
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/edital-n-39-de-14-de-julho-de-2026-719140048
+Starting ChromeDriver 149.0.7827.155 (07b52360cc15066f987c910ab34dfbcd4a8778d2-refs/branch-heads/7827@{#3246}) on port 57267
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 57267.
+  • Link 2/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.368-de-9-de-julho-de-2026-719064730
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.368-de-9-de-julho-de-2026-719064730
+  • Link 3/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.383-de-9-de-julho-de-2026-719059427
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.383-de-9-de-julho-de-2026-719059427
+  • Link 4/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.386-de-9-de-julho-de-2026-718637979
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.386-de-9-de-julho-de-2026-718637979
+  • Link 5/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.416-de-10-de-julho-de-2026-718462441
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.416-de-10-de-julho-de-2026-718462441
+  • Link 6/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.332-de-6-de-julho-de-2026-717815387
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.332-de-6-de-julho-de-2026-717815387
+✅ Link salvo (PAPILOSCOPISTA): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.332-de-6-de-julho-de-2026-717815387
+  • Link 7/20: https://in.gov.br/web/dou/-/portaria-dg/pf-n-436-de-3-de-julho-de-2026-717528054
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dg/pf-n-436-de-3-de-julho-de-2026-717528054
+  • Link 8/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.319-de-2-de-julho-de-2026-716908353
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.319-de-2-de-julho-de-2026-716908353
+  • Link 9/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.230-de-1-de-julho-de-2026-716908274
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.230-de-1-de-julho-de-2026-716908274
+  • Link 10/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.269-de-2-de-julho-de-2026-716670128
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.269-de-2-de-julho-de-2026-716670128
+  • Link 11/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.270-de-2-de-julho-de-2026-716641549
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.270-de-2-de-julho-de-2026-716641549
+  • Link 12/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.303-de-2-de-julho-de-2026-716639143
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.303-de-2-de-julho-de-2026-716639143
+  • Link 13/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.273-de-2-de-julho-de-2026-716626979
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.273-de-2-de-julho-de-2026-716626979
+  • Link 14/20: https://in.gov.br/web/dou/-/edital-n-38-pf-policial-de-12-de-junho-de-2026-712283379
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/edital-n-38-pf-policial-de-12-de-junho-de-2026-712283379
+  • Link 15/20: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-796-de-10-de-junho-de-2026-712117087
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-de-pessoal-se/mjsp-n-796-de-10-de-junho-de-2026-712117087
+  • Link 16/20: https://in.gov.br/web/dou/-/portarias-dg/pf-de-26-de-maio-de-2026-711179668
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portarias-dg/pf-de-26-de-maio-de-2026-711179668
+  • Link 17/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.926-de-2-de-junho-de-2026-710797584
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.926-de-2-de-junho-de-2026-710797584
+✅ Link salvo (PAPILOSCOPISTA): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.926-de-2-de-junho-de-2026-710797584
+  • Link 18/20: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.900-de-1-de-junho-de-2026-709903790
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.900-de-1-de-junho-de-2026-709903790
+  • Link 19/20: https://in.gov.br/web/dou/-/edital-n-37-pf-policial-de-22-de-maio-de-2026-707757369
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/edital-n-37-pf-policial-de-22-de-maio-de-2026-707757369
+  • Link 20/20: https://in.gov.br/web/dou/-/portarias-de-pessoal-se/mjsp-de-18-de-maio-de-2026-707577227
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portarias-de-pessoal-se/mjsp-de-18-de-maio-de-2026-707577227
+
+🧿 Processando página 2/2...
+- 12 links encontrados nesta página
+  • Link 1/12: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.780-de-21-de-maio-de-2026-707337211
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.780-de-21-de-maio-de-2026-707337211
+  • Link 2/12: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.781-de-21-de-maio-de-2026-707210269
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.781-de-21-de-maio-de-2026-707210269
+  • Link 3/12: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.804-de-21-de-maio-de-2026-707208055
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.804-de-21-de-maio-de-2026-707208055
+  • Link 4/12: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.792-de-21-de-maio-de-2026-707204785
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.792-de-21-de-maio-de-2026-707204785
+  • Link 5/12: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.797-de-21-de-maio-de-2026-707187449
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.797-de-21-de-maio-de-2026-707187449
+  • Link 6/12: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.789-de-21-de-maio-de-2026-707180750
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.789-de-21-de-maio-de-2026-707180750
+  • Link 7/12: https://in.gov.br/web/dou/-/edital-n-36-pf-policial-de-15-de-maio-de-2026-706081683
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/edital-n-36-pf-policial-de-15-de-maio-de-2026-706081683
+  • Link 8/12: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.599-de-7-de-maio-de-2026-704439460
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.599-de-7-de-maio-de-2026-704439460
+  • Link 9/12: https://in.gov.br/web/dou/-/portaria-dgp-n-1.567-de-7-de-abril-de-2026-704145707
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp-n-1.567-de-7-de-abril-de-2026-704145707
+  • Link 10/12: https://in.gov.br/web/dou/-/edital-n-35-pf-policial-de-6-de-maio-de-2026-703979270
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/edital-n-35-pf-policial-de-6-de-maio-de-2026-703979270
+  • Link 11/12: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.540-de-4-de-maio-de-2026-703511445
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.540-de-4-de-maio-de-2026-703511445
+✅ Link salvo (PAPILOSCOPISTA): https://in.gov.br/web/dou/-/portaria-dgp/pf-n-1.540-de-4-de-maio-de-2026-703511445
+  • Link 12/12: https://in.gov.br/web/dou/-/edital-n-2-pf-concursos-anteriores-de-30-de-abril-de-2026-703281538
+  ◦ HTTP sem conteúdo ou timeout, tentando browser isolado: https://in.gov.br/web/dou/-/edital-n-2-pf-concursos-anteriores-de-30-de-abril-de-2026-703281538
+
+✅ Finalizado para PAPILOSCOPISTA
+🔗 Total de links válidos: 3
+📄 Arquivo salvo em: C:\Users\vdcsa_dnttvhy\Documents\comiss-o\links_PAPILOSCOPISTA.txt
+
+🎯 Todos os cargos processados com sucesso.

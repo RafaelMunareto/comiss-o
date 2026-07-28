@@ -1,0 +1,33 @@
+[Tue Jul 28 07:04:46     2026] início
+PARALLEL_JOBS=5
+Período (env): START_DATE=21-07-2026 END_DATE=28-07-2026
+[build] compilando macro...
+  Determinando os projetos a serem restaurados...
+C:\Users\vdcsa_dnttvhy\Documents\comiss-o\scripts\MacroDouTmp.csproj : error NU1301: Não é possível carregar o índice de serviço para a origem https://api.nuget.org/v3/index.json.
+C:\Users\vdcsa_dnttvhy\Documents\comiss-o\scripts\MacroDouTmp.csproj : error NU1301:   Foi feita uma tentativa de acesso a um soquete de uma maneira que é proibida pelas permissões de acesso. (api.nuget.org:443)
+C:\Users\vdcsa_dnttvhy\Documents\comiss-o\scripts\MacroDouTmp.csproj : error NU1301:   Foi feita uma tentativa de acesso a um soquete de uma maneira que é proibida pelas permissões de acesso.
+C:\Users\vdcsa_dnttvhy\Documents\comiss-o\scripts\MacroDouTmp.csproj : error NU1301: Não é possível carregar o índice de serviço para a origem https://api.nuget.org/v3/index.json.
+C:\Users\vdcsa_dnttvhy\Documents\comiss-o\scripts\MacroDouTmp.csproj : error NU1301:   Foi feita uma tentativa de acesso a um soquete de uma maneira que é proibida pelas permissões de acesso. (api.nuget.org:443)
+C:\Users\vdcsa_dnttvhy\Documents\comiss-o\scripts\MacroDouTmp.csproj : error NU1301:   Foi feita uma tentativa de acesso a um soquete de uma maneira que é proibida pelas permissões de acesso.
+C:\Users\vdcsa_dnttvhy\Documents\comiss-o\scripts\MacroDouTmp.csproj : error NU1301: Não é possível carregar o índice de serviço para a origem https://api.nuget.org/v3/index.json.
+C:\Users\vdcsa_dnttvhy\Documents\comiss-o\scripts\MacroDouTmp.csproj : error NU1301:   Foi feita uma tentativa de acesso a um soquete de uma maneira que é proibida pelas permissões de acesso. (api.nuget.org:443)
+C:\Users\vdcsa_dnttvhy\Documents\comiss-o\scripts\MacroDouTmp.csproj : error NU1301:   Foi feita uma tentativa de acesso a um soquete de uma maneira que é proibida pelas permissões de acesso.
+C:\Users\vdcsa_dnttvhy\Documents\comiss-o\scripts\MacroDouTmp.csproj : warning NU1900: Ocorreu um erro ao obter os dados de vulnerabilidade do pacote: Não é possível carregar o índice de serviço para a origem https://api.nuget.org/v3/index.json.
+  Falha ao restaurar C:\Users\vdcsa_dnttvhy\Documents\comiss-o\scripts\MacroDouTmp.csproj (em 23 seg).
+
+FALHA da compilação.
+
+C:\Users\vdcsa_dnttvhy\Documents\comiss-o\scripts\MacroDouTmp.csproj : warning NU1900: Ocorreu um erro ao obter os dados de vulnerabilidade do pacote: Não é possível carregar o índice de serviço para a origem https://api.nuget.org/v3/index.json.
+C:\Users\vdcsa_dnttvhy\Documents\comiss-o\scripts\MacroDouTmp.csproj : error NU1301: Não é possível carregar o índice de serviço para a origem https://api.nuget.org/v3/index.json.
+C:\Users\vdcsa_dnttvhy\Documents\comiss-o\scripts\MacroDouTmp.csproj : error NU1301:   Foi feita uma tentativa de acesso a um soquete de uma maneira que é proibida pelas permissões de acesso. (api.nuget.org:443)
+C:\Users\vdcsa_dnttvhy\Documents\comiss-o\scripts\MacroDouTmp.csproj : error NU1301:   Foi feita uma tentativa de acesso a um soquete de uma maneira que é proibida pelas permissões de acesso.
+C:\Users\vdcsa_dnttvhy\Documents\comiss-o\scripts\MacroDouTmp.csproj : error NU1301: Não é possível carregar o índice de serviço para a origem https://api.nuget.org/v3/index.json.
+C:\Users\vdcsa_dnttvhy\Documents\comiss-o\scripts\MacroDouTmp.csproj : error NU1301:   Foi feita uma tentativa de acesso a um soquete de uma maneira que é proibida pelas permissões de acesso. (api.nuget.org:443)
+C:\Users\vdcsa_dnttvhy\Documents\comiss-o\scripts\MacroDouTmp.csproj : error NU1301:   Foi feita uma tentativa de acesso a um soquete de uma maneira que é proibida pelas permissões de acesso.
+C:\Users\vdcsa_dnttvhy\Documents\comiss-o\scripts\MacroDouTmp.csproj : error NU1301: Não é possível carregar o índice de serviço para a origem https://api.nuget.org/v3/index.json.
+C:\Users\vdcsa_dnttvhy\Documents\comiss-o\scripts\MacroDouTmp.csproj : error NU1301:   Foi feita uma tentativa de acesso a um soquete de uma maneira que é proibida pelas permissões de acesso. (api.nuget.org:443)
+C:\Users\vdcsa_dnttvhy\Documents\comiss-o\scripts\MacroDouTmp.csproj : error NU1301:   Foi feita uma tentativa de acesso a um soquete de uma maneira que é proibida pelas permissões de acesso.
+    1 Aviso(s)
+    3 Erro(s)
+
+Tempo Decorrido 00:00:24.79

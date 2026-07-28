@@ -1,0 +1,32 @@
+[Sat Jul 11 09:35:11     2026] início
+PARALLEL_JOBS=5
+Período (env): START_DATE=01-05-2026 END_DATE=11-07-2026
+[build] compilando macro...
+  Determinando os projetos a serem restaurados...
+  Todos os projetos estão atualizados para restauração.
+  MacroDouTmp -> C:\Users\vdcsa_dnttvhy\Documents\comiss-o\scripts\bin\Debug\net9.0\MacroDouTmp.dll
+
+Compilação com êxito.
+    0 Aviso(s)
+    0 Erro(s)
+
+Tempo Decorrido 00:00:05.09
+[run] iniciando PERITO_CRIMINAL -> /c/Users/vdcsa_dnttvhy/Documents/comiss-o/logs/auto_macro_parallel_2026-07-11_09-35-11/PERITO_CRIMINAL.log
+[run] iniciando ESCRIVAO -> /c/Users/vdcsa_dnttvhy/Documents/comiss-o/logs/auto_macro_parallel_2026-07-11_09-35-11/ESCRIVAO.log
+[run] iniciando AGENTE -> /c/Users/vdcsa_dnttvhy/Documents/comiss-o/logs/auto_macro_parallel_2026-07-11_09-35-11/AGENTE.log
+[run] iniciando DELEGADO -> /c/Users/vdcsa_dnttvhy/Documents/comiss-o/logs/auto_macro_parallel_2026-07-11_09-35-11/DELEGADO.log
+[run] iniciando PAPILOSCOPISTA -> /c/Users/vdcsa_dnttvhy/Documents/comiss-o/logs/auto_macro_parallel_2026-07-11_09-35-11/PAPILOSCOPISTA.log
+[ok] PERITO_CRIMINAL concluído (links=10)
+[ok] ESCRIVAO concluído (links=8)
+[ok] AGENTE concluído (links=55)
+[ok] DELEGADO concluído (links=13)
+[ok] PAPILOSCOPISTA concluído (links=3)
+[resumo] links gerados:
+  - PERITO_CRIMINAL: 10
+  - ESCRIVAO: 8
+  - ESCRIVA: 3
+  - AGENTE: 55
+  - DELEGADO: 13
+  - PAPILOSCOPISTA: 3
+[skip] sync de /api/approved desativado (SYNC_APPROVED_TO_PROD=false)
+[Sat Jul 11 09:56:39     2026] fim

@@ -1,0 +1,25 @@
+Starting ChromeDriver 150.0.7871.124 (9261fd0a595ac4964ea84e6bd4a025c1173a2ffa-refs/branch-heads/7871@{#3359}) on port 56156
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 56156.
+Usando período: 20-07-2026 até 20-07-2026 (env override se definido)
+
+🔎 Processando cargo: AGENTE
+URL: https://in.gov.br/consulta/-/buscar/dou?q=%22AGENTE+DE+POLICIA+FEDERAL%22&s=todos&exactDate=personalizado&sortType=0&publishFrom=20-07-2026&publishTo=20-07-2026
+Página ativa inicial: 1 | Total de páginas: 1
+
+🧿 Processando página 1/1...
+- 6 links encontrados nesta página
+  • Link 1/6: https://in.gov.br/web/dou/-/portaria-dg/pf-n-475-de-16-de-julho-de-2026-720086002
+  • Link 2/6: https://in.gov.br/web/dou/-/portaria-dgp-n-2.425-de-13-de-julho-de-2026-720076101
+✅ Link salvo (AGENTE): https://in.gov.br/web/dou/-/portaria-dgp-n-2.425-de-13-de-julho-de-2026-720076101
+  • Link 3/6: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.491-de-16-de-julho-de-2026-720075971
+  • Link 4/6: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.486-de-16-de-julho-de-2026-720045514
+  • Link 5/6: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.490-de-16-de-julho-de-2026-720035893
+  • Link 6/6: https://in.gov.br/web/dou/-/portaria-dgp/pf-n-2.481-de-16-de-julho-de-2026-720030481
+
+✅ Finalizado para AGENTE
+🔗 Total de links válidos: 1
+📄 Arquivo salvo em: C:\Users\vdcsa_dnttvhy\Documents\comiss-o\links_AGENTE.txt
+
+🎯 Todos os cargos processados com sucesso.
