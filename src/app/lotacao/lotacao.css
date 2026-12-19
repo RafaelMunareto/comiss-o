@@ -17,7 +17,7 @@
 .lt-root h2 svg { color:var(--gold); width:19px; height:19px; stroke-width:1.8 }
 .lt-root p { color:var(--muted); font-size:13px }
 .lt-container { width:min(1420px,93%); margin-inline:auto }
-.lt-row, .lt-header .lt-container, .lt-title, .lt-card-head, .lt-map-legend, .lt-paging {
+.lt-row, .lt-header .lt-container, .lt-card-head, .lt-map-legend, .lt-paging {
   display:flex; align-items:center; justify-content:space-between; gap:12px;
 }
 .lt-header { border-bottom:1px solid var(--line); background:#0e151e }
@@ -31,7 +31,7 @@
 .lt-header .lt-row { color:var(--muted); font-size:13px; font-weight:550; gap:22px }
 .lt-header .lt-row button { border-left:1px solid var(--line); padding:3px 0 3px 20px }
 .lt-main { padding:30px 0 42px; display:flex; flex-direction:column; gap:18px }
-.lt-title { align-items:end; margin-bottom:5px }
+.lt-title { margin-bottom:5px }
 .lt-kicker { display:inline-flex; align-items:center; gap:8px; font-weight:700; color:var(--gold); letter-spacing:.15em; font-size:11px; text-transform:uppercase; margin-bottom:6px }
 .lt-title p { font-size:13px; margin-top:6px }
 .lt-root .lt-btn, .lt-zoom button, .lt-paging button {
@@ -56,7 +56,7 @@
 .lt-filters { display:grid; grid-template-columns:auto minmax(170px,2.2fr) 1fr 1.28fr 1fr 1.2fr .8fr .9fr auto; gap:12px; padding:15px 18px; align-items:center }
 .lt-filter-label,.lt-clear { display:flex; flex-direction:column; align-items:center; justify-content:center; color:var(--muted); gap:5px; min-width:48px; font-size:11px; font-weight:600 }
 .lt-filter-label svg { color:var(--gold) }
-.lt-select, .lt-colmap label { font-size:12px; color:#b2becc; display:grid; gap:5px; min-width:0; font-weight:550 }
+.lt-select { font-size:12px; color:#b2becc; display:grid; gap:5px; min-width:0; font-weight:550 }
 .lt-select > span { position:relative; min-width:0 }
 .lt-select svg { position:absolute; right:10px; top:12px; pointer-events:none; color:var(--muted) }
 .lt-root :is(input:not([type=checkbox],[type=file]),select) {
@@ -173,11 +173,7 @@
 .lt-alt { display:grid; grid-template-columns:1fr auto 55px; gap:16px; font-size:13px; padding:10px 0; border-bottom:1px solid var(--line) }
 .lt-alt span:last-child { text-align:right; color:var(--mint) }
 .lt-dialog .lt-note { background:#1c2936; padding:12px; border-radius:9px; margin-top:20px }
-.lt-root .lt-file { position:relative; display:flex; align-items:center; justify-content:center; gap:8px; background:#0b131d; border:1px dashed #465769; border-radius:9px; margin:15px 0; padding:15px }
-.lt-file input { position:absolute; inset:0; width:100%; cursor:pointer; opacity:0 }
-.lt-file:focus-within { outline:2px solid var(--gold) }
-.lt-colmap { display:grid; grid-template-columns:1fr 1fr; gap:12px }
-.lt-key,.lt-access label { display:grid; gap:7px; margin:21px 0 14px; font-size:13px; font-weight:560 }
+.lt-access label { display:grid; gap:7px; margin:21px 0 14px; font-size:13px; font-weight:560 }
 .lt-login { min-height:calc(100vh - 71px); display:grid; grid-template-columns:1.1fr 1fr; align-items:center; gap:7%; max-width:1080px; padding:50px 0 }
 .lt-login-art { position:relative; background:radial-gradient(#29425566 1px,transparent 1.2px) 0 0/18px 18px }
 .lt-login-art svg { width:100%; filter:drop-shadow(0 0 30px #12646b40) }
@@ -210,7 +206,6 @@
 @media (max-width:1020px) {
   .lt-filters { grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px }
   .lt-clear { flex-direction:row; font-size:13px; margin-top:21px }
-  .lt-title { flex-wrap:wrap; align-items:center }
   .lt-metric { position:relative }
   .lt-metric > span { position:absolute; right:11px; top:12px; height:25px; width:25px; border-radius:7px }
   .lt-metric svg { height:15px; width:15px }
@@ -232,8 +227,7 @@
   .lt-access { width:min(100%,430px); margin-inline:auto }
   .lt-login-art { position:absolute; top:9%; width:100%; z-index:-1 }
   .lt-main { padding-top:20px }
-  .lt-title { margin-bottom:2px; flex-wrap:nowrap; align-items:flex-start; gap:8px }
-  .lt-title .lt-btn { flex:none; width:34px; height:34px; padding:0; font-size:0; gap:0; min-height:0 }
+  .lt-title { margin-bottom:2px }
   .lt-filters { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px }
   .lt-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px }
   .lt-metric { padding:14px }

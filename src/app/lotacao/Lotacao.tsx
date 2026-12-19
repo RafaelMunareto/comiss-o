@@ -7,7 +7,6 @@ import {
   CopyCheck,
   ChartPie,
   ChevronDown,
-  FileUp,
   Info,
   LockKeyhole,
   LogOut,
@@ -23,7 +22,7 @@ import type { Base, Choice, Entry, Filters } from './model';
 import { emptyFilters, percent, regions, summarize } from './model';
 import { MapBrazil } from './MapBrazil';
 import { Breakdown, Destinations, Ranking } from './Charts';
-import { ImportDialog, UnitDetails } from './Dialogs';
+import { UnitDetails } from './Dialogs';
 import paths from './states.json';
 import './lotacao.css';
 import Coverage from './CoveragePanel';
@@ -62,8 +61,6 @@ function Dashboard({ base, refresh }: { base: Base; refresh: () => Promise<void>
     setShowFilters(false);
     window.scrollTo({ top: 0 });
   }
-  const [updating, setUpdating] = useState(false);
-  const [saved, setSaved] = useState(false);
   const stats = useMemo(() => summarize(base, filters, mode), [base, filters, mode]);
   const { responses, matched, ranked, count, top3, withChoice, states } = stats;
   const reset = () => {
@@ -139,31 +136,16 @@ function Dashboard({ base, refresh }: { base: Base; refresh: () => Promise<void>
   return (
     <main className="lt-container lt-main">
       <div className="lt-title">
-        <div>
-          <span className="lt-kicker">Perito Criminal Federal</span>
-          <h1>{tab}</h1>
-          <p>
-            {base.hasEdits
-              ? 'Painel atualizado'
-              : base.source === 'archive'
-                ? 'Cópia do formulário'
-                : 'Base importada'}{' '}
-            · {base.snapshot} (Brasília)
-          </p>
-        </div>
-        {!editing && !simulation && (
-          <button
-            className="lt-btn"
-            aria-label="Atualizar base"
-            onClick={() => {
-              setSaved(false);
-              setUpdating(true);
-            }}
-          >
-            <FileUp />
-            Atualizar base
-          </button>
-        )}
+        <span className="lt-kicker">Perito Criminal Federal</span>
+        <h1>{tab}</h1>
+        <p>
+          {base.hasEdits
+            ? 'Painel atualizado'
+            : base.source === 'archive'
+              ? 'Cópia do formulário'
+              : 'Base importada'}{' '}
+          · {base.snapshot} (Brasília)
+        </p>
       </div>
       <nav aria-label="Visões de lotação" className="cv-navigation">
         <a href="#preferencias" aria-current={!simulation && !editing ? 'page' : undefined}>
@@ -179,13 +161,6 @@ function Dashboard({ base, refresh }: { base: Base; refresh: () => Promise<void>
           Minhas escolhas
         </a>
       </nav>
-      {saved && !base.fallback && (
-        <p role="status">
-          {base.local
-            ? 'Base atualizada somente neste computador.'
-            : 'Nova base publicada. Os indicadores já estão atualizados.'}
-        </p>
-      )}
       {base.fallback && (
         <p role="alert">
           Não foi possível conferir a última atualização. Exibindo a cópia de {base.snapshot}.
@@ -445,17 +420,6 @@ function Dashboard({ base, refresh }: { base: Base; refresh: () => Promise<void>
         </>
       )}
       {detail && <UnitDetails base={base} filters={filters} unit={detail} onClose={() => setDetail(null)} />}
-      {updating && (
-        <ImportDialog
-          base={base}
-          onClose={() => setUpdating(false)}
-          refresh={async () => {
-            await refresh();
-            setSaved(true);
-            reset();
-          }}
-        />
-      )}
     </main>
   );
 }
