@@ -45,6 +45,9 @@
 .lt-segment { display:flex; padding:3px; background:#151e29; border:1px solid #2c3949; border-radius:9px; gap:2px }
 .lt-segment button { line-height:1; font-size:13px; border-radius:6px; color:#acb8c6; padding:10px 16px; font-weight:600; white-space:nowrap }
 .lt-segment button[aria-pressed=true],.lt-segment button[aria-pressed=true]:hover:not(:disabled) { background:var(--gold); color:#191a17 }
+.lt-options { padding:5px; gap:5px; border-radius:13px; border-color:#43546a }
+.lt-options button { flex:1; min-height:44px; padding:0 4px; border-radius:8px; color:#d3deeb; font-size:clamp(14px,1.3vw,17px); font-weight:700 }
+.lt-options button[aria-pressed=false]:hover { background:#243244 }
 .lt-segment.small { background:#0d141d; border-color:var(--line); padding:3px; border-radius:7px }
 .lt-segment.small button { padding:7px 11px; font-size:12px; border-radius:5px }
 .lt-segment.small button[aria-pressed=true],.lt-segment.small button[aria-pressed=true]:hover:not(:disabled) { background:#293647; color:white }
@@ -208,7 +211,6 @@
   .lt-filters { grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px }
   .lt-clear { flex-direction:row; font-size:13px; margin-top:21px }
   .lt-title { flex-wrap:wrap; align-items:center }
-  .lt-title .lt-row { flex-wrap:wrap; justify-content:start }
   .lt-metric { position:relative }
   .lt-metric > span { position:absolute; right:11px; top:12px; height:25px; width:25px; border-radius:7px }
   .lt-metric svg { height:15px; width:15px }
@@ -230,10 +232,8 @@
   .lt-access { width:min(100%,430px); margin-inline:auto }
   .lt-login-art { position:absolute; top:9%; width:100%; z-index:-1 }
   .lt-main { padding-top:20px }
-  .lt-title { margin-bottom:2px; gap:16px; position:relative }
-  .lt-title .lt-row,.lt-title .lt-segment { width:100% }
-  .lt-title .lt-segment button { flex:1 }
-  .lt-title .lt-btn { position:absolute; top:0; right:0; width:34px; height:34px; padding:0; font-size:0; gap:0; min-height:0 }
+  .lt-title { margin-bottom:2px; flex-wrap:nowrap; align-items:flex-start; gap:8px }
+  .lt-title .lt-btn { flex:none; width:34px; height:34px; padding:0; font-size:0; gap:0; min-height:0 }
   .lt-filters { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px }
   .lt-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px }
   .lt-metric { padding:14px }

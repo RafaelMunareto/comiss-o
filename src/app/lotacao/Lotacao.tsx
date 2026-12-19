@@ -149,26 +149,17 @@ function Dashboard({ base, refresh }: { base: Base; refresh: () => Promise<void>
           </p>
         </div>
         {!editing && !simulation && (
-          <div className="lt-row">
-            <button
-              className="lt-btn"
-              aria-label="Atualizar base"
-              onClick={() => {
-                setSaved(false);
-                setUpdating(true);
-              }}
-            >
-              <FileUp />
-              Atualizar base
-            </button>
-            <div className="lt-segment" role="group" aria-label="Opção de lotação">
-              {(Object.keys(choices) as Choice[]).map((v) => (
-                <button key={v} aria-pressed={mode === v} onClick={() => setMode(v)}>
-                  {choices[v]}
-                </button>
-              ))}
-            </div>
-          </div>
+          <button
+            className="lt-btn"
+            aria-label="Atualizar base"
+            onClick={() => {
+              setSaved(false);
+              setUpdating(true);
+            }}
+          >
+            <FileUp />
+            Atualizar base
+          </button>
         )}
       </div>
       <nav aria-label="Visões de lotação" className="cv-navigation">
@@ -328,6 +319,13 @@ function Dashboard({ base, refresh }: { base: Base; refresh: () => Promise<void>
               </p>
             </details>
           )}
+          <div className="lt-segment lt-options" role="group" aria-label="Opção de lotação">
+            {(Object.keys(choices) as Choice[]).map((v) => (
+              <button key={v} aria-pressed={mode === v} onClick={() => setMode(v)}>
+                {choices[v]}
+              </button>
+            ))}
+          </div>
           {matched > 0 ? (
             <>
               <div className="lt-panels">
