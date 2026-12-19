@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { ArrowUpRight, FileUp, X } from 'lucide-react';
-import { fields, guessColumns, prepareImport, prepareRoster, readCsv } from './ingest';
+import { fields, guessColumns, joinResponses, prepareRoster, readCsv, type Candidate } from './ingest';
 import { label, percent } from './model';
 import type { Base, Entry, Filters, Row } from './model';
 
@@ -121,14 +121,18 @@ export function ImportDialog({
 }) {
   const [csv, setCsv] = useState<string[][]>([]);
   const [columns, setColumns] = useState<number[]>([]);
+  const [candidates, setCandidates] = useState<Candidate[]>([]);
+  const [checking, setChecking] = useState(false);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   let rows: Row[] = [];
   let registrations: string[] = [];
+  let form: ReturnType<typeof joinResponses>['form'] | undefined;
+  let correctedLines: number[] = [];
   let warning = '';
   if (csv.length) {
     try {
-      ({ rows, registrations } = prepareImport(csv, columns, base));
+      ({ rows, registrations, form, correctedLines } = joinResponses(csv, columns, base, candidates));
       if (!registrations.some(Boolean)) warning = 'Confira a coluna de inscrição. Esperamos oito dígitos.';
     } catch (e) {
       warning = (e as Error).message;
@@ -139,20 +143,28 @@ export function ImportDialog({
     if (!file) return;
     setError('');
     setCsv([]);
+    setChecking(true);
     try {
       if (file.size > 8_000_000) throw Error('O limite de importação é de 8 MB.');
       const contents = readCsv(await file.text());
+      const list = await fetch('/api/candidates?cargo=perito_pf&pageSize=5000');
+      if (!list.ok) throw Error('Não foi possível conferir a lista de peritos.');
+      const { data, total } = await list.json();
+      if (!data?.length || data.length !== Number(total)) throw Error('Lista de peritos incompleta.');
+      setCandidates(data.map(({ inscricao, area, nome }: Candidate) => ({ inscricao, area, nome })));
       setCsv(contents);
       setColumns(guessColumns(contents[0]));
     } catch (e) {
       setError((e as Error).message);
+    } finally {
+      setChecking(false);
     }
   }
   return (
     <Dialog title="Atualizar respostas" onClose={() => !saving && onClose()}>
       <p>
-        Baixe a aba completa e confira as colunas. O painel usa a inscrição para vincular as respostas e
-        preserva as escolhas salvas aqui. Os nomes ficam fora da importação.
+        Selecione o CSV completo. Cada inscrição conta uma vez. Vale o último envio com lotação. As escolhas
+        salvas no painel têm prioridade. A conferência dos nomes ocorre apenas neste navegador.
       </p>
       {base.exportUrl && (
         <a className="lt-link" href={base.exportUrl} target="_blank" rel="noreferrer">
@@ -161,8 +173,14 @@ export function ImportDialog({
       )}
       <label className="lt-file">
         <FileUp size={18} /> Selecionar CSV ou TSV
-        <input type="file" accept=".csv,.tsv" disabled={saving} onChange={(e) => read(e.target.files?.[0])} />
+        <input
+          type="file"
+          accept=".csv,.tsv"
+          disabled={saving || checking}
+          onChange={(e) => read(e.target.files?.[0])}
+        />
       </label>
+      {checking && <p role="status">Conferindo as inscrições…</p>}
       {csv.length > 0 && (
         <form
           onSubmit={async (e) => {
@@ -172,15 +190,11 @@ export function ImportDialog({
             setSaving(true);
             setError('');
             try {
-              const list = await fetch('/api/candidates?cargo=perito_pf&pageSize=5000');
-              if (!list.ok) throw Error();
-              const { data, total } = await list.json();
-              if (!data?.length || data.length !== Number(total)) throw Error();
-              const roster = prepareRoster(data, base.areas);
+              const roster = prepareRoster(candidates, base.areas);
               const result = await fetch('/api/lotacao', {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ rows, registrations, roster, password }),
+                body: JSON.stringify({ rows, registrations, roster, form, password }),
               });
               if (!result.ok) {
                 setError((await result.json()).error || 'Falha na atualização.');
@@ -220,15 +234,17 @@ export function ImportDialog({
             <p role="alert">{warning}</p>
           ) : (
             <>
-              <p className="lt-note">
-                {rows.length} respostas · {withChoice} com lotação · {csv.length - 1 - rows.length}{' '}
-                duplicadas.
-                {columns[6] >= 0 && ' Vale a última linha de cada inscrição.'}
-              </p>
-              {registrations.includes('') && (
+              {form && (
                 <p className="lt-note">
-                  {registrations.filter((v) => !v).length} sem inscrição de oito dígitos. Essas respostas
-                  entram apenas nos totais.
+                  {form.submissions} envios · {rows.length} inscrições únicas · {rows.length - withChoice} sem
+                  lotação. {form.withChoices} envios com lotação correspondem a {withChoice} alunos.{' '}
+                  {form.joined} preencheram a lotação depois do primeiro envio.
+                </p>
+              )}
+              {correctedLines.length > 0 && (
+                <p className="lt-note">
+                  Conferência por nome completo e área com um único cadastro possível nas linhas{' '}
+                  {correctedLines.join(', ')}. Confira essas linhas antes de publicar.
                 </p>
               )}
               <label className="lt-key">
@@ -236,7 +252,11 @@ export function ImportDialog({
                 <input name="key" type="password" autoComplete="off" required />
               </label>
               <button className="lt-btn primary" disabled={saving || !withChoice}>
-                {saving ? 'Salvando…' : 'Publicar nova base para todos'}
+                {saving
+                  ? 'Salvando…'
+                  : base.local
+                    ? 'Atualizar somente neste computador'
+                    : 'Publicar nova base para todos'}
               </button>
             </>
           )}

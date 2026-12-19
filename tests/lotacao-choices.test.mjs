@@ -6,7 +6,13 @@ import { mkdtempSync, rmSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import handler from '../api/lotacao.js';
-import { guessColumns, prepareImport, prepareRoster, readCsv } from '../src/app/lotacao/ingest.ts';
+import {
+  guessColumns,
+  joinResponses,
+  prepareImport,
+  prepareRoster,
+  readCsv,
+} from '../src/app/lotacao/ingest.ts';
 
 const catalog = {
   areas: ['Área 1 - Exemplo', 'Área 2 - Outra'],
@@ -161,4 +167,82 @@ test('Preenche quem estava sem opções e inclui uma resposta para quem não par
     4,
   );
   assert.equal((await find(id)).data.first, saved.first);
+});
+
+const people = [
+  { inscricao: '01234567', area: 1, nome: 'Maria Teste' },
+  { inscricao: '12345678', area: 2, nome: 'João Exemplo' },
+  { inscricao: '23456789', area: 2, nome: 'Outra Pessoa' },
+];
+const combine = (entries, roster = people) => {
+  const data = readCsv(
+    'Carimbo de data/hora;Inscrição;Nome completo;Área;CFP;Sub judice;Final de fila;1ª opção;2ª opção\n' +
+      entries.join('\n'),
+  );
+  return joinResponses(data, guessColumns(data[0]), catalog, roster);
+};
+test('Cruza pela inscrição oficial, preserva quem só respondeu uma versão e não junta duas pessoas com o mesmo número incorreto', () => {
+  const merged = combine([
+    '14/12/2026 09:10:00;12345678;Maria Teste;Área 1;Sim;Sim;Não;;',
+    '14/12/2026 09:11:00;12345678;João Exemplo;Área 2;Não;Não;Sim;;',
+    '15/12/2026 09:12:00;01.234.567;Maria Teste;Área 1;;;;Belém/PA;Brasília/DF',
+    '16/12/2026 09:12:00;23456;Outra Pessoa;Área 2;Sim;Não;Não;Aracaju/SE;Aracaju/SE',
+  ]);
+  assert.deepEqual(
+    merged.registrations,
+    roster.map((x) => x[0]),
+  );
+  assert.deepEqual(merged.rows, [rows[0], rows[1], [1, 'Sim', 'Não', 'Não', 2, -1]]);
+  assert.deepEqual(merged.form, { submissions: 4, withChoices: 2, joined: 1 });
+  assert.deepEqual(merged.correctedLines, [2, 5]);
+  assert.doesNotMatch(JSON.stringify(merged), /Maria|João|Teste|Pessoa/);
+});
+test('O par mais recente substitui todas as escolhas anteriores, sem recuperar uma segunda antiga', () => {
+  const entries = [
+    '20/12/2026 09:00:00;01234567;Maria Teste;Área 1;Sim;Sim;Não;;',
+    '19/12/2026 08:45:00;01234567;Maria Teste;Área 1;Sim;Sim;Não;Aracaju/SE;',
+    '18/12/2026 10:50:00;01234567;Maria Teste;Área 1;Sim;Sim;Não;Belém/PA;Brasília/DF',
+    '17/12/2026 09:15:00;01234567;Maria Teste;Área 1;Sim;Sim;Não;Brasília/DF;Belém/PA',
+  ];
+  const merged = combine(entries);
+  assert.deepEqual(merged.rows, [[0, 'Sim', 'Sim', 'Não', 2, -1]]);
+  assert.deepEqual(merged.form, { submissions: 4, withChoices: 3, joined: 0 });
+  assert.deepEqual(combine(entries.reverse()).rows, merged.rows);
+});
+test('Identifica ambiguidades e não troca inscrição por semelhança de nome', () => {
+  const line = '14/12/2026 09:10:00;9999;Joao Exemplo;Área 2;Sim;Sim;Não;;';
+  assert.deepEqual(combine([line]).registrations, ['12345678']);
+  assert.throws(
+    () => combine([line], [...people, { inscricao: '99990000', area: 2, nome: 'João Exemplo' }]),
+    /Linha 2/,
+  );
+  assert.throws(() => combine([line.replace('9999', '23456789')]), /alunos diferentes/);
+  assert.throws(() => combine([line.replace('Joao Exemplo', 'Joao Exempl')]), /Linha 2/);
+  assert.throws(() => combine([line.replace('14/12', '32/12')]), /data de envio/);
+});
+test('Relatório separa envios de alunos e não acumula as escolhas editadas no site', async (t) => {
+  const { get, find, save } = await setup(t);
+  const upload = {
+    ...data,
+    registrations: roster.map((x) => x[0]),
+    rows: [rows[0], rows[1], [1, 'Sim', 'Não', 'Não', 2, 2]],
+    form: { submissions: 6, withChoices: 3, joined: 2 },
+  };
+  assert.equal((await call('PUT', upload)).code, 200);
+  const expected = { submissions: 6, withChoices: 3, joined: 2, chosen: 2, students: 3 };
+  assert.deepEqual((await get()).form, expected);
+  assert.equal((await find('23456789')).data.second, -1);
+  const original = (await find('01234567')).data;
+  const change = await save('01234567', original.version, 1, 2);
+  assert.equal(change.code, 200);
+  assert.equal((await save('01234567', change.data.version, 2, -1)).code, 200);
+  assert.equal((await call('PUT', upload)).code, 200);
+  const updated = await get();
+  assert.equal(
+    updated.rows.reduce((n, r) => n + r[6], 0),
+    3,
+  );
+  assert.deepEqual(updated.form, expected);
+  assert.ok(updated.rows.some((r) => r.join() === [0, 'Sim', 'Sim', 'Não', 2, -1, 1].join()));
+  assert.equal((await call('PUT', { ...upload, form: { ...upload.form, joined: 3 } })).code, 400);
 });

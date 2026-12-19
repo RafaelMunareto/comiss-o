@@ -11,6 +11,7 @@ export type Base = {
   local?: boolean;
   hasEdits?: boolean;
   exportUrl?: string;
+  form?: { submissions: number; withChoices: number; joined: number; students: number; chosen: number };
 };
 export type Place = { id: number; city: string; uf: string; type: string; region: string };
 export type Entry = Place & { first: number; second: number; both: number; count: number };

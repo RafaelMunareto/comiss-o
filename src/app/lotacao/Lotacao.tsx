@@ -88,7 +88,7 @@ function Dashboard({ base, refresh }: { base: Base; refresh: () => Promise<void>
   const hasLocation = !!(filters.type || filters.uf || filters.region);
   const groups = [
     {
-      name: 'Respostas',
+      name: 'Alunos únicos',
       amount: responses,
       sub: responses - withChoice + ' sem lotação informada',
       icon: UsersRound,
@@ -96,7 +96,7 @@ function Dashboard({ base, refresh }: { base: Base; refresh: () => Promise<void>
     {
       name: 'Com preferência',
       amount: matched,
-      sub: percent(matched, responses) + ' das respostas do grupo',
+      sub: percent(matched, responses) + ' dos alunos do grupo',
       icon: MapPin,
     },
     {
@@ -186,7 +186,11 @@ function Dashboard({ base, refresh }: { base: Base; refresh: () => Promise<void>
         </a>
       </nav>
       {saved && !base.fallback && (
-        <p role="status">Nova base publicada. Os indicadores já estão atualizados.</p>
+        <p role="status">
+          {base.local
+            ? 'Base atualizada somente neste computador.'
+            : 'Nova base publicada. Os indicadores já estão atualizados.'}
+        </p>
       )}
       {base.fallback && (
         <p role="alert">
@@ -303,6 +307,27 @@ function Dashboard({ base, refresh }: { base: Base; refresh: () => Promise<void>
               </div>
             ))}
           </section>
+          {base.form && (
+            <details className="lt-method lt-forms">
+              <summary>
+                <Info size={15} />
+                Forms · {base.form.withChoices} envios com lotação de {base.form.chosen} alunos{' '}
+                <ChevronDown size={15} />
+              </summary>
+              <p>
+                Na planilha completa, {base.form.submissions} envios correspondem a {base.form.students}{' '}
+                alunos. {base.form.joined} preencheram a lotação em um reenvio e{' '}
+                {base.form.chosen - base.form.joined} já a informaram no primeiro envio.{' '}
+                {base.form.students - base.form.chosen} ficaram sem lotação no Forms e podem preencher em
+                “Minhas escolhas”.
+              </p>
+              <p>
+                Para cada inscrição, vale o último par de opções informado. O painel não soma escolhas de
+                envios diferentes. Uma unidade repetida nas duas opções conta só como primeira. As alterações
+                feitas em “Minhas escolhas” prevalecem sobre a planilha.
+              </p>
+            </details>
+          )}
           {matched > 0 ? (
             <>
               <div className="lt-panels">
@@ -369,8 +394,8 @@ function Dashboard({ base, refresh }: { base: Base; refresh: () => Promise<void>
               Como interpretar os números <ChevronDown size={16} />
             </summary>
             <p>
-              A base tem {stats.total} respostas. Área, sub judice, participação no CFP e final de fila
-              definem o grupo. Região, UF e unidade restringem os destinos.{' '}
+              A base tem {stats.total} alunos. Área, sub judice, participação no CFP e final de fila definem o
+              grupo. Região, UF e unidade restringem os destinos.{' '}
               {hasLocation && 'Os filtros de destino mantêm o total do grupo como referência.'}A coluna
               “Únicas” conta uma resposta por unidade, mesmo se ela aparecer nas duas opções.
             </p>

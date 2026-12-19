@@ -299,3 +299,8 @@
   .lt-match strong { font-size:23px }
   .lt-root .lt-search input::placeholder { font-size:11px }
 }
+
+.lt-forms { margin-block:-6px }
+.lt-forms summary { max-width:100%; color:#b1c0d3 }
+.lt-forms summary svg { flex-shrink:0; color:var(--mint) }
+.lt-forms[open] summary svg:last-child { transform:rotate(180deg) }

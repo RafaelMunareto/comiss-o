@@ -21,7 +21,7 @@ function now() {
 }
 
 // Keep the latest panel choices separate so that importing a fresh CSV cannot undo them.
-export function importState(rows, registrations, previous, roster, catalog) {
+export function importState(rows, registrations, previous, roster, catalog, source) {
   if (!Array.isArray(registrations) || registrations.length !== rows.length) throw Error('registrations');
   const people = {};
   const anonymous = [];
@@ -30,7 +30,8 @@ export function importState(rows, registrations, previous, roster, catalog) {
     if (!validRegistration(id)) throw Error('registration');
     const key = reference(id);
     if (people[key]) throw Error('duplicate');
-    people[key] = rows[i];
+    const row = rows[i];
+    people[key] = row[4] === row[5] && row[4] !== -1 ? [...row.slice(0, 5), -1] : row;
   });
   if (!Object.keys(people).length) throw Error('registrations');
   let areas = previous?.areas ?? {};
@@ -43,7 +44,23 @@ export function importState(rows, registrations, previous, roster, catalog) {
       areas[reference(id)] = area;
     }
   }
-  return { people, anonymous, areas, edits: previous?.edits ?? {}, snapshot: now() };
+  let form;
+  if (source) {
+    const { submissions, withChoices, joined } = source;
+    const students = rows.length;
+    const chosen = rows.filter((row) => row[4] >= 0 || row[5] >= 0).length;
+    if (
+      ![submissions, withChoices, joined].every((n) => Number.isSafeInteger(n) && n >= 0) ||
+      withChoices < chosen ||
+      joined > chosen ||
+      submissions - withChoices < students - chosen + joined ||
+      anonymous.length ||
+      Object.entries(people).some(([key, row]) => areas[key] !== row[0])
+    )
+      throw Error('summary');
+    form = { submissions, withChoices, joined, students, chosen };
+  }
+  return { people, anonymous, areas, edits: previous?.edits ?? {}, snapshot: now(), form };
 }
 
 function effectiveRow(state, key) {

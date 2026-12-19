@@ -163,7 +163,14 @@ export default async function handler(req, res) {
         let next;
         try {
           aggregate(req.body.rows, catalog);
-          next = importState(req.body.rows, req.body.registrations, state, req.body.roster, catalog);
+          next = importState(
+            req.body.rows,
+            req.body.registrations,
+            state,
+            req.body.roster,
+            catalog,
+            req.body.form,
+          );
           aggregate(visibleRows(next), catalog);
         } catch {
           return fail(400, 'Confira as inscrições, as áreas e os destinos do formulário.');
@@ -208,6 +215,7 @@ export default async function handler(req, res) {
             snapshot: state.snapshot,
             rows: aggregate(visibleRows(state), catalog),
             source: 'import',
+            form: state.form,
             editable: true,
             hasEdits: Object.keys(state.edits).length > 0,
             local,

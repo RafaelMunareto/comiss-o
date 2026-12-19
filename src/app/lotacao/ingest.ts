@@ -55,7 +55,59 @@ export function readCsv(text: string, minColumns = 6) {
   return result;
 }
 
-export function prepareImport(data: string[][], columns: number[], base: Pick<Base, 'areas' | 'units'>) {
+export type Candidate = { inscricao: string | number; area: string | number; nome?: string };
+const cleanName = (value: string) => normalize(value).replace(/\s+/g, ' ');
+const cleanId = (value: string) => value.trim().replace(/[.\s-]/g, '');
+
+function resolver(candidates: Candidate[], areas: string[]) {
+  const roster = prepareRoster(candidates, areas);
+  const byId = new Map(roster);
+  const byName = new Map<string, string | null>();
+  for (const [index, [id, area]] of roster.entries()) {
+    const name = cleanName(candidates[index].nome ?? '');
+    if (!name.includes(' ')) continue;
+    const key = area + '/' + name;
+    byName.set(key, byName.has(key) && byName.get(key) !== id ? null : id);
+  }
+  return (id: string, name: string, area: number) => {
+    const fullNameMatch = byName.get(area + '/' + cleanName(name));
+    if (byId.get(id) === area) {
+      if (fullNameMatch && fullNameMatch !== id)
+        throw Error('nome e inscrição apontam para alunos diferentes da mesma área');
+      return id;
+    }
+    if (fullNameMatch) return fullNameMatch;
+    throw Error('confira a inscrição, o nome completo e a área na lista de peritos');
+  };
+}
+
+// Forms exports local time. Sort the fields without depending on the browser time zone.
+function timestamp(text: string) {
+  const digits = text
+    .trim()
+    .match(/^(\d{1,4})[/-](\d{1,2})[/-](\d{1,4})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
+  if (!digits) throw Error('data de envio inválida');
+  const [, d, m, y, hour = '0', minute = '0', second = '0'] = digits;
+  const [day, month, year] = d.length === 4 ? [+y, +m, +d] : [+d, +m, +y];
+  const date = new Date(Date.UTC(year, month - 1, day, +hour, +minute, +second));
+  if (
+    date.getUTCFullYear() !== year ||
+    date.getUTCMonth() !== month - 1 ||
+    date.getUTCDate() !== day ||
+    +hour > 23 ||
+    +minute > 59 ||
+    +second > 59
+  )
+    throw Error('data de envio inválida');
+  return date.getTime();
+}
+
+export function joinResponses(
+  data: string[][],
+  columns: number[],
+  base: Pick<Base, 'areas' | 'units'>,
+  candidates?: Candidate[],
+) {
   const selected = columns.filter((i) => i >= 0);
   if (selected.length !== fields.length || new Set(selected).size !== selected.length)
     throw Error('Associe cada pergunta a uma coluna diferente.');
@@ -96,29 +148,76 @@ export function prepareImport(data: string[][], columns: number[], base: Pick<Ba
     if (/^nao\b/.test(value)) return 'Não';
     throw Error('resposta diferente de sim ou não');
   }
-  const latest = new Map<string, number>();
-  for (let i = 1; i < data.length; i++) {
-    const id = data[i][columns[6]]?.trim();
-    latest.set(id ? 'id-' + id : 'row-' + i, i);
-  }
-  const rows: Row[] = [];
-  const registrations: string[] = [];
-  for (const i of latest.values()) {
-    const [area, cfp, judicial, end, first, second] = columns.map((col) => normalize(data[i][col] ?? ''));
+  const resolve = candidates && resolver(candidates, base.areas);
+  const header = data[0].map(normalize);
+  const nameCol = header.findIndex((v) => /^(?:nome(?: completo)?|seu nome completo)$/.test(v));
+  const timeCol = header.findIndex((v) => /carimbo de data|timestamp|data (?:e hora )?de envio/.test(v));
+  const ordered = data
+    .slice(1)
+    .map((values, index) => {
+      const line = index + 2;
+      try {
+        const sent = timeCol < 0 ? line : timestamp(values[timeCol] ?? '');
+        return { values, line, sent };
+      } catch (error) {
+        throw Error('Linha ' + line + ' — ' + (error as Error).message + '.');
+      }
+    })
+    .sort((a, b) => a.sent - b.sent || a.line - b.line);
+  // Keep one profile per person and the last non-empty pair of destinations.
+  // Joining two lists of raw submissions would multiply rows for repeat senders.
+  const profiles = new Map<string, { id: string; row: Row }>();
+  const before = new Set<string>();
+  const choices = new Map<string, [number, number]>();
+  const correctedLines: number[] = [];
+  let withChoices = 0;
+  for (const { values, line } of ordered) {
+    const [area, cfp, judicial, end, first, second] = columns.map((col) => normalize(values[col] ?? ''));
     const number = area.match(/^(?:area\s*|pcf[\s-]*)?0*(\d+)\b/)?.[1];
     const idx = base.areas.findIndex((a) =>
       number ? a.match(/\d+/)?.[0] === number : normalize(a).split(' - ')[1] === area,
     );
     try {
       if (idx < 0) throw Error('área desconhecida');
-      rows.push([idx, option(cfp, true), option(judicial), option(end), place(first), place(second)]);
-      const id = data[i][columns[6]]?.trim();
-      // Keep malformed answers in the totals without sending free text as an identifier.
-      registrations.push(/^\d{8}$/.test(id) ? id : '');
+      const typed = cleanId(values[columns[6]] ?? '');
+      const id = resolve ? resolve(typed, values[nameCol] ?? '', idx) : typed;
+      if (id !== typed) correctedLines.push(line);
+      const key = id ? 'id-' + id : 'line-' + line;
+      const previous = profiles.get(key)?.row;
+      const profile: Row = [
+        idx,
+        cfp ? option(cfp, true) : (previous?.[1] ?? 'Não informado'),
+        judicial ? option(judicial) : (previous?.[2] ?? 'Não informado'),
+        end ? option(end) : (previous?.[3] ?? 'Não informado'),
+        -1,
+        -1,
+      ];
+      profiles.set(key, { id: /^\d{8}$/.test(id) ? id : '', row: profile });
+      const pair: [number, number] = [place(first), place(second)];
+      if (pair.some((v) => v >= 0)) {
+        withChoices++;
+        if (pair[0] === pair[1]) pair[1] = -1;
+        choices.set(key, pair);
+      } else if (!choices.has(key)) before.add(key);
     } catch (error) {
-      throw Error('Resposta ' + i + ' — ' + (error as Error).message + '. Confira as colunas.');
+      throw Error('Linha ' + line + ' — ' + (error as Error).message + '. Confira as colunas.');
     }
   }
+  const rows: Row[] = [];
+  const registrations: string[] = [];
+  let joined = 0;
+  for (const [key, { row, id }] of profiles) {
+    const pair = choices.get(key);
+    if (pair) [row[4], row[5]] = pair;
+    rows.push(row);
+    registrations.push(id);
+    if (before.has(key) && pair) joined++;
+  }
+  return { rows, registrations, correctedLines, form: { submissions: ordered.length, withChoices, joined } };
+}
+
+export function prepareImport(...args: Parameters<typeof joinResponses>) {
+  const { rows, registrations } = joinResponses(...args);
   return { rows, registrations };
 }
 
@@ -127,10 +226,7 @@ export function importRows(...args: Parameters<typeof prepareImport>) {
 }
 
 // Only send the enrollment number and area index from the site's perito list.
-export function prepareRoster(
-  candidates: { inscricao: string | number; area: string | number }[],
-  areas: string[],
-) {
+export function prepareRoster(candidates: Candidate[], areas: string[]) {
   const indices = new Map(areas.map((label, index) => [label.match(/\d+/)?.[0], index]));
   return candidates.map(({ inscricao, area }) => {
     const index = indices.get(String(area).match(/\d+/)?.[0]);
