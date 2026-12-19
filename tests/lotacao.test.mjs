@@ -25,7 +25,7 @@ test('Agrupa respostas sem expor identificadores', () => {
   assert.throws(() => aggregate([[...raw[0], 'nome']], catalog));
   assert.throws(() => aggregate([[1, 'Sim', 'Sim', 'Não', 42, -1]], catalog));
 });
-test('CFP separa Não, Talvez e a ausência de resposta, mesmo sem lotação', () => {
+test('CFP mostra as recusas à parte e mantém Talvez e Não informado no cálculo', () => {
   const base = {
     ...catalog,
     rows: [
@@ -39,20 +39,32 @@ test('CFP separa Não, Talvez e a ausência de resposta, mesmo sem lotação', (
   };
   const filters = { ...emptyFilters, area: catalog.areas[0], judicial: 'Não', cfp: ['Não'] };
   const groups = participationGroups(base, filters);
-  assert.equal(groups.total, 12);
+  assert.equal(groups.total, 10);
+  assert.equal(groups.excluded, 2);
   assert.deepEqual(Object.fromEntries(groups.counts), {
     Sim: 6,
     'Estou na dúvida': 3,
-    Não: 2,
     'Não informado': 1,
   });
   const no = summarize(base, filters, 'both');
-  assert.deepEqual([no.responses, no.withChoice, no.matched], [2, 0, 0]);
+  assert.deepEqual([no.responses, no.withChoice, no.matched], [0, 0, 0]);
   const maybe = summarize(base, { ...filters, cfp: ['Estou na dúvida'] }, 'both');
   assert.deepEqual([maybe.responses, maybe.withChoice, maybe.matched], [3, 3, 3]);
   const combined = summarize(base, { ...filters, cfp: ['Não', 'Estou na dúvida'] }, 'both');
-  assert.deepEqual([combined.responses, combined.matched, combined.count], [5, 3, 6]);
-  assert.equal(summarize(base, { ...filters, cfp: [] }, 'both').responses, 12);
+  assert.deepEqual([combined.responses, combined.matched, combined.count], [3, 3, 6]);
+  assert.equal(summarize(base, { ...filters, cfp: [] }, 'both').responses, 10);
+  const all = participationGroups(base, emptyFilters);
+  assert.deepEqual([all.total, all.excluded], [17, 6]);
+  assert.equal(summarize(base, emptyFilters, 'both').total, all.total);
+});
+test('Uma recusa com duas lotações não afeta percentuais, destinos, pares ou coincidências', () => {
+  const mixed = {
+    ...data,
+    rows: [...data.rows, [1, 'Não', 'Sim', 'Não', 0, 1, 3], [0, 'Não', 'Não', 'Não', -1, -1, 2]],
+  };
+  for (const mode of ['first', 'second', 'both']) {
+    assert.deepEqual(summarize(mixed, emptyFilters, mode), summarize(data, emptyFilters, mode));
+  }
 });
 test('Mantém ausências separadas e conta destinos repetidos uma vez', () => {
   const both = summarize(data, emptyFilters, 'both');

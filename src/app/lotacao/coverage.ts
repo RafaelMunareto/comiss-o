@@ -1,4 +1,13 @@
-import { cfpLabel, inDestination, label, normalize, parsePlace, percent, profileMatches } from './model.ts';
+import {
+  cfpLabel,
+  countsForAllocation,
+  inDestination,
+  label,
+  normalize,
+  parsePlace,
+  percent,
+  profileMatches,
+} from './model.ts';
 import type { Base, Filters } from './model.ts';
 import { readCsv } from './ingest.ts';
 
@@ -290,7 +299,9 @@ export function report(result: Simulation, filters: Filters, second: boolean, ba
     [
       filters.area,
       filters.judicial,
-      filters.cfp.map(cfpLabel).join(' + '),
+      filters.cfp.length
+        ? filters.cfp.filter(countsForAllocation).map(cfpLabel).join(' + ') || 'Nenhum grupo'
+        : 'Todos exceto “Não”',
       filters.end,
       filters.region,
       filters.uf,

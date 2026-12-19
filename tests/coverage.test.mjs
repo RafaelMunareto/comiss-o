@@ -28,16 +28,23 @@ test('A simulação e o relatório respeitam os grupos de participação no CFP'
   const rows = [
     row(0, 0, -1, 5),
     [0, 'Não', 'Não', 'Não', -1, -1, 2],
+    [0, 'Não', 'Não', 'Não', 2, 1, 3],
     [0, 'Estou na dúvida', 'Não', 'Não', 0, 1, 4],
   ];
   const offers = { '0/0': 2, '1/0': 1 };
   const no = run(rows, offers, true, { cfp: ['Não'] });
-  assert.deepEqual([no.responses, no.interested, no.unused], [2, 0, 3]);
+  assert.deepEqual([no.responses, no.interested, no.unused], [0, 0, 3]);
   const filters = { ...emptyFilters, cfp: ['Sim', 'Estou na dúvida'] };
   const combined = run(rows, offers, true, filters);
   assert.deepEqual([combined.responses, combined.interested, combined.covered], [9, 9, 3]);
   assert.equal(report(combined, filters, true, catalog)[3][2], 'Sim + Talvez');
   assert.equal(run(rows, offers, true, { cfp: ['Estou na dúvida'] }).interested, 4);
+  const all = run(rows, { ...offers, '2/0': 3 });
+  assert.deepEqual([all.responses, all.interested, all.covered, all.unused], [9, 9, 3, 3]);
+  assert.equal(all.destinations[2].interested, 0);
+  assert.equal(all.suggested, 6);
+  assert.equal(report(all, emptyFilters, true, catalog)[3][2], 'Todos exceto “Não”');
+  assert.equal(report(all, emptyFilters, true, catalog)[6][0], 9);
 });
 
 test('Redistribui uma primeira escolha quando a segunda libera lugar para quem não tem alternativa', () => {

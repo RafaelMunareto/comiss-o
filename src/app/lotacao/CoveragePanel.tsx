@@ -944,8 +944,8 @@ export default function Coverage({ base, filters, allowSecond, visible, picking,
           vale como 1ª opção.
         </p>
         <p>
-          Área, sub judice, CFP e final de fila definem quem participa. A cobertura usa como base todos os
-          alunos do grupo que informaram alguma preferência. Região, UF, unidade e tipo de escolha limitam as
+          Quem respondeu “Não” à participação no CFP fica fora da simulação. A cobertura considera os alunos
+          do grupo filtrado que informaram alguma preferência. Região, UF, unidade e tipo de escolha limitam as
           vagas e os destinos aceitos. O filtro de área disponibiliza todas as vagas gerais para o grupo
           selecionado.
         </p>

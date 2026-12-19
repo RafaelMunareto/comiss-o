@@ -243,7 +243,6 @@
   .lt-filters:not(.cv-extra) .lt-select:first-of-type { grid-column:auto }
   .lt-cfp [role=group] { flex-basis:100%; gap:5px }
   .lt-cfp button { flex:1 0 21%; padding:6px 2px; font-size:13px; flex-direction:column; gap:3px }
-  .lt-cfp button:last-child:nth-child(5) { flex-basis:100%; flex-direction:row; gap:8px }
   .lt-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px }
   .lt-metric { padding:14px }
   .lt-metric h3 { max-width:calc(100% - 10px) }

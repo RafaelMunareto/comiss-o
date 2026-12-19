@@ -291,8 +291,8 @@ export default function MyChoices({ base, refresh, creating }: Props) {
           {base.local && <strong>Visualização local. Suas alterações ficam só neste computador.</strong>}
           <p>Informe a unidade que mais deseja na 1ª opção. A 2ª é uma alternativa e pode ficar em branco.</p>
           <p>
-            Cada inscrição conta uma vez. Ao salvar, suas escolhas atualizam o mapa, os gráficos e a
-            simulação.
+            Cada inscrição conta uma vez. Se você respondeu “Não” à participação no CFP, suas escolhas ficam
+            salvas e não entram nos cálculos de lotação.
           </p>
           <p>
             A pesquisa ajuda a DITEC a planejar a oferta de vagas. A indicação de uma unidade não garante a

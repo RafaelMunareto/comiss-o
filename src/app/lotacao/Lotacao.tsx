@@ -49,7 +49,7 @@ function ParticipationFilter({
   filters: Filters;
   onChange: (values: string[]) => void;
 }) {
-  const { total, counts } = participationGroups(base, filters);
+  const { total, counts, excluded } = participationGroups(base, filters);
   const selected = filters.cfp;
   function toggle(value: string) {
     const next = selected.includes(value) ? selected.filter((v) => v !== value) : [...selected, value];
@@ -59,7 +59,9 @@ function ParticipationFilter({
     <section className="lt-cfp" aria-labelledby="cfp-title">
       <div>
         <h2 id="cfp-title">Pretende participar do próximo CFP?</h2>
-        <p id="cfp-hint">Selecione um ou mais grupos de alunos.</p>
+        <p id="cfp-hint">
+          {excluded === 1 ? '1 resposta' : `${excluded} respostas`} “Não” fora do cálculo de lotação.
+        </p>
       </div>
       <div role="group" aria-labelledby="cfp-title" aria-describedby="cfp-hint">
         <button aria-pressed={!selected.length} onClick={() => onChange([])}>
@@ -130,7 +132,7 @@ function Dashboard({ base, refresh }: { base: Base; refresh: () => Promise<void>
   const hasLocation = !!(filters.type || filters.uf || filters.region);
   const groups = [
     {
-      name: 'Alunos únicos',
+      name: 'Alunos no cálculo',
       amount: responses,
       sub: responses - withChoice + ' sem lotação informada',
       icon: UsersRound,
@@ -433,8 +435,9 @@ function Dashboard({ base, refresh }: { base: Base; refresh: () => Promise<void>
               Como interpretar os números <ChevronDown size={16} />
             </summary>
             <p>
-              A base tem {stats.total} alunos. Área, sub judice, participação no CFP e final de fila definem o
-              grupo. Região, UF e unidade restringem os destinos.{' '}
+              Antes dos filtros, o cálculo considera {stats.total} alunos. Quem respondeu “Não” à participação
+              no CFP fica de fora, mesmo que tenha indicado uma lotação. Área, sub judice, participação no CFP
+              e final de fila definem o grupo. Região, UF e unidade restringem os destinos.{' '}
               {hasLocation && 'Os filtros de destino mantêm o total do grupo como referência.'}A coluna
               “Únicas” conta uma resposta por unidade, mesmo se ela aparecer nas duas opções.
             </p>

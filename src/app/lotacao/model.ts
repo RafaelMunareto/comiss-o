@@ -57,26 +57,40 @@ export function parsePlace(unit: string, id: number): Place {
   const region = Object.keys(regions).find((name) => regions[name].includes(uf))!;
   return { id, city: city.trim(), uf, type, region };
 }
-export function profileMatches(base: Base, filters: Filters, row: Base['rows'][number]) {
-  const [area, cfp, judicial, end] = row;
+// Only an explicit refusal to attend the CFP excludes a student from allocation.
+export const countsForAllocation = (cfp: string) => cfp !== 'Não';
+
+function matchesGroup(base: Base, filters: Filters, row: Base['rows'][number]) {
+  const [area, , judicial, end] = row;
   return (
     (!filters.area || filters.area === base.areas[area]) &&
-    (!filters.cfp.length || filters.cfp.includes(cfp)) &&
     (!filters.judicial || filters.judicial === judicial) &&
     (!filters.end || filters.end === end)
   );
 }
+export function profileMatches(base: Base, filters: Filters, row: Base['rows'][number]) {
+  const cfp = row[1];
+  return (
+    countsForAllocation(cfp) &&
+    (!filters.cfp.length || filters.cfp.includes(cfp)) &&
+    matchesGroup(base, filters, row)
+  );
+}
 export function participationGroups(base: Base, filters: Filters) {
-  const others = { ...filters, cfp: [] };
-  const counts = new Map(['Sim', 'Estou na dúvida', 'Não'].map((value) => [value, 0]));
+  const counts = new Map(['Sim', 'Estou na dúvida'].map((value) => [value, 0]));
   let total = 0;
+  let excluded = 0;
   for (const row of base.rows) {
     const value = row[1];
-    const n = profileMatches(base, others, row) ? row[6] : 0;
+    const n = matchesGroup(base, filters, row) ? row[6] : 0;
+    if (!countsForAllocation(value)) {
+      excluded += n;
+      continue;
+    }
     total += n;
     counts.set(value, (counts.get(value) ?? 0) + n);
   }
-  return { total, counts };
+  return { total, counts, excluded };
 }
 export function inDestination(u: Place, filters: Filters) {
   return (
@@ -106,8 +120,8 @@ export function summarize(base: Base, filters: Filters, mode: Choice) {
     repeated = 0,
     judicialCount = 0;
   for (const row of base.rows) {
-    const [area, , judicial, , a, b, n] = row;
-    total += n;
+    const [area, cfp, judicial, , a, b, n] = row;
+    if (countsForAllocation(cfp)) total += n;
     if (!profileMatches(base, filters, row)) continue;
     responses += n;
     areas[area].responses += n;
