@@ -32,7 +32,6 @@ import {
   slotKey,
 } from './coverage';
 import type { Plan, Scenario, Simulation } from './coverage';
-import { useSimulationTxt } from './useSimulationTxt';
 import './coverage.css';
 
 function saveCsv(name: string, rows: (string | number)[][]) {
@@ -660,14 +659,6 @@ export default function Coverage({ base, filters, allowSecond, visible, picking,
     [visible, plans, base, filters, allowSecond],
   );
   const result = results[index];
-  const txt = useSimulationTxt(
-    base,
-    filters,
-    active,
-    names[index],
-    allowSecond,
-    picking ? undefined : result,
-  );
   if (!visible) return null;
   if (picking)
     return <AreaPicker result={result} offers={active.offers} select={selectArea} name={names[index]} />;
@@ -792,7 +783,6 @@ export default function Coverage({ base, filters, allowSecond, visible, picking,
             <Copy />
             {compare ? 'Fechar comparação · Editando ' + names[index] : 'Comparar com outro cenário'}
           </button>
-          {txt}
         </aside>
         <div className="cv-mobile-total" aria-live="polite">
           <div>
@@ -823,10 +813,7 @@ export default function Coverage({ base, filters, allowSecond, visible, picking,
           Importar vagas e baixar planilhas
           <ChevronDown size={16} />
         </summary>
-        <p>
-          Baixe o quadro de vagas para preencher ou guardar o cenário {names[index]}. Importe esse CSV para
-          reabrir a simulação.
-        </p>
+        <p>Para importar as vagas da DITEC, use o formato da planilha “Baixar vagas”.</p>
         <div className="cv-controls">
           <button
             className="lt-btn"
