@@ -19,7 +19,7 @@ import {
   ClipboardPenLine,
 } from 'lucide-react';
 import type { Base, Choice, Entry, Filters } from './model';
-import { emptyFilters, percent, regions, summarize } from './model';
+import { cfpLabel, emptyFilters, participationGroups, percent, regions, summarize } from './model';
 import { MapBrazil } from './MapBrazil';
 import { Breakdown, Destinations, Ranking } from './Charts';
 import { UnitDetails } from './Dialogs';
@@ -38,6 +38,48 @@ function currentTab() {
 const choices = { first: '1ª opção', second: '2ª opção', both: 'Ambas' };
 const binary = ['Sim', 'Não'];
 const tones = ['gold', 'mint', 'blue', 'lilac'];
+type SelectFilter = Exclude<keyof Filters, 'cfp'>;
+
+function ParticipationFilter({
+  base,
+  filters,
+  onChange,
+}: {
+  base: Base;
+  filters: Filters;
+  onChange: (values: string[]) => void;
+}) {
+  const { total, counts } = participationGroups(base, filters);
+  const selected = filters.cfp;
+  function toggle(value: string) {
+    const next = selected.includes(value) ? selected.filter((v) => v !== value) : [...selected, value];
+    onChange(next.length === counts.size ? [] : next);
+  }
+  return (
+    <section className="lt-cfp" aria-labelledby="cfp-title">
+      <div>
+        <h2 id="cfp-title">Pretende participar do próximo CFP?</h2>
+        <p id="cfp-hint">Selecione um ou mais grupos de alunos.</p>
+      </div>
+      <div role="group" aria-labelledby="cfp-title" aria-describedby="cfp-hint">
+        <button aria-pressed={!selected.length} onClick={() => onChange([])}>
+          Todos <b>{total}</b>
+        </button>
+        {Array.from(counts, ([value, count]) => (
+          <button
+            key={value}
+            title={value}
+            aria-pressed={selected.includes(value)}
+            onClick={() => toggle(value)}
+          >
+            {cfpLabel(value)} <b>{count}</b>
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function Dashboard({ base, refresh }: { base: Base; refresh: () => Promise<void> }) {
   const [tab, setTab] = useState(currentTab);
   const simulation = tab === 'Simulação de cobertura';
@@ -70,15 +112,15 @@ function Dashboard({ base, refresh }: { base: Base; refresh: () => Promise<void>
     setMode('first');
     setAllowSecond(true);
   };
-  const active = Object.values(filters).filter(Boolean).length;
+  const active = Object.values(filters).filter((v) => v.length > 0).length;
   function clearFilters() {
     if (!simulation) return reset();
     setFilters({ ...emptyFilters, area: filters.area });
     setAllowSecond(true);
     setShowFilters(false);
   }
-  const extraFilters = Object.entries(filters).filter(([key, v]) => key !== 'area' && v);
-  const change = (key: keyof Filters, value: string) => {
+  const extraFilters = Object.entries(filters).filter(([key, v]) => key !== 'area' && key !== 'cfp' && v);
+  const change = (key: SelectFilter, value: string) => {
     const next = { ...filters, [key]: value };
     if (key === 'region') next.uf = '';
     if (key === 'uf' && value && next.region && !regions[next.region].includes(value)) next.region = '';
@@ -102,19 +144,19 @@ function Dashboard({ base, refresh }: { base: Base; refresh: () => Promise<void>
     {
       name: 'Unidades indicadas',
       amount: ranked.length,
-      sub: stats.cities.length + ' cidades em ' + states.length + ' UFs',
+      sub: `${stats.cities.length} ${stats.cities.length === 1 ? 'cidade' : 'cidades'} em ${states.length} ${states.length === 1 ? 'UF' : 'UFs'}`,
       icon: Building2,
     },
     {
       name: 'Top 3 unidades',
       amount: percent(top3, count),
-      sub: top3 + ' de ' + count + ' indicações',
+      sub: top3 + ' de ' + count + (count === 1 ? ' indicação' : ' indicações'),
       icon: ChartPie,
     },
   ];
-  function select(field: keyof Filters, name: string, all: string, options: string[]) {
+  function select(field: SelectFilter, name: string, all: string, options: string[]) {
     const list = [...options];
-    const ix = field === 'judicial' ? 2 : field === 'cfp' ? 1 : field === 'end' ? 3 : null;
+    const ix = field === 'judicial' ? 2 : field === 'end' ? 3 : null;
     if (ix && base.rows.some((r) => r[ix] === 'Não informado')) list.push('Não informado');
     return (
       <label key={field} className={'lt-select' + (filters[field] ? ' active' : '')}>
@@ -198,7 +240,6 @@ function Dashboard({ base, refresh }: { base: Base; refresh: () => Promise<void>
                     (
                       {
                         judicial: 'Sub judice',
-                        cfp: 'CFP',
                         end: 'Final de fila',
                         region: 'Região',
                         uf: 'UF',
@@ -228,7 +269,6 @@ function Dashboard({ base, refresh }: { base: Base; refresh: () => Promise<void>
             </div>
             {!simulation && select('area', 'Área pericial', 'Todas as áreas', base.areas)}
             {select('judicial', 'Sub judice', 'Todos', binary)}
-            {select('cfp', 'Participação no CFP', 'Todas', ['Sim', 'Não', 'Estou na dúvida'])}
             {select('end', 'Final de fila', 'Todos', binary)}
             {select('region', 'Região', 'Todas', Object.keys(regions))}
             {select('uf', 'UF', 'Todas', [...(regions[filters.region] || Object.keys(paths))].sort())}
@@ -244,13 +284,24 @@ function Dashboard({ base, refresh }: { base: Base; refresh: () => Promise<void>
               className="lt-clear"
               onClick={clearFilters}
               title="Limpar filtros"
-              disabled={simulation ? !extraFilters.length && allowSecond : !active && mode === 'first'}
+              disabled={
+                simulation
+                  ? !extraFilters.length && !filters.cfp.length && allowSecond
+                  : !active && mode === 'first'
+              }
             >
               <RotateCcw size={15} />
               <span>Limpar</span>
             </button>
           </section>
         )
+      )}
+      {!editing && (
+        <ParticipationFilter
+          base={base}
+          filters={simulation ? simFilters : filters}
+          onChange={(cfp) => setFilters({ ...filters, cfp })}
+        />
       )}
       <Coverage
         picking={simulationArea === null}
@@ -364,9 +415,11 @@ function Dashboard({ base, refresh }: { base: Base; refresh: () => Promise<void>
               <MapPinned />
               <h2>Sem indicações para esses filtros</h2>
               <p>
-                {responses
-                  ? 'Há respostas no grupo, mas nenhuma lotação corresponde à seleção.'
-                  : 'Nenhuma resposta reúne as condições escolhidas.'}
+                {!responses
+                  ? 'Nenhuma resposta reúne as condições escolhidas.'
+                  : !withChoice
+                    ? 'Nenhum aluno deste grupo informou uma lotação.'
+                    : 'Há respostas no grupo, mas nenhuma lotação corresponde à seleção.'}
               </p>
               <button className="lt-btn" onClick={reset}>
                 <RotateCcw />

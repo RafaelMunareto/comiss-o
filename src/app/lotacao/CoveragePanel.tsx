@@ -158,7 +158,7 @@ function Summary({ result }: { result: Simulation }) {
       <div className="cv-hero">
         <strong>{percent(covered, interested)}</strong>
         <span>
-          <b>{covered}</b> de {interested} alunos
+          <b>{covered}</b> de {interested} {interested === 1 ? 'aluno' : 'alunos'}
         </span>
       </div>
       <div className="cv-track" aria-hidden>
@@ -601,7 +601,13 @@ function AreaPicker({
           </span>
         )}
       </div>
-      <p>Os números mostram quantos alunos de cada área indicaram pelo menos uma unidade.</p>
+      <p>
+        {result.responses === 0
+          ? 'Nenhuma resposta reúne as condições escolhidas.'
+          : result.interested === 0
+            ? 'Nenhum aluno deste grupo informou uma lotação.'
+            : `Alunos com preferência de lotação · ${result.interested} de ${result.responses}`}
+      </p>
       <div className="cv-cards">
         {result.areas.map((a) => {
           const [code, subject] = a.name.split(' - ');

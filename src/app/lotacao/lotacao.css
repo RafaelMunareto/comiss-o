@@ -53,7 +53,15 @@
 .lt-segment.small button[aria-pressed=true],.lt-segment.small button[aria-pressed=true]:hover:not(:disabled) { background:#293647; color:white }
 .lt-card,.lt-filters { background:var(--card); border-radius:14px; border:1px solid var(--line); min-width:0 }
 .lt-card { padding:20px 22px }
-.lt-filters { display:grid; grid-template-columns:auto minmax(170px,2.2fr) 1fr 1.28fr 1fr 1.2fr .8fr .9fr auto; gap:12px; padding:15px 18px; align-items:center }
+.lt-filters { display:grid; grid-template-columns:auto minmax(170px,2.2fr) 1fr 1fr 1.2fr .8fr .9fr auto; gap:12px; padding:15px 18px; align-items:center }
+.lt-cfp { display:flex; align-items:center; justify-content:space-between; gap:10px 16px; flex-wrap:wrap; padding:0 2px }
+.lt-cfp h2 { font-size:15px; letter-spacing:-.01em }
+.lt-cfp p { margin-top:3px; font-size:12px }
+.lt-cfp [role=group] { display:flex; gap:7px; flex-wrap:wrap }
+.lt-cfp button { background:var(--card); color:#c2cfdd; border:1px solid #344256; border-radius:9px; min-height:42px; font-size:14px; font-weight:600; padding:6px 14px; flex:1 0 auto; transition:none }
+.lt-cfp button b { min-width:24px; padding:2px 7px; font-size:13px; border-radius:7px; background:#263345 }
+.lt-cfp button[aria-pressed=true] { color:var(--gold); border-color:var(--gold); background:#302a1e }
+.lt-cfp button[aria-pressed=true] b { background:var(--gold); color:#191a17 }
 .lt-filter-label,.lt-clear { display:flex; flex-direction:column; align-items:center; justify-content:center; color:var(--muted); gap:5px; min-width:48px; font-size:11px; font-weight:600 }
 .lt-filter-label svg { color:var(--gold) }
 .lt-select { font-size:12px; color:#b2becc; display:grid; gap:5px; min-width:0; font-weight:550 }
@@ -190,7 +198,7 @@
   .lt-container { width:95% }
   .lt-filters { gap:8px; padding:13px }
   .lt-filter-label { display:none }
-  .lt-filters { grid-template-columns:minmax(166px,2fr) 1fr 1.24fr 1fr 1.15fr .8fr .9fr auto }
+  .lt-filters { grid-template-columns:minmax(166px,2fr) 1fr 1fr 1.15fr .8fr .9fr auto }
   .lt-card:not(.lt-access) { padding-inline:16px }
   .lt-ring-area { gap:12px }
   .lt-panels { grid-template-columns:1.06fr 1fr }
@@ -205,6 +213,9 @@
 }
 @media (max-width:1020px) {
   .lt-filters { grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px }
+  .lt-filters:not(.cv-extra) .lt-select:first-of-type { grid-column:span 2 }
+  .lt-cfp [role=group] { flex:1 1 auto }
+  .lt-cfp button { padding-inline:9px }
   .lt-clear { flex-direction:row; font-size:13px; margin-top:21px }
   .lt-metric { position:relative }
   .lt-metric > span { position:absolute; right:11px; top:12px; height:25px; width:25px; border-radius:7px }
@@ -229,6 +240,10 @@
   .lt-main { padding-top:20px }
   .lt-title { margin-bottom:2px }
   .lt-filters { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px }
+  .lt-filters:not(.cv-extra) .lt-select:first-of-type { grid-column:auto }
+  .lt-cfp [role=group] { flex-basis:100%; gap:5px }
+  .lt-cfp button { flex:1 0 21%; padding:6px 2px; font-size:13px; flex-direction:column; gap:3px }
+  .lt-cfp button:last-child:nth-child(5) { flex-basis:100%; flex-direction:row; gap:8px }
   .lt-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px }
   .lt-metric { padding:14px }
   .lt-metric h3 { max-width:calc(100% - 10px) }

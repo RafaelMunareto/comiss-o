@@ -80,7 +80,7 @@
 .cv-second { display:flex; align-items:center; gap:8px; font-size:13px; cursor:pointer }
 .cv-second input { accent-color:var(--gold); width:17px; height:17px }
 .cv-active { width:100%; color:var(--muted); font-size:13px }
-.lt-root .cv-extra { grid-template-columns:repeat(6,minmax(0,1fr)) auto }
+.lt-root .cv-extra { grid-template-columns:repeat(5,minmax(0,1fr)) auto }
 .cv-extra .lt-filter-label { display:none }
 .cv-workspace { display:grid; grid-template-columns:minmax(0,1.72fr) minmax(340px,1fr); align-items:start; gap:18px }
 .cv-editor .cv-warning { color:var(--gold); font-size:13px }
@@ -132,7 +132,7 @@
   .cv-cards { grid-template-columns:repeat(3,minmax(0,1fr)) }
   .cv-workspace { grid-template-columns:minmax(0,1fr) 320px; gap:12px }
   .cv-row { grid-template-columns:minmax(0,1fr) 90px 123px 69px; gap:5px }
-  .lt-root .cv-extra { grid-template-columns:repeat(4,minmax(0,1fr)) }
+  .lt-root .cv-extra { grid-template-columns:repeat(3,minmax(0,1fr)) }
 }
 @media(max-width:930px) {
   .cv-workspace { grid-template-columns:minmax(0,1fr); gap:14px }

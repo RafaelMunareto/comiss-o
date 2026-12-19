@@ -1,4 +1,4 @@
-import { inDestination, label, normalize, parsePlace, percent, profileMatches } from './model.ts';
+import { cfpLabel, inDestination, label, normalize, parsePlace, percent, profileMatches } from './model.ts';
 import type { Base, Filters } from './model.ts';
 import { readCsv } from './ingest.ts';
 
@@ -287,9 +287,15 @@ export function report(result: Simulation, filters: Filters, second: boolean, ba
     ['Base de respostas', base.snapshot],
     ['Critério', second ? '1ª e 2ª opções' : 'Somente 1ª opção'],
     ['Área', 'Sub judice', 'CFP', 'Final de fila', 'Região', 'UF', 'Unidade'],
-    [filters.area, filters.judicial, filters.cfp, filters.end, filters.region, filters.uf, filters.type].map(
-      (v) => v || 'Todos',
-    ),
+    [
+      filters.area,
+      filters.judicial,
+      filters.cfp.map(cfpLabel).join(' + '),
+      filters.end,
+      filters.region,
+      filters.uf,
+      filters.type,
+    ].map((v) => v || 'Todos'),
     [],
     [
       'Respostas',

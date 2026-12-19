@@ -4,7 +4,7 @@ import test from 'node:test';
 import { gzipSync } from 'node:zlib';
 import { randomBytes } from 'node:crypto';
 import handler, { aggregate } from '../api/lotacao.js';
-import { emptyFilters, summarize } from '../src/app/lotacao/model.ts';
+import { emptyFilters, participationGroups, summarize } from '../src/app/lotacao/model.ts';
 import { guessColumns, importRows, readCsv } from '../src/app/lotacao/ingest.ts';
 
 const catalog = {
@@ -24,6 +24,35 @@ test('Agrupa respostas sem expor identificadores', () => {
   assert.equal(data.rows.length, 5);
   assert.throws(() => aggregate([[...raw[0], 'nome']], catalog));
   assert.throws(() => aggregate([[1, 'Sim', 'Sim', 'Não', 42, -1]], catalog));
+});
+test('CFP separa Não, Talvez e a ausência de resposta, mesmo sem lotação', () => {
+  const base = {
+    ...catalog,
+    rows: [
+      [0, 'Não', 'Não', 'Não', -1, -1, 2],
+      [0, 'Estou na dúvida', 'Não', 'Não', 1, 2, 3],
+      [0, 'Não informado', 'Não', 'Não', 0, -1, 1],
+      [0, 'Sim', 'Não', 'Não', 0, -1, 6],
+      [0, 'Estou na dúvida', 'Sim', 'Não', 0, 1, 7],
+      [1, 'Não', 'Não', 'Não', 0, 2, 4],
+    ],
+  };
+  const filters = { ...emptyFilters, area: catalog.areas[0], judicial: 'Não', cfp: ['Não'] };
+  const groups = participationGroups(base, filters);
+  assert.equal(groups.total, 12);
+  assert.deepEqual(Object.fromEntries(groups.counts), {
+    Sim: 6,
+    'Estou na dúvida': 3,
+    Não: 2,
+    'Não informado': 1,
+  });
+  const no = summarize(base, filters, 'both');
+  assert.deepEqual([no.responses, no.withChoice, no.matched], [2, 0, 0]);
+  const maybe = summarize(base, { ...filters, cfp: ['Estou na dúvida'] }, 'both');
+  assert.deepEqual([maybe.responses, maybe.withChoice, maybe.matched], [3, 3, 3]);
+  const combined = summarize(base, { ...filters, cfp: ['Não', 'Estou na dúvida'] }, 'both');
+  assert.deepEqual([combined.responses, combined.matched, combined.count], [5, 3, 6]);
+  assert.equal(summarize(base, { ...filters, cfp: [] }, 'both').responses, 12);
 });
 test('Mantém ausências separadas e conta destinos repetidos uma vez', () => {
   const both = summarize(data, emptyFilters, 'both');

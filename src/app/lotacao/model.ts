@@ -30,8 +30,17 @@ export const colors: Record<string, string> = {
   Sul: '#b8a2ff',
   Norte: '#ff926f',
 };
-export const emptyFilters = { area: '', judicial: '', cfp: '', end: '', region: '', uf: '', type: '' };
+export const emptyFilters = {
+  area: '',
+  judicial: '',
+  cfp: [] as string[],
+  end: '',
+  region: '',
+  uf: '',
+  type: '',
+};
 export type Filters = typeof emptyFilters;
+export const cfpLabel = (value: string) => (value === 'Estou na dúvida' ? 'Talvez' : value);
 export const percent = (count: number, total: number) =>
   total ? ((100 * count) / total).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%' : '—';
 export const normalize = (s: string) =>
@@ -52,10 +61,22 @@ export function profileMatches(base: Base, filters: Filters, row: Base['rows'][n
   const [area, cfp, judicial, end] = row;
   return (
     (!filters.area || filters.area === base.areas[area]) &&
-    (!filters.cfp || filters.cfp === cfp) &&
+    (!filters.cfp.length || filters.cfp.includes(cfp)) &&
     (!filters.judicial || filters.judicial === judicial) &&
     (!filters.end || filters.end === end)
   );
+}
+export function participationGroups(base: Base, filters: Filters) {
+  const others = { ...filters, cfp: [] };
+  const counts = new Map(['Sim', 'Estou na dúvida', 'Não'].map((value) => [value, 0]));
+  let total = 0;
+  for (const row of base.rows) {
+    const value = row[1];
+    const n = profileMatches(base, others, row) ? row[6] : 0;
+    total += n;
+    counts.set(value, (counts.get(value) ?? 0) + n);
+  }
+  return { total, counts };
 }
 export function inDestination(u: Place, filters: Filters) {
   return (

@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { X } from 'lucide-react';
-import { label, percent } from './model';
+import { label, percent, profileMatches } from './model';
 import type { Base, Entry, Filters } from './model';
 
 export function Dialog({
@@ -55,16 +55,9 @@ export function UnitDetails({
 }) {
   const other = new Map<number, number>();
   let n = 0;
-  for (const [area, cfp, judicial, end, a, b, count] of base.rows) {
-    if (
-      a !== unit.id ||
-      b < 0 ||
-      (filters.area && filters.area !== base.areas[area]) ||
-      (filters.cfp && filters.cfp !== cfp) ||
-      (filters.judicial && filters.judicial !== judicial) ||
-      (filters.end && filters.end !== end)
-    )
-      continue;
+  for (const row of base.rows) {
+    const [, , , , a, b, count] = row;
+    if (a !== unit.id || b < 0 || !profileMatches(base, filters, row)) continue;
     n += count;
     other.set(b, (other.get(b) ?? 0) + count);
   }
