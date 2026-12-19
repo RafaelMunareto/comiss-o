@@ -24,7 +24,7 @@ export function guessColumns(header: string[]) {
 }
 
 // Google Forms can include quoted commas, line breaks and escaped quotes.
-export function readCsv(text: string) {
+export function readCsv(text: string, minColumns = 6) {
   const firstLine = text.split(/\r?\n/, 1)[0].replace(/"(?:[^"]|"")*"/g, '');
   const sep = [',', ';', '\t'].sort((a, b) => firstLine.split(b).length - firstLine.split(a).length)[0];
   const result: string[][] = [];
@@ -50,8 +50,8 @@ export function readCsv(text: string) {
   if (quoted) throw Error('O CSV contém um campo sem fechamento.');
   line.push(field.trim());
   if (line.some(Boolean)) result.push(line);
-  if (result.length < 2 || result[0].length < 6)
-    throw Error('Use o CSV ou TSV da aba de respostas, com os títulos das colunas.');
+  if (result.length < 2 || result[0].length < minColumns)
+    throw Error('Use um arquivo CSV ou TSV com cabeçalho e pelo menos uma linha de dados.');
   return result;
 }
 

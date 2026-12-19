@@ -1,0 +1,132 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { emptyFilters } from '../src/app/lotacao/model.ts';
+import {
+  simulate,
+  redistribute,
+  completePlan,
+  shared,
+  slotKey,
+  planMatrix,
+  importMatrix,
+  report,
+} from '../src/app/lotacao/coverage.ts';
+
+const catalog = {
+  units: ['Brasília/DF — INC', 'Belém/PA — SETEC', 'Macapá/AP — SETEC'],
+  areas: ['Área 1 - A', 'Área 2 - B'],
+  snapshot: 'hoje',
+};
+const row = (area, first, second, n = 1, judicial = 'Não') => [area, 'Sim', judicial, 'Não', first, second, n];
+const run = (rows, offers, second = true, filters = {}) =>
+  simulate({ ...catalog, rows }, { ...emptyFilters, ...filters }, offers, second);
+
+test('Redistribui uma primeira escolha quando a segunda libera lugar para quem não tem alternativa', () => {
+  const rows = [row(0, 0, 1), row(0, 0, -1)];
+  const offers = { '0/-1': 1, '1/-1': 1 };
+  const r = run(rows, offers);
+  assert.deepEqual([r.covered, r.first, r.second, r.unused], [2, 1, 1, 0]);
+  assert.equal(run(rows, offers, false).covered, 1);
+});
+test('Preserva primeiras opções em empate, não duplica alunos e identifica ausência de preferência', () => {
+  const rows = [row(0, 0, 1, 2), row(0, 1, 0), row(1, 1, 1), row(1, -1, -1, 5)];
+  const result = run(rows, { '0/-1': 2, '1/-1': 3 });
+  assert.deepEqual(
+    [result.responses, result.interested, result.first, result.second, result.unused],
+    [9, 4, 4, 0, 1],
+  );
+  assert.equal(result.destinations[1].interested, 4);
+  assert.equal(run([row(1, -1, -1)], {}).interested, 0);
+});
+test('Combina vagas gerais e reservadas sem transferir saldos de uma área para outra', () => {
+  const rows = [row(1, 0, -1, 3), row(0, 0, -1, 2)];
+  const r = run(rows, { '0/0': 5, '0/-1': 1 });
+  assert.deepEqual([r.available, r.covered, r.unassigned, r.unused, r.suggested], [6, 3, 2, 3, 2]);
+  assert.deepEqual(
+    r.areas.map((a) => a.covered),
+    [2, 1],
+  );
+  const filled = completePlan({ '0/0': 5, '0/-1': 1 }, r);
+  assert.equal(filled['0/1'], 2);
+  assert.equal(run(rows, filled).covered, 5);
+});
+test('O filtro de destinos não elimina alunos do denominador, o de perfil restringe a população', () => {
+  const rows = [row(0, 0, 1), row(0, 0, 0, 3), row(1, 0, 1), row(0, 1, 0, 5, 'Sim')];
+  const offers = { '0/-1': 4, '1/1': 1, '1/0': 2 };
+  const r = run(rows, offers, true, { area: catalog.areas[0], judicial: 'Não', uf: 'PA' });
+  assert.deepEqual(
+    [r.interested, r.outside, r.covered, r.second, r.unassigned, r.available, r.excludedSeats],
+    [4, 3, 1, 1, 3, 2, 5],
+  );
+  assert.equal(run(rows, offers, false, { area: catalog.areas[0], judicial: 'Não', uf: 'PA' }).covered, 0);
+  assert.ok(report(r, emptyFilters, true, catalog).length > 8);
+});
+test('Importação confere os nomes, preserva áreas e rejeita duplicidades, frações e vagas negativas', () => {
+  const plan = { '1/0': 7, '0/-1': 2, '0/1': 3 };
+  const csv = planMatrix(catalog, plan)
+    .map((r) => r.join(';'))
+    .join('\r\n');
+  assert.deepEqual(importMatrix('\ufeff' + csv, catalog), plan);
+  for (const value of ['-1', '0.3', 'erro'])
+    assert.throws(() => importMatrix(csv.replace(';7;', ';' + value + ';'), catalog));
+  assert.throws(() => importMatrix(csv + '\n' + csv.split('\n')[1], catalog));
+  assert.throws(() => importMatrix(csv.replace('Brasília', 'desconhecida'), catalog));
+});
+
+// Enumerate assignments for small synthetic cases independently of the flow solver.
+function exhaustive(rows, offers, second) {
+  let best = [0, 0];
+  function next(index, covered, first) {
+    if (index === rows.length) {
+      if (covered > best[0] || (covered === best[0] && first > best[1])) best = [covered, first];
+      return;
+    }
+    const [area, , , , a, b] = rows[index];
+    next(index + 1, covered, first);
+    for (const unit of new Set(second ? [a, b] : [a])) {
+      if (unit < 0) continue;
+      for (const key of [slotKey(unit, shared), slotKey(unit, area)]) {
+        if (!offers[key]) continue;
+        offers[key]--;
+        next(index + 1, covered + 1, first + Number(unit === a));
+        offers[key]++;
+      }
+    }
+  }
+  next(0, 0, 0);
+  return best;
+}
+test('Confere cobertura máxima, desempate e sugestão em 200 cenários pequenos', () => {
+  let seed = 3;
+  const random = (n) => {
+    seed = (seed * 16807) % 2147483647;
+    return seed % n;
+  };
+  for (let i = 0; i < 200; i++) {
+    const rows = Array.from({ length: 5 }, () => row(random(2), random(4) - 1, random(4) - 1));
+    const offers = {};
+    for (let j = 0; j < 5; j++) offers[slotKey(random(3), random(3) - 1)] = random(2) + 1;
+    const second = !!random(2);
+    const result = run(rows, offers, second);
+    assert.deepEqual([result.covered, result.first], exhaustive(rows, { ...offers }, second));
+    assert.equal(run(rows, completePlan(offers, result), second).covered, result.eligible);
+    const transfer = redistribute(offers, result);
+    const adjusted = run(rows, transfer.offers, second);
+    assert.equal(adjusted.covered, result.covered + transfer.moved);
+    assert.equal(adjusted.available, result.available);
+    assert.equal(result.covered + result.unused, result.available);
+    assert.equal(result.first + result.second, result.covered);
+  }
+});
+
+test('Remanejamento preserva o total e mantém as especialidades das vagas ociosas', () => {
+  const rows = [row(0, 1, 1, 3), row(1, 2, 2, 3)];
+  const offers = { '0/0': 4, '0/-1': 1, '2/1': 1 };
+  const result = run(rows, offers);
+  const next = redistribute(offers, result);
+  assert.equal(next.moved, 4);
+  assert.deepEqual(next.offers, { '0/0': 1, '1/0': 3, '2/-1': 1, '2/1': 1 });
+  const changed = run(rows, next.offers);
+  assert.equal(changed.available, result.available);
+  assert.equal(changed.covered, result.covered + next.moved);
+});

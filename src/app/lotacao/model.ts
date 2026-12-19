@@ -44,6 +44,23 @@ export function parsePlace(unit: string, id: number): Place {
   const region = Object.keys(regions).find((name) => regions[name].includes(uf))!;
   return { id, city: city.trim(), uf, type, region };
 }
+export function profileMatches(base: Base, filters: Filters, row: Base['rows'][number]) {
+  const [area, cfp, judicial, end] = row;
+  return (
+    (!filters.area || filters.area === base.areas[area]) &&
+    (!filters.cfp || filters.cfp === cfp) &&
+    (!filters.judicial || filters.judicial === judicial) &&
+    (!filters.end || filters.end === end)
+  );
+}
+export function inDestination(u: Place, filters: Filters) {
+  return (
+    (!filters.region || filters.region === u.region) &&
+    (!filters.uf || filters.uf === u.uf) &&
+    (!filters.type || filters.type === u.type)
+  );
+}
+
 export function summarize(base: Base, filters: Filters, mode: Choice) {
   const units = base.units.map((name, id) => ({
     ...parsePlace(name, id),
@@ -52,10 +69,7 @@ export function summarize(base: Base, filters: Filters, mode: Choice) {
     both: 0,
     count: 0,
   }));
-  const inScope = (u: Place) =>
-    (!filters.region || filters.region === u.region) &&
-    (!filters.uf || filters.uf === u.uf) &&
-    (!filters.type || filters.type === u.type);
+  const inScope = (u: Place) => inDestination(u, filters);
   const scoped = units.filter(inScope);
   const areas = base.areas.map((name) => ({ name, count: 0, responses: 0 }));
   const overlapping = new Map<string, number>();
@@ -66,15 +80,10 @@ export function summarize(base: Base, filters: Filters, mode: Choice) {
     matched = 0,
     repeated = 0,
     judicialCount = 0;
-  for (const [area, cfp, judicial, end, a, b, n] of base.rows) {
+  for (const row of base.rows) {
+    const [area, , judicial, , a, b, n] = row;
     total += n;
-    if (
-      (filters.area && filters.area !== base.areas[area]) ||
-      (filters.cfp && filters.cfp !== cfp) ||
-      (filters.judicial && filters.judicial !== judicial) ||
-      (filters.end && filters.end !== end)
-    )
-      continue;
+    if (!profileMatches(base, filters, row)) continue;
     responses += n;
     areas[area].responses += n;
     if (judicial === 'Sim') judicialCount += n;

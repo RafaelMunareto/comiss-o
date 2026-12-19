@@ -5,7 +5,7 @@ import { fields, guessColumns, importRows, readCsv } from './ingest';
 import { label, percent } from './model';
 import type { Base, Entry, Filters, Row } from './model';
 
-function Dialog({ onClose, title, children }: { onClose: () => void; title: string; children: ReactNode }) {
+export function Dialog({ onClose, title, children }: { onClose: () => void; title: string; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const dialog = ref.current!;

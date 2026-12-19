@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
+  Calculator,
+  LayoutDashboard,
   Building2,
   CopyCheck,
   ChartPie,
@@ -22,11 +24,19 @@ import { Breakdown, Destinations, Ranking } from './Charts';
 import { ImportDialog, UnitDetails } from './Dialogs';
 import paths from './states.json';
 import './lotacao.css';
+import Coverage from './CoveragePanel';
 
 const choices = { first: '1ª opção', second: '2ª opção', both: 'Ambas' };
 const binary = ['Sim', 'Não'];
 const tones = ['gold', 'mint', 'blue', 'lilac'];
 function Dashboard({ base, refresh }: { base: Base; refresh: () => Promise<void> }) {
+  const [simulation, setSimulation] = useState(() => window.location.hash === '#cobertura');
+  const [allowSecond, setAllowSecond] = useState(true);
+  useEffect(() => {
+    const sync = () => setSimulation(window.location.hash === '#cobertura');
+    window.addEventListener('hashchange', sync);
+    return () => window.removeEventListener('hashchange', sync);
+  }, []);
   const [filters, setFilters] = useState<Filters>(emptyFilters);
   const [mode, setMode] = useState<Choice>('first');
   const [detail, setDetail] = useState<Entry | null>(null);
@@ -39,6 +49,7 @@ function Dashboard({ base, refresh }: { base: Base; refresh: () => Promise<void>
     setMore(false);
     setFilters(emptyFilters);
     setMode('first');
+    setAllowSecond(true);
   };
   const active = Object.values(filters).filter(Boolean).length;
   const change = (key: keyof Filters, value: string) => {
@@ -101,7 +112,7 @@ function Dashboard({ base, refresh }: { base: Base; refresh: () => Promise<void>
       <div className="lt-title">
         <div>
           <span className="lt-kicker">Perito Criminal Federal</span>
-          <h1>Preferências de lotação</h1>
+          <h1>{simulation ? 'Simulação de cobertura' : 'Preferências de lotação'}</h1>
           <p>
             {base.source === 'archive' ? 'Cópia do formulário' : 'Base importada'} · {base.snapshot} (Brasília)
           </p>
@@ -118,15 +129,36 @@ function Dashboard({ base, refresh }: { base: Base; refresh: () => Promise<void>
             <FileUp />
             Atualizar base
           </button>
-          <div className="lt-segment" role="group" aria-label="Opção de lotação">
-            {(Object.keys(choices) as Choice[]).map((v) => (
-              <button key={v} aria-pressed={mode === v} onClick={() => setMode(v)}>
-                {choices[v]}
+          {simulation ? (
+            <div className="lt-segment" role="group" aria-label="Escolhas consideradas">
+              <button aria-pressed={!allowSecond} onClick={() => setAllowSecond(false)}>
+                Só 1ª opção
               </button>
-            ))}
-          </div>
+              <button aria-pressed={allowSecond} onClick={() => setAllowSecond(true)}>
+                1ª e 2ª opções
+              </button>
+            </div>
+          ) : (
+            <div className="lt-segment" role="group" aria-label="Opção de lotação">
+              {(Object.keys(choices) as Choice[]).map((v) => (
+                <button key={v} aria-pressed={mode === v} onClick={() => setMode(v)}>
+                  {choices[v]}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </div>
+      <nav aria-label="Visões de lotação" className="cv-navigation">
+        <a href="#preferencias" aria-current={!simulation ? 'page' : undefined}>
+          <LayoutDashboard size={16} />
+          Preferências
+        </a>
+        <a href="#cobertura" aria-current={simulation ? 'page' : undefined}>
+          <Calculator size={16} />
+          Simular cobertura
+        </a>
+      </nav>
       {saved && !base.fallback && <p role="status">Nova base publicada. Os indicadores já estão atualizados.</p>}
       {base.fallback && (
         <p role="alert">Não foi possível conferir a última atualização. Exibindo a cópia de {base.snapshot}.</p>
@@ -148,114 +180,131 @@ function Dashboard({ base, refresh }: { base: Base; refresh: () => Promise<void>
           {more ? 'Menos filtros' : 'Mais filtros'}
           {active > 0 && ' (' + active + ')'}
         </button>
-        <button className="lt-clear" onClick={reset} title="Limpar filtros" disabled={!active && mode === 'first'}>
+        <button
+          className="lt-clear"
+          onClick={reset}
+          title="Limpar filtros"
+          disabled={!active && (simulation ? allowSecond : mode === 'first')}
+        >
           <RotateCcw size={15} />
           <span>Limpar</span>
         </button>
       </section>
-      <section className="lt-metrics" aria-label="Resumo" aria-live="polite">
-        {groups.map(({ name, amount, icon: Icon, sub }, i) => (
-          <div className={'lt-card lt-metric ' + tones[i]} key={name}>
-            <div>
-              <h3>{name}</h3>
-              <b>{amount}</b>
-              <p>{!responses && i === 1 ? 'Nenhuma resposta' : sub}</p>
-            </div>
-            <span>
-              <Icon />
-            </span>
-          </div>
-        ))}
-      </section>
-      {matched > 0 ? (
+      <Coverage base={base} filters={filters} visible={simulation} allowSecond={allowSecond} />
+      {!simulation && (
         <>
-          <div className="lt-panels">
-            <MapBrazil
-              key={key}
-              stats={stats}
-              uf={filters.uf}
-              onState={(v) => change('uf', v)}
-              onUnit={setDetail}
-            />
-            <Ranking stats={stats} onUnit={setDetail} onState={(v) => change('uf', filters.uf === v ? '' : v)} />
-          </div>
-          <section className="lt-match lt-card">
-            <div>
-              <CopyCheck size={21} />
-              <strong>{percent(stats.coincident, stats.possiblePairs)}</strong>
-            </div>
-            <div>
-              <h3>Coincidência de escolhas</h3>
-              <p>
-                {stats.possiblePairs
-                  ? 'Ao sortear duas respostas com preferência neste recorte, essa é a chance de ambas indicarem ao menos uma unidade em comum.'
-                  : 'São necessárias pelo menos duas respostas com preferência para calcular a coincidência.'}
-              </p>
-            </div>
-            {stats.possiblePairs > 0 && (
-              <span>
-                {stats.coincident.toLocaleString('pt-BR')} de {stats.possiblePairs.toLocaleString('pt-BR')} pares
-              </span>
-            )}
+          <section className="lt-metrics" aria-label="Resumo" aria-live="polite">
+            {groups.map(({ name, amount, icon: Icon, sub }, i) => (
+              <div className={'lt-card lt-metric ' + tones[i]} key={name}>
+                <div>
+                  <h3>{name}</h3>
+                  <b>{amount}</b>
+                  <p>{!responses && i === 1 ? 'Nenhuma resposta' : sub}</p>
+                </div>
+                <span>
+                  <Icon />
+                </span>
+              </div>
+            ))}
           </section>
-          <Breakdown
-            key={'groups' + key}
-            stats={stats}
-            onUnit={setDetail}
-            selectArea={(v) => change('area', filters.area === v ? '' : v)}
-            selectRegion={(v) => change('region', filters.region === v ? '' : v)}
-          />
-          <Destinations key={'table' + key} stats={stats} mode={mode} onUnit={setDetail} />
+          {matched > 0 ? (
+            <>
+              <div className="lt-panels">
+                <MapBrazil
+                  key={key}
+                  stats={stats}
+                  uf={filters.uf}
+                  onState={(v) => change('uf', v)}
+                  onUnit={setDetail}
+                />
+                <Ranking
+                  stats={stats}
+                  onUnit={setDetail}
+                  onState={(v) => change('uf', filters.uf === v ? '' : v)}
+                />
+              </div>
+              <section className="lt-match lt-card">
+                <div>
+                  <CopyCheck size={21} />
+                  <strong>{percent(stats.coincident, stats.possiblePairs)}</strong>
+                </div>
+                <div>
+                  <h3>Coincidência de escolhas</h3>
+                  <p>
+                    {stats.possiblePairs
+                      ? 'Ao sortear duas respostas com preferência neste recorte, essa é a chance de ambas indicarem ao menos uma unidade em comum.'
+                      : 'São necessárias pelo menos duas respostas com preferência para calcular a coincidência.'}
+                  </p>
+                </div>
+                {stats.possiblePairs > 0 && (
+                  <span>
+                    {stats.coincident.toLocaleString('pt-BR')} de {stats.possiblePairs.toLocaleString('pt-BR')}{' '}
+                    pares
+                  </span>
+                )}
+              </section>
+              <Breakdown
+                key={'groups' + key}
+                stats={stats}
+                onUnit={setDetail}
+                selectArea={(v) => change('area', filters.area === v ? '' : v)}
+                selectRegion={(v) => change('region', filters.region === v ? '' : v)}
+              />
+              <Destinations key={'table' + key} stats={stats} mode={mode} onUnit={setDetail} />
+            </>
+          ) : (
+            <section className="lt-card lt-empty">
+              <MapPinned />
+              <h2>Sem indicações para esses filtros</h2>
+              <p>
+                {responses
+                  ? 'Há respostas no grupo, mas nenhuma lotação corresponde à seleção.'
+                  : 'Nenhuma resposta reúne as condições escolhidas.'}
+              </p>
+              <button className="lt-btn" onClick={reset}>
+                <RotateCcw />
+                Limpar filtros
+              </button>
+            </section>
+          )}
+          <details className="lt-method">
+            <summary>
+              <Info size={16} />
+              Como interpretar os números <ChevronDown size={16} />
+            </summary>
+            <p>
+              A base tem {stats.total} respostas. Área, sub judice, participação no CFP e final de fila definem o
+              grupo. Região, UF e unidade restringem os destinos.{' '}
+              {hasLocation && 'Os filtros de destino mantêm o total do grupo como referência.'}A coluna “Únicas”
+              conta uma resposta por unidade, mesmo se ela aparecer nas duas opções.
+            </p>
+            <p>
+              “Com preferência” conta respostas com pelo menos uma escolha no recorte atual. Em “Ambas”, duas
+              unidades diferentes geram duas indicações.
+              {stats.repeated > 0 && ' Há ' + stats.repeated + ' respostas com a mesma unidade nas duas opções.'}
+              Os percentuais de cada unidade são calculados dividindo as indicações da unidade pelo total de
+              indicações filtradas. O Top 3 soma as três unidades mais procuradas.
+            </p>
+            <p>
+              As combinações mostram as duas escolhas de cada resposta do recorte, mesmo se a outra unidade estiver
+              fora da região. A coincidência compara todos os pares possíveis de respostas distintas, sem
+              reposição. Cada par é contado uma única vez. Essas frequências descrevem as preferências informadas e
+              não estimam a chance de obter uma vaga.
+            </p>
+            <p>
+              Fonte dos dados ·{' '}
+              {base.source === 'archive'
+                ? 'Cópia do formulário deduplicada por inscrição'
+                : 'Importação da planilha'}{' '}
+              de {base.snapshot}. Limites estaduais do{' '}
+              <a href="https://servicodados.ibge.gov.br/api/docs/malhas?versao=3" target="_blank" rel="noreferrer">
+                IBGE
+              </a>
+              . Marcadores nas sedes municipais aproximadas.
+            </p>
+          </details>
         </>
-      ) : (
-        <section className="lt-card lt-empty">
-          <MapPinned />
-          <h2>Sem indicações para esses filtros</h2>
-          <p>
-            {responses
-              ? 'Há respostas no grupo, mas nenhuma lotação corresponde à seleção.'
-              : 'Nenhuma resposta reúne as condições escolhidas.'}
-          </p>
-          <button className="lt-btn" onClick={reset}>
-            <RotateCcw />
-            Limpar filtros
-          </button>
-        </section>
       )}
-      <details className="lt-method">
-        <summary>
-          <Info size={16} />
-          Como interpretar os números <ChevronDown size={16} />
-        </summary>
-        <p>
-          A base tem {stats.total} respostas. Área, sub judice, participação no CFP e final de fila definem o
-          grupo. Região, UF e unidade restringem os destinos.{' '}
-          {hasLocation && 'Os filtros de destino mantêm o total do grupo como referência.'}A coluna “Únicas” conta
-          uma resposta por unidade, mesmo se ela aparecer nas duas opções.
-        </p>
-        <p>
-          “Com preferência” conta respostas com pelo menos uma escolha no recorte atual. Em “Ambas”, duas unidades
-          diferentes geram duas indicações.
-          {stats.repeated > 0 && ' Há ' + stats.repeated + ' respostas com a mesma unidade nas duas opções.'}
-          Os percentuais de cada unidade são calculados dividindo as indicações da unidade pelo total de indicações
-          filtradas. O Top 3 soma as três unidades mais procuradas.
-        </p>
-        <p>
-          As combinações mostram as duas escolhas de cada resposta do recorte, mesmo se a outra unidade estiver
-          fora da região. A coincidência compara todos os pares possíveis de respostas distintas, sem reposição.
-          Cada par é contado uma única vez. Essas frequências descrevem as preferências informadas e não estimam a
-          chance de obter uma vaga.
-        </p>
-        <p>
-          Fonte dos dados ·{' '}
-          {base.source === 'archive' ? 'Cópia do formulário deduplicada por inscrição' : 'Importação da planilha'}{' '}
-          de {base.snapshot}. Limites estaduais do{' '}
-          <a href="https://servicodados.ibge.gov.br/api/docs/malhas?versao=3" target="_blank" rel="noreferrer">
-            IBGE
-          </a>
-          . Marcadores nas sedes municipais aproximadas.
-        </p>
-      </details>
       {detail && <UnitDetails base={base} filters={filters} unit={detail} onClose={() => setDetail(null)} />}
       {updating && (
         <ImportDialog
@@ -307,11 +356,18 @@ export default function Lotacao() {
   }
   useEffect(() => {
     const old = document.title;
-    document.title = 'Preferências de lotação · Comissão dos Aprovados da PF';
+    const updateTitle = () => {
+      document.title =
+        (window.location.hash === '#cobertura' ? 'Simulação de cobertura' : 'Preferências de lotação') +
+        ' · Comissão dos Aprovados da PF';
+    };
+    updateTitle();
+    window.addEventListener('hashchange', updateTitle);
     const request = new AbortController();
     void load(undefined, request.signal);
     return () => {
       request.abort();
+      window.removeEventListener('hashchange', updateTitle);
       document.title = old;
     };
   }, []);
