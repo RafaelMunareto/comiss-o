@@ -11,19 +11,17 @@ import { Footer } from '@/app/components/Footer';
 import { AdminApprovedPage } from '@/app/components/AdminApprovedPage';
 import { CandidateTable } from '@/app/components/CandidateTable';
 import { ClassSimulator } from '@/app/components/ClassSimulator';
-import { LotacaoDashboard } from '@/app/components/LotacaoDashboard';
 import { Skeleton } from '@/app/components/ui/skeleton';
 import type { Candidate } from '@/app/data/candidates';
 import { clearAuthSession, hasValidAuthSession, persistAuthSession } from '@/app/utils/auth';
 import { getDerivedStatus } from '@/app/utils/candidateStatus';
 
-type Page = 'home' | 'admin' | 'classificacao' | 'simulador' | 'lotacao';
+type Page = 'home' | 'admin' | 'classificacao' | 'simulador';
 
 const pageFromPath = (pathname: string): Page => {
   if (pathname === '/admin') return 'admin';
   if (pathname === '/classificacao') return 'classificacao';
   if (pathname === '/simulador') return 'simulador';
-  if (pathname === '/lotacao') return 'lotacao';
   return 'home';
 };
 
@@ -408,16 +406,6 @@ export default function App() {
             )}
           </div>
         </section>
-        <Footer />
-      </div>
-    );
-  }
-
-  if (page === 'lotacao') {
-    return (
-      <div className="min-h-screen bg-black">
-        <Header currentPage="lotacao" isAuthenticated={isAuthenticated} onLogout={handleLogout} />
-        <LotacaoDashboard />
         <Footer />
       </div>
     );

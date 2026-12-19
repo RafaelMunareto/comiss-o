@@ -1,7 +1,7 @@
 import { Menu, X } from 'lucide-react';
 import { useState } from 'react';
 
-type Page = 'home' | 'classificacao' | 'simulador' | 'admin' | 'lotacao';
+type Page = 'home' | 'classificacao' | 'simulador' | 'admin';
 
 interface HeaderProps {
   currentPage: Page;
@@ -101,9 +101,6 @@ export function Header({ currentPage, isAuthenticated = false, onLogout }: Heade
             <button onClick={() => handleNav('/simulador')} className={linkClasses('simulador')}>
               Simulador
             </button>
-            <button onClick={() => handleNav('/lotacao')} className={linkClasses('lotacao')}>
-              Lotação
-            </button>
             <button onClick={() => handleNav('/admin')} className={linkClasses('admin')}>
               Admin
             </button>
@@ -170,12 +167,6 @@ export function Header({ currentPage, isAuthenticated = false, onLogout }: Heade
               className="text-left py-2 hover:text-yellow-500 transition-colors font-bold uppercase text-sm"
             >
               Simulador
-            </button>
-            <button
-              onClick={() => handleNav('/lotacao')}
-              className="text-left py-2 hover:text-yellow-500 transition-colors font-bold uppercase text-sm"
-            >
-              Lotação
             </button>
             <button
               onClick={() => handleNav('/admin')}
