@@ -6,6 +6,14 @@ export const shared = -1;
 export const slotKey = (unit: number, area: number) => unit + '/' + area;
 export type Plan = Record<string, number>;
 export type Scenario = { offers: Plan; example: boolean };
+export function areaSeats(offers: Plan, area: number) {
+  return Object.entries(offers).reduce((sum, [key, n]) => sum + (key.endsWith('/' + area) ? n : 0), 0);
+}
+
+export function clearAreaSeats(offers: Plan, area: number): Plan {
+  return Object.fromEntries(Object.entries(offers).filter(([key]) => !key.endsWith('/' + area)));
+}
+
 export function setSeats(offers: Plan, unit: number, area: number, seats: number) {
   if (!Number.isInteger(seats) || seats < 0 || seats > 99999) throw Error('Quantidade inválida.');
   const updated = { ...offers };

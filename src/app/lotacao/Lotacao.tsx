@@ -51,17 +51,33 @@ function Dashboard({ base, refresh }: { base: Base; refresh: () => Promise<void>
   const [mode, setMode] = useState<Choice>('first');
   const [detail, setDetail] = useState<Entry | null>(null);
   const [more, setMore] = useState(false);
+  const [showFilters, setShowFilters] = useState(false);
+  const [simulationArea, setSimulationArea] = useState<string | null>(null);
+  const simFilters = useMemo(() => ({ ...filters, area: simulationArea ?? '' }), [filters, simulationArea]);
+  function selectArea(area: string | null) {
+    setSimulationArea(area);
+    setShowFilters(false);
+    window.scrollTo({ top: 0 });
+  }
   const [updating, setUpdating] = useState(false);
   const [saved, setSaved] = useState(false);
   const stats = useMemo(() => summarize(base, filters, mode), [base, filters, mode]);
   const { responses, matched, ranked, count, top3, withChoice, states } = stats;
   const reset = () => {
     setMore(false);
+    setShowFilters(false);
     setFilters(emptyFilters);
     setMode('first');
     setAllowSecond(true);
   };
   const active = Object.values(filters).filter(Boolean).length;
+  function clearFilters() {
+    if (!simulation) return reset();
+    setFilters({ ...emptyFilters, area: filters.area });
+    setAllowSecond(true);
+    setShowFilters(false);
+  }
+  const extraFilters = Object.entries(filters).filter(([key, v]) => key !== 'area' && v);
   const change = (key: keyof Filters, value: string) => {
     const next = { ...filters, [key]: value };
     if (key === 'region') next.uf = '';
@@ -132,7 +148,7 @@ function Dashboard({ base, refresh }: { base: Base; refresh: () => Promise<void>
             · {base.snapshot} (Brasília)
           </p>
         </div>
-        {!editing && (
+        {!editing && !simulation && (
           <div className="lt-row">
             <button
               className="lt-btn"
@@ -145,24 +161,13 @@ function Dashboard({ base, refresh }: { base: Base; refresh: () => Promise<void>
               <FileUp />
               Atualizar base
             </button>
-            {simulation ? (
-              <div className="lt-segment" role="group" aria-label="Escolhas consideradas">
-                <button aria-pressed={!allowSecond} onClick={() => setAllowSecond(false)}>
-                  Só 1ª opção
+            <div className="lt-segment" role="group" aria-label="Opção de lotação">
+              {(Object.keys(choices) as Choice[]).map((v) => (
+                <button key={v} aria-pressed={mode === v} onClick={() => setMode(v)}>
+                  {choices[v]}
                 </button>
-                <button aria-pressed={allowSecond} onClick={() => setAllowSecond(true)}>
-                  1ª e 2ª opções
-                </button>
-              </div>
-            ) : (
-              <div className="lt-segment" role="group" aria-label="Opção de lotação">
-                {(Object.keys(choices) as Choice[]).map((v) => (
-                  <button key={v} aria-pressed={mode === v} onClick={() => setMode(v)}>
-                    {choices[v]}
-                  </button>
-                ))}
-              </div>
-            )}
+              ))}
+            </div>
           </div>
         )}
       </div>
@@ -188,38 +193,100 @@ function Dashboard({ base, refresh }: { base: Base; refresh: () => Promise<void>
           Não foi possível conferir a última atualização. Exibindo a cópia de {base.snapshot}.
         </p>
       )}
+      {simulation && (simulationArea !== null || extraFilters.length > 0) && (
+        <section className="cv-options" aria-label="Configurar simulação">
+          {simulationArea !== null && (
+            <>
+              <div className="cv-current">
+                <b>{simulationArea || 'Resultado geral · Todas as áreas'}</b>
+                <button onClick={() => selectArea(null)}>Trocar área</button>
+                {simulationArea && <button onClick={() => selectArea('')}>Resultado geral</button>}
+              </div>
+              <label className="cv-second">
+                <input
+                  type="checkbox"
+                  checked={allowSecond}
+                  onChange={(e) => setAllowSecond(e.target.checked)}
+                />
+                Considerar também a 2ª opção
+              </label>
+            </>
+          )}
+          <button className="lt-btn" aria-expanded={showFilters} onClick={() => setShowFilters(!showFilters)}>
+            <SlidersHorizontal />
+            {showFilters ? 'Fechar filtros' : 'Mais filtros'}
+            {extraFilters.length > 0 && ' (' + extraFilters.length + ')'}
+          </button>
+          {!showFilters && extraFilters.length > 0 && (
+            <div className="cv-active">
+              {extraFilters.map(([key, v]) => (
+                <span key={key}>
+                  {
+                    (
+                      {
+                        judicial: 'Sub judice',
+                        cfp: 'CFP',
+                        end: 'Final de fila',
+                        region: 'Região',
+                        uf: 'UF',
+                        type: 'Unidade',
+                      } as Record<string, string>
+                    )[key]
+                  }{' '}
+                  · {v}
+                </span>
+              ))}
+              <button onClick={clearFilters}>Limpar filtros</button>
+            </div>
+          )}
+        </section>
+      )}
       {editing ? (
         <MyChoices base={base} refresh={refresh} />
       ) : (
-        <section className={'lt-filters' + (more ? ' expanded' : '')} aria-label="Filtros">
-          <div className="lt-filter-label">
-            <SlidersHorizontal size={17} />
-            <span>Filtros{active > 0 && ' (' + active + ')'}</span>
-          </div>
-          {select('area', 'Área pericial', 'Todas as áreas', base.areas)}
-          {select('judicial', 'Sub judice', 'Todos', binary)}
-          {select('cfp', 'Participação no CFP', 'Todas', ['Sim', 'Não', 'Estou na dúvida'])}
-          {select('end', 'Final de fila', 'Todos', binary)}
-          {select('region', 'Região', 'Todas', Object.keys(regions))}
-          {select('uf', 'UF', 'Todas', [...(regions[filters.region] || Object.keys(paths))].sort())}
-          {select('type', 'Unidade', 'Todas', ['SETEC', 'NUTEC', 'INC'])}
-          <button className="lt-more" aria-expanded={more} onClick={() => setMore(!more)}>
-            <SlidersHorizontal size={15} />
-            {more ? 'Menos filtros' : 'Mais filtros'}
-            {active > 0 && ' (' + active + ')'}
-          </button>
-          <button
-            className="lt-clear"
-            onClick={reset}
-            title="Limpar filtros"
-            disabled={!active && (simulation ? allowSecond : mode === 'first')}
+        (!simulation || showFilters) && (
+          <section
+            className={'lt-filters' + (simulation ? ' expanded cv-extra' : more ? ' expanded' : '')}
+            aria-label="Filtros"
           >
-            <RotateCcw size={15} />
-            <span>Limpar</span>
-          </button>
-        </section>
+            <div className="lt-filter-label">
+              <SlidersHorizontal size={17} />
+              <span>Filtros{active > 0 && ' (' + active + ')'}</span>
+            </div>
+            {!simulation && select('area', 'Área pericial', 'Todas as áreas', base.areas)}
+            {select('judicial', 'Sub judice', 'Todos', binary)}
+            {select('cfp', 'Participação no CFP', 'Todas', ['Sim', 'Não', 'Estou na dúvida'])}
+            {select('end', 'Final de fila', 'Todos', binary)}
+            {select('region', 'Região', 'Todas', Object.keys(regions))}
+            {select('uf', 'UF', 'Todas', [...(regions[filters.region] || Object.keys(paths))].sort())}
+            {select('type', 'Unidade', 'Todas', ['SETEC', 'NUTEC', 'INC'])}
+            {!simulation && (
+              <button className="lt-more" aria-expanded={more} onClick={() => setMore(!more)}>
+                <SlidersHorizontal size={15} />
+                {more ? 'Menos filtros' : 'Mais filtros'}
+                {active > 0 && ' (' + active + ')'}
+              </button>
+            )}
+            <button
+              className="lt-clear"
+              onClick={clearFilters}
+              title="Limpar filtros"
+              disabled={simulation ? !extraFilters.length && allowSecond : !active && mode === 'first'}
+            >
+              <RotateCcw size={15} />
+              <span>Limpar</span>
+            </button>
+          </section>
+        )
       )}
-      <Coverage base={base} filters={filters} visible={simulation} allowSecond={allowSecond} />
+      <Coverage
+        picking={simulationArea === null}
+        selectArea={selectArea}
+        base={base}
+        filters={simFilters}
+        visible={simulation}
+        allowSecond={allowSecond}
+      />
       {!simulation && !editing && (
         <>
           <section className="lt-metrics" aria-label="Resumo" aria-live="polite">

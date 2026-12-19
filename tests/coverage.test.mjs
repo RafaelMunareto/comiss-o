@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import { emptyFilters } from '../src/app/lotacao/model.ts';
 import {
   simulate,
+  areaSeats,
+  clearAreaSeats,
+  setSeats,
   redistribute,
   completePlan,
   shared,
@@ -50,6 +53,24 @@ test('Combina vagas gerais e reservadas sem transferir saldos de uma área para 
   assert.equal(filled['0/1'], 2);
   assert.equal(run(rows, filled).covered, 5);
 });
+test('Distribui por área, consolida as vagas e zera somente a especialidade selecionada', () => {
+  const rows = [row(0, 0, 1, 3), row(1, 0, -1, 2)];
+  let plan = setSeats({}, 0, 0, 2);
+  plan = setSeats(plan, 1, 0, 1);
+  plan = setSeats(plan, 0, 1, 2);
+  assert.equal(areaSeats(plan, 0), 3);
+  assert.equal(areaSeats(plan, 1), 2);
+  assert.equal(run(rows, plan).covered, 5);
+  const filtered = run(rows, plan, true, { area: catalog.areas[0] });
+  assert.deepEqual([filtered.covered, filtered.available, filtered.excludedSeats], [3, 3, 2]);
+  const cleared = clearAreaSeats(setSeats(plan, 0, shared, 1), 0);
+  assert.equal(areaSeats(cleared, 0), 0);
+  assert.equal(areaSeats(cleared, 1), 2);
+  assert.equal(areaSeats(cleared, shared), 1);
+  assert.equal(run(rows, cleared).covered, 3);
+  assert.equal(areaSeats(plan, 0), 3);
+});
+
 test('O filtro de destinos não elimina alunos do denominador, o de perfil restringe a população', () => {
   const rows = [row(0, 0, 1), row(0, 0, 0, 3), row(1, 0, 1), row(0, 1, 0, 5, 'Sim')];
   const offers = { '0/-1': 4, '1/1': 1, '1/0': 2 };
