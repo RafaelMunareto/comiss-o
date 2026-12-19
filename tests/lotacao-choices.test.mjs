@@ -169,6 +169,29 @@ test('Preenche quem estava sem opções e inclui uma resposta para quem não par
   assert.equal((await find(id)).data.first, saved.first);
 });
 
+test('Cadastro pelo site mantém área, perfil e só o último par mesmo fora da planilha reimportada', async (t) => {
+  const { find, save, get } = await setup(t);
+  const [registration, area] = roster[2];
+  const { version } = (await find(registration)).data;
+  const profile = ['Estou na dúvida', 'Sim', 'Não'];
+  assert.equal((await save(registration, version, 0, 2, profile.slice(0, 2))).code, 400);
+  const created = await save(registration, version, 0, 2, profile);
+  assert.equal(created.code, 200);
+  assert.equal(created.data.exists, true);
+  assert.equal((await save(registration, created.data.version, 1, -1)).code, 200);
+  assert.equal((await call('PUT', data)).code, 200);
+  const dashboard = await get();
+  assert.deepEqual(
+    dashboard.rows.filter((row) => row[1] === profile[0]),
+    [[area, ...profile, 1, -1, 1]],
+  );
+  assert.equal(
+    dashboard.rows.reduce((n, row) => n + row[6], 0),
+    rows.length + 1,
+  );
+  assert.ok(!JSON.stringify(dashboard).includes(registration));
+});
+
 const people = [
   { inscricao: '01234567', area: 1, nome: 'Maria Teste' },
   { inscricao: '12345678', area: 2, nome: 'João Exemplo' },

@@ -1,10 +1,18 @@
 .mc-layout { display:grid; grid-template-columns:minmax(0, 1.4fr) minmax(0, 1fr); gap:20px; max-width:990px; width:100%; margin:12px auto; align-items:start }
 .mc-layout .lt-card { padding:clamp(18px, 3vw, 30px) }
-.mc-form form,.mc-form .mc-profile,.mc-aside { display:grid; gap:18px; grid-template-columns:minmax(0, 1fr) }
+.mc-form,.mc-form :is(form,fieldset,.mc-profile,.mc-receipt),.mc-aside { display:grid; gap:18px; grid-template-columns:minmax(0, 1fr) }
+.mc-form fieldset { min-width:0 }
+.mc-form fieldset:disabled label { opacity:.65 }
+.mc-layout .mc-start { border-color:#665435; background:linear-gradient(120deg,#28261f,var(--card) 85%) }
+.mc-identity,.mc-identity dl { display:grid; gap:14px }
+.mc-identity dl { padding:14px; border:1px solid #2c3e50; border-radius:10px; background:var(--field); gap:10px }
+.mc-identity dt { font-size:12px; color:var(--muted); margin-bottom:2px }
+.mc-identity dd { font-weight:600; overflow-wrap:anywhere }
+.mc-identity p[role=status] { color:var(--mint) }
 .mc-layout p { line-height:1.6; font-size:14px }
 .mc-layout :is(h2,.mc-heading) + p { margin-top:-10px }
 .mc-form label { display:grid; gap:7px; color:#c9d6e4; font-size:13px; font-weight:550 }
-.mc-form :is(input[type=text],select) { height:44px; font-size:15px }
+.mc-form fieldset select { height:44px; font-size:15px }
 .mc-form h3,.mc-heading,.mc-form .mc-confirm { display:flex; align-items:center; gap:9px }
 .mc-form h3 { color:var(--mint); font-size:15px }
 .mc-heading { justify-content:space-between; flex-wrap:wrap }
@@ -15,7 +23,7 @@
 .mc-aside strong { color:var(--gold); font-size:13px }
 @media(max-width:760px) {
   .mc-layout { grid-template-columns:minmax(0,1fr); gap:14px; margin-top:0 }
-  .mc-form :is(input[type=text],select) { font-size:16px }
+  .mc-form fieldset select { font-size:16px }
   .lt-root .cv-navigation { display:grid; grid-template-columns:1fr 1fr 1fr; gap:4px; align-items:stretch }
   .lt-root .cv-navigation a { text-align:center; flex-direction:column; justify-content:flex-start; font-size:12px; gap:5px; padding-inline:1px }
 }

@@ -300,7 +300,10 @@
   .lt-root .lt-search input::placeholder { font-size:11px }
 }
 
-.lt-forms { margin-block:-6px }
+.lt-responses { display:flex; align-items:flex-start; justify-content:space-between; gap:8px 16px; margin-block:-6px; flex-wrap:wrap }
+.lt-responses > a { color:var(--gold); font-size:13px; font-weight:600; min-height:27px }
+.lt-responses > a:hover { text-decoration:underline }
+.lt-responses > a svg { flex-shrink:0 }
 .lt-forms summary { max-width:100%; color:#b1c0d3 }
 .lt-forms summary svg { flex-shrink:0; color:var(--mint) }
 .lt-forms[open] summary svg:last-child { transform:rotate(180deg) }

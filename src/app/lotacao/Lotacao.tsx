@@ -17,6 +17,7 @@ import {
   SlidersHorizontal,
   UsersRound,
   ListChecks,
+  ClipboardPenLine,
 } from 'lucide-react';
 import type { Base, Choice, Entry, Filters } from './model';
 import { emptyFilters, percent, regions, summarize } from './model';
@@ -29,6 +30,7 @@ import Coverage from './CoveragePanel';
 import MyChoices from './MyChoices';
 
 function currentTab() {
+  if (window.location.hash === '#preencher') return 'Preencher pelo site';
   if (window.location.hash === '#minhas-escolhas') return 'Minhas escolhas';
   if (window.location.hash === '#cobertura') return 'Simulação de cobertura';
   return 'Preferências de lotação';
@@ -40,7 +42,8 @@ const tones = ['gold', 'mint', 'blue', 'lilac'];
 function Dashboard({ base, refresh }: { base: Base; refresh: () => Promise<void> }) {
   const [tab, setTab] = useState(currentTab);
   const simulation = tab === 'Simulação de cobertura';
-  const editing = tab === 'Minhas escolhas';
+  const creating = tab === 'Preencher pelo site';
+  const editing = creating || tab === 'Minhas escolhas';
   const [allowSecond, setAllowSecond] = useState(true);
   useEffect(() => {
     const sync = () => setTab(currentTab());
@@ -237,7 +240,7 @@ function Dashboard({ base, refresh }: { base: Base; refresh: () => Promise<void>
         </section>
       )}
       {editing ? (
-        <MyChoices base={base} refresh={refresh} />
+        <MyChoices key={tab} base={base} refresh={refresh} creating={creating} />
       ) : (
         (!simulation || showFilters) && (
           <section
@@ -298,26 +301,36 @@ function Dashboard({ base, refresh }: { base: Base; refresh: () => Promise<void>
               </div>
             ))}
           </section>
-          {base.form && (
-            <details className="lt-method lt-forms">
-              <summary>
-                <Info size={15} />
-                Forms · {base.form.withChoices} envios com lotação de {base.form.chosen} alunos{' '}
-                <ChevronDown size={15} />
-              </summary>
-              <p>
-                Na planilha completa, {base.form.submissions} envios correspondem a {base.form.students}{' '}
-                alunos. {base.form.joined} preencheram a lotação em um reenvio e{' '}
-                {base.form.chosen - base.form.joined} já a informaram no primeiro envio.{' '}
-                {base.form.students - base.form.chosen} ficaram sem lotação no Forms e podem preencher em
-                “Minhas escolhas”.
-              </p>
-              <p>
-                Para cada inscrição, vale o último par de opções informado. O painel não soma escolhas de
-                envios diferentes. Uma unidade repetida nas duas opções conta só como primeira. As alterações
-                feitas em “Minhas escolhas” prevalecem sobre a planilha.
-              </p>
-            </details>
+          {(base.form || base.editable) && (
+            <div className="lt-responses">
+              {base.form && (
+                <details className="lt-method lt-forms">
+                  <summary>
+                    <Info size={15} />
+                    Forms · {base.form.withChoices} envios com lotação de {base.form.chosen} alunos{' '}
+                    <ChevronDown size={15} />
+                  </summary>
+                  <p>
+                    Na planilha completa, {base.form.submissions} envios correspondem a {base.form.students}{' '}
+                    alunos. {base.form.joined} preencheram a lotação em um reenvio e{' '}
+                    {base.form.chosen - base.form.joined} já a informaram no primeiro envio.{' '}
+                    {base.form.students - base.form.chosen} ficaram sem lotação no Forms e podem preencher em
+                    “Minhas escolhas”.
+                  </p>
+                  <p>
+                    Para cada inscrição, vale o último par de opções informado. O painel não soma escolhas de
+                    envios diferentes. Uma unidade repetida nas duas opções conta só como primeira. As
+                    alterações feitas em “Minhas escolhas” prevalecem sobre a planilha.
+                  </p>
+                </details>
+              )}
+              {base.editable && (
+                <a href="#preencher">
+                  <ClipboardPenLine size={16} />
+                  Não respondeu ao Forms? Preencha aqui
+                </a>
+              )}
+            </div>
           )}
           <div className="lt-segment lt-options" role="group" aria-label="Opção de lotação">
             {(Object.keys(choices) as Choice[]).map((v) => (

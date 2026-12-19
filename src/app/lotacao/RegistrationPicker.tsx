@@ -7,8 +7,23 @@ type Results = { matches: Match[]; more: boolean };
 type Props = {
   areas: string[];
   busy: boolean;
-  onChange: (registration: string) => void;
+  onChange: (registration: string, name?: string) => void;
 };
+
+export async function searchRegistrations(query: string, signal?: AbortSignal): Promise<Results> {
+  const response = await fetch('/api/lotacao', {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'search', query }),
+    signal,
+    cache: 'no-store',
+  });
+  if (response.status === 429 || response.status === 401) {
+    throw new Error((await response.json()).error);
+  }
+  if (!response.ok) throw new Error();
+  return response.json();
+}
 
 function directNumber(value: string) {
   const digits = value.replace(/[.\s-]/g, '');
@@ -35,29 +50,18 @@ export default function RegistrationPicker({ areas, busy, onChange }: Props) {
     const controller = new AbortController();
     const timer = window.setTimeout(async () => {
       try {
-        const response = await fetch('/api/lotacao', {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'search', query }),
-          signal: controller.signal,
-          cache: 'no-store',
-        });
-        if (!response.ok) {
-          if (response.status === 429 || response.status === 401) {
-            const data = await response.json();
-            if (!controller.signal.aborted) setError(data.error);
-            return;
-          }
-          throw Error();
-        }
-        const data: Results = await response.json();
+        const data = await searchRegistrations(query, controller.signal);
         if (!controller.signal.aborted) {
           setError('');
           setResults(data);
         }
-      } catch {
+      } catch (error) {
         if (!controller.signal.aborted)
-          setError('Busca indisponível. Você ainda pode digitar os oito dígitos da inscrição.');
+          setError(
+            error instanceof Error && error.name === 'Error' && error.message
+              ? error.message
+              : 'Busca indisponível. Você ainda pode digitar os oito dígitos da inscrição.',
+          );
       }
     }, 280);
     return () => {
@@ -82,7 +86,7 @@ export default function RegistrationPicker({ areas, busy, onChange }: Props) {
     setOpen(false);
     setHighlight(-1);
     setResults(null);
-    onChange(match.registration);
+    onChange(match.registration, match.name);
   }
 
   function navigate(e: KeyboardEvent<HTMLInputElement>) {
