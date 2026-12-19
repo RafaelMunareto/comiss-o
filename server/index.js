@@ -1,5 +1,6 @@
 import express from 'express';
 import lotacao from '../api/lotacao.js';
+import { lotacaoTxt } from './lotacaoTxt.js';
 import Database from 'better-sqlite3';
 import path from 'path';
 import fs from 'fs';
@@ -96,6 +97,7 @@ function initDb() {
 initDb();
 
 const app = express();
+app.post('/api/lotacao/simulacao', express.json({ limit: '256kb' }), lotacaoTxt(path.resolve(__dirname, '..')));
 app.all('/api/lotacao', express.json({ limit: '2mb' }), lotacao);
 app.use(express.json());
 // CORS básico para dev (libera front em 5173)

@@ -18,7 +18,7 @@ const signature = (value) =>
     .digest('base64url');
 const equal = (a, b) => timingSafeEqual(Buffer.from(signature(a)), Buffer.from(signature(b)));
 
-function sessionRemaining(req) {
+export function sessionRemaining(req) {
   const cookie = (req.headers.cookie ?? '').split(/;\s*/).find((v) => v.startsWith(cookieName + '='));
   if (!cookie) return 0;
   const [expires, id, mac] = cookie.slice(cookieName.length + 1).split('.');

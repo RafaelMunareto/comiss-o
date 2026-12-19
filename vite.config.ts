@@ -11,6 +11,9 @@ export default defineConfig({
     tailwindcss(),
   ],
   server: {
+    fs: {
+      deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/etc.txt', '**/.etc.txt.*.tmp'],
+    },
     proxy: {
       '/api': {
         target: 'http://localhost:3001',

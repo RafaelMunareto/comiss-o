@@ -29,6 +29,7 @@ import {
   slotKey,
 } from './coverage';
 import type { Plan, Scenario, Simulation } from './coverage';
+import { useSimulationTxt } from './useSimulationTxt';
 import './coverage.css';
 
 function saveCsv(name: string, rows: (string | number)[][]) {
@@ -427,8 +428,9 @@ export default function Coverage({ base, filters, allowSecond, visible }: Props)
     () => (visible ? plans.map((p) => simulate(base, filters, p.offers, allowSecond)) : []),
     [visible, plans, base, filters, allowSecond],
   );
-  if (!visible) return null;
   const result = results[index];
+  const txt = useSimulationTxt(base, filters, active, names[index], allowSecond, result);
+  if (!visible) return null;
   const transfer = redistribute(active.offers, result);
   const detail = result.destinations.find((u) => u.id === unit);
   function change(plan: Scenario, target = index, confirm = false) {
@@ -529,9 +531,9 @@ export default function Coverage({ base, filters, allowSecond, visible }: Props)
           </button>
         </div>
         <p>
-          Edite a oferta na tabela ou preencha o CSV de “Baixar vagas”. Os cenários ficam só nesta página. Baixe as
-          vagas para reutilizá-las depois.
+          Edite a oferta na tabela ou preencha o CSV de “Baixar vagas”. Guarde o CSV para reabrir o cenário depois.
         </p>
+        {txt}
         {message && <p role="alert">{message}</p>}
         {result.excludedSeats > 0 && (
           <p>{result.excludedSeats} vagas fora dos filtros foram preservadas e não entram nesta simulação.</p>

@@ -97,3 +97,6 @@
 }
 .cv-proposal summary { margin-top:5px; color:var(--mint); font-size:12px; width:fit-content }
 .cv-proposal details { max-height:180px; overflow:auto }
+.cv-txt { display:flex; align-items:center; gap:7px; margin-top:8px; color:var(--muted); font-size:12px; flex-wrap:wrap }
+.cv-txt svg { color:var(--mint) }
+.cv-txt button { color:var(--gold); font-weight:600; text-align:left }
