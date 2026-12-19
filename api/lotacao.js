@@ -13,6 +13,8 @@ import {
   importState,
   localDirectory,
   saveChoices,
+  searchDirectory,
+  searchTerms,
   validRegistration,
   visibleRows,
 } from './_utils/lotacaoChoices.js';
@@ -142,7 +144,12 @@ export default async function handler(req, res) {
     if (rateLimited(req, ok, req.method)) return fail(429, limitMessage);
     if (!ok) return fail(401, importing ? 'Chave de atualização incorreta.' : 'Senha incorreta.');
   }
-  if (student) {
+  const searching = student && req.body?.action === 'search';
+  const terms = searching ? searchTerms(req.body.query) : [];
+  if (searching) {
+    if (!terms.length) return fail(400, 'Digite pelo menos três letras ou números.');
+    if (rateLimited(req, false, 'directory', 90)) return fail(429, limitMessage);
+  } else if (student) {
     const { action, registration } = req.body ?? {};
     if (!['find', 'save'].includes(action)) return fail(400, 'Ação inválida.');
     if (rateLimited(req, false, 'student', 30)) return fail(429, limitMessage);
@@ -180,6 +187,7 @@ export default async function handler(req, res) {
         return res.status(200).json({ ok: true });
       }
       if (!state) return fail(503, 'A comissão ainda precisa importar as inscrições.');
+      if (searching) return res.status(200).json(await searchDirectory(state, terms));
       const found = findChoices(state, req.body.registration);
       if (!found)
         return fail(

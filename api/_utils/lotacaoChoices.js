@@ -159,3 +159,69 @@ export async function choiceStore() {
     },
   };
 }
+
+// Keep the public perito directory separate from the private answers.
+let directory;
+async function loadDirectory() {
+  let records;
+  if (localDirectory()) {
+    const response = await fetch(
+      'https://www.comissaoaprovadospf.com.br/api/candidates?cargo=perito_pf&pageSize=5000',
+      {
+        signal: AbortSignal.timeout(10000),
+      },
+    );
+    if (!response.ok) throw Error('directory');
+    const { data, total } = await response.json();
+    if (!data?.length || data.length !== Number(total)) throw Error('directory');
+    records = data;
+  } else {
+    const { neon } = await import('@neondatabase/serverless');
+    const sql = neon(process.env.NEON_DATABASE_URL || process.env.DATABASE_URL);
+    records = await sql.query('SELECT inscricao::text AS inscricao, nome FROM public.perito_pf');
+  }
+  return records
+    .filter((r) => validRegistration(String(r.inscricao)) && typeof r.nome === 'string' && r.nome.trim())
+    .map((r) => ({ registration: String(r.inscricao), name: r.nome.trim() }))
+    .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR') || a.registration.localeCompare(b.registration));
+}
+
+function normalizeSearch(value) {
+  return value
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+export function searchTerms(query) {
+  if (typeof query !== 'string' || query.length > 120) return [];
+  const text = normalizeSearch(query);
+  const compact = text.replaceAll(' ', '');
+  if (compact.length < 3) return [];
+  return /^\d+$/.test(compact) ? [compact] : text.split(' ');
+}
+
+export async function searchDirectory(state, terms) {
+  if (!directory || directory.expires <= Date.now()) {
+    const entries = await loadDirectory();
+    directory = { entries, expires: Date.now() + 5 * 60 * 1000 };
+  }
+  const matches = [];
+  const seen = new Set();
+  for (const { name, registration } of directory.entries) {
+    const key = normalizeSearch(name);
+    if (
+      seen.has(registration) ||
+      !terms.every((term) => (/^\d+$/.test(term) ? registration.includes(term) : key.includes(term)))
+    )
+      continue;
+    const area = state.areas[reference(registration)];
+    if (area === undefined) continue;
+    if (matches.length === 8) return { matches, more: true };
+    matches.push({ name, registration, area });
+    seen.add(registration);
+  }
+  return { matches, more: false };
+}

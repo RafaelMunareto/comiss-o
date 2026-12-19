@@ -1,6 +1,15 @@
 import { useState, type FormEvent } from 'react';
-import { ArrowDownUp, CheckCircle2, ClipboardList, IdCard, MapPin, PencilLine, Search } from 'lucide-react';
+import {
+  ArrowDownUp,
+  CheckCircle2,
+  ClipboardList,
+  IdCard,
+  MapPin,
+  PencilLine,
+  ArrowRight,
+} from 'lucide-react';
 import type { Base } from './model';
+import RegistrationPicker from './RegistrationPicker';
 import './myChoices.css';
 
 type Answer = { exists: boolean; area: number; first: number; second: number; version: string };
@@ -32,7 +41,7 @@ export default function MyChoices({ base, refresh }: { base: Base; refresh: () =
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (busy) return;
+    if (busy || !/^\d{8}$/.test(registration)) return;
     setBusy(true);
     setError('');
     try {
@@ -86,31 +95,20 @@ export default function MyChoices({ base, refresh }: { base: Base; refresh: () =
               Consultar inscrição
             </h2>
             <p>
-              Use o número de inscrição do concurso para conferir suas preferências ou preencher pela primeira
-              vez.
+              Procure seu nome na lista de peritos ou informe a inscrição completa para abrir suas escolhas.
             </p>
-            <label>
-              Número de inscrição
-              <input
-                type="text"
-                inputMode="numeric"
-                autoComplete="off"
-                required
-                pattern="[0-9]{8}"
-                placeholder="8 dígitos"
-                value={registration}
-                disabled={busy}
-                onChange={(e) => {
-                  const digits = e.target.value.replace(/\D/g, '');
-                  setRegistration(digits);
-                  setError(digits.length > 8 ? 'A inscrição deve ter oito dígitos.' : '');
-                }}
-              />
-            </label>
+            <RegistrationPicker
+              areas={base.areas}
+              busy={busy}
+              onChange={(value) => {
+                setRegistration(value);
+                setError('');
+              }}
+            />
             {error && <p role="alert">{error}</p>}
             <button className="lt-btn primary" disabled={busy || registration.length !== 8}>
-              <Search />
-              {busy ? 'Buscando…' : 'Buscar inscrição'}
+              <ArrowRight />
+              {busy ? 'Consultando…' : 'Abrir minhas escolhas'}
             </button>
           </form>
         ) : (

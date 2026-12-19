@@ -246,3 +246,36 @@ test('Relatório separa envios de alunos e não acumula as escolhas editadas no 
   assert.ok(updated.rows.some((r) => r.join() === [0, 'Sim', 'Sim', 'Não', 2, -1, 1].join()));
   assert.equal((await call('PUT', { ...upload, form: { ...upload.form, joined: 3 } })).code, 400);
 });
+
+test('Seletor exige sessão, pesquisa nomes sem acento e retorna só nome, inscrição e área', async (t) => {
+  const { cookie } = await setup(t);
+  const search = (query) => call('PATCH', { action: 'search', query }, cookie);
+  let calls = 0;
+  t.mock.method(globalThis, 'fetch', async () => {
+    calls++;
+    const candidates = [
+      ...people,
+      { ...people[0], subjudice: 'privado' },
+      { nome: 'Maria Inativa', inscricao: '99999999', area: 1 },
+    ];
+    return { ok: true, json: async () => ({ total: candidates.length, data: candidates }) };
+  });
+  assert.equal((await call('PATCH', { action: 'search', query: 'Maria' })).code, 401);
+  for (const term of ['', 'ma', '--  ', 'a'.repeat(121), 42, null])
+    assert.equal((await search(term)).code, 400);
+  assert.equal(calls, 0);
+  const result = await search('  JOAO   exe ');
+  assert.equal(result.code, 200);
+  assert.deepEqual(result.data, {
+    more: false,
+    matches: [{ name: 'João Exemplo', registration: '12345678', area: 1 }],
+  });
+  assert.equal((await search('Maria')).data.matches.length, 1);
+  assert.deepEqual((await search('01.234-567')).data.matches, [
+    { name: 'Maria Teste', registration: '01234567', area: 0 },
+  ]);
+  assert.equal((await search('678')).data.matches.length, 2);
+  assert.equal((await search('pessoa')).data.matches[0].registration, roster[2][0]);
+  assert.deepEqual((await search('desconhecido')).data, { matches: [], more: false });
+  assert.equal(calls, 1);
+});
