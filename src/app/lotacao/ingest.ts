@@ -8,7 +8,7 @@ export const fields = [
   'Final de fila',
   '1ª opção',
   '2ª opção',
-  'Inscrição (opcional)',
+  'Inscrição',
 ];
 export function guessColumns(header: string[]) {
   const names = header.map(normalize);
@@ -55,9 +55,9 @@ export function readCsv(text: string, minColumns = 6) {
   return result;
 }
 
-export function importRows(data: string[][], columns: number[], base: Pick<Base, 'areas' | 'units'>) {
+export function prepareImport(data: string[][], columns: number[], base: Pick<Base, 'areas' | 'units'>) {
   const selected = columns.filter((i) => i >= 0);
-  if (columns.slice(0, 6).some((i) => i < 0) || new Set(selected).size !== selected.length)
+  if (selected.length !== fields.length || new Set(selected).size !== selected.length)
     throw Error('Associe cada pergunta a uma coluna diferente.');
   const places = base.units.map(parsePlace);
   function place(value: string) {
@@ -102,6 +102,7 @@ export function importRows(data: string[][], columns: number[], base: Pick<Base,
     latest.set(id ? 'id-' + id : 'row-' + i, i);
   }
   const rows: Row[] = [];
+  const registrations: string[] = [];
   for (const i of latest.values()) {
     const [area, cfp, judicial, end, first, second] = columns.map((col) => normalize(data[i][col] ?? ''));
     const number = area.match(/^(?:area\s*|pcf[\s-]*)?0*(\d+)\b/)?.[1];
@@ -111,9 +112,29 @@ export function importRows(data: string[][], columns: number[], base: Pick<Base,
     try {
       if (idx < 0) throw Error('área desconhecida');
       rows.push([idx, option(cfp, true), option(judicial), option(end), place(first), place(second)]);
+      const id = data[i][columns[6]]?.trim();
+      // Keep malformed answers in the totals without sending free text as an identifier.
+      registrations.push(/^\d{8}$/.test(id) ? id : '');
     } catch (error) {
       throw Error('Resposta ' + i + ' — ' + (error as Error).message + '. Confira as colunas.');
     }
   }
-  return rows;
+  return { rows, registrations };
+}
+
+export function importRows(...args: Parameters<typeof prepareImport>) {
+  return prepareImport(...args).rows;
+}
+
+// Only send the enrollment number and area index from the site's perito list.
+export function prepareRoster(
+  candidates: { inscricao: string | number; area: string | number }[],
+  areas: string[],
+) {
+  const indices = new Map(areas.map((label, index) => [label.match(/\d+/)?.[0], index]));
+  return candidates.map(({ inscricao, area }) => {
+    const index = indices.get(String(area).match(/\d+/)?.[0]);
+    if (index === undefined || !/^\d{8}$/.test(String(inscricao))) throw Error('Confira a lista de peritos.');
+    return [String(inscricao), index] as const;
+  });
 }

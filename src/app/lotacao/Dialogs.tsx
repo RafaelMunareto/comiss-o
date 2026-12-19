@@ -1,11 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { ArrowUpRight, FileUp, X } from 'lucide-react';
-import { fields, guessColumns, importRows, readCsv } from './ingest';
+import { fields, guessColumns, prepareImport, prepareRoster, readCsv } from './ingest';
 import { label, percent } from './model';
 import type { Base, Entry, Filters, Row } from './model';
 
-export function Dialog({ onClose, title, children }: { onClose: () => void; title: string; children: ReactNode }) {
+export function Dialog({
+  onClose,
+  title,
+  children,
+}: {
+  onClose: () => void;
+  title: string;
+  children: ReactNode;
+}) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const dialog = ref.current!;
@@ -78,7 +86,9 @@ export function UnitDetails({
       <h3>O que indicaram como 2ª opção?</h3>
       <p>
         {n
-          ? 'Entre as ' + n + ' respostas com esta 1ª opção e uma 2ª preenchida, considerando todos os destinos.'
+          ? 'Entre as ' +
+            n +
+            ' respostas com esta 1ª opção e uma 2ª preenchida, considerando todos os destinos.'
           : 'Nenhuma resposta com essa primeira opção e uma segunda escolha.'}
       </p>
       {[...other]
@@ -114,10 +124,12 @@ export function ImportDialog({
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   let rows: Row[] = [];
+  let registrations: string[] = [];
   let warning = '';
   if (csv.length) {
     try {
-      rows = importRows(csv, columns, base);
+      ({ rows, registrations } = prepareImport(csv, columns, base));
+      if (!registrations.some(Boolean)) warning = 'Confira a coluna de inscrição. Esperamos oito dígitos.';
     } catch (e) {
       warning = (e as Error).message;
     }
@@ -139,8 +151,8 @@ export function ImportDialog({
   return (
     <Dialog title="Atualizar respostas" onClose={() => !saving && onClose()}>
       <p>
-        Com sua conta Google, baixe a aba completa. Selecione o arquivo e confira as colunas. Somente as categorias
-        e as escolhas de lotação são enviadas.
+        Baixe a aba completa e confira as colunas. O painel usa a inscrição para vincular as respostas e
+        preserva as escolhas salvas aqui. Os nomes ficam fora da importação.
       </p>
       {base.exportUrl && (
         <a className="lt-link" href={base.exportUrl} target="_blank" rel="noreferrer">
@@ -160,10 +172,15 @@ export function ImportDialog({
             setSaving(true);
             setError('');
             try {
+              const list = await fetch('/api/candidates?cargo=perito_pf&pageSize=5000');
+              if (!list.ok) throw Error();
+              const { data, total } = await list.json();
+              if (!data?.length || data.length !== Number(total)) throw Error();
+              const roster = prepareRoster(data, base.areas);
               const result = await fetch('/api/lotacao', {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ rows, password }),
+                body: JSON.stringify({ rows, registrations, roster, password }),
               });
               if (!result.ok) {
                 setError((await result.json()).error || 'Falha na atualização.');
@@ -172,7 +189,7 @@ export function ImportDialog({
               await refresh();
               onClose();
             } catch {
-              setError('Confira sua conexão e tente novamente.');
+              setError('Não foi possível conferir a lista de peritos ou importar a base. Tente novamente.');
             } finally {
               setSaving(false);
             }
@@ -189,7 +206,7 @@ export function ImportDialog({
                     setError('');
                   }}
                 >
-                  <option value={-1}>{i === 6 ? 'Não deduplicar' : 'Selecione uma coluna'}</option>
+                  <option value={-1}>Selecione uma coluna</option>
                   {csv[0].map((h, j) => (
                     <option key={j} value={j}>
                       {h || 'Coluna ' + (j + 1)}
@@ -204,9 +221,16 @@ export function ImportDialog({
           ) : (
             <>
               <p className="lt-note">
-                {rows.length} respostas · {withChoice} com lotação · {csv.length - 1 - rows.length} duplicadas.
+                {rows.length} respostas · {withChoice} com lotação · {csv.length - 1 - rows.length}{' '}
+                duplicadas.
                 {columns[6] >= 0 && ' Vale a última linha de cada inscrição.'}
               </p>
+              {registrations.includes('') && (
+                <p className="lt-note">
+                  {registrations.filter((v) => !v).length} sem inscrição de oito dígitos. Essas respostas
+                  entram apenas nos totais.
+                </p>
+              )}
               <label className="lt-key">
                 Chave de atualização
                 <input name="key" type="password" autoComplete="off" required />

@@ -1,0 +1,23 @@
+.mc-layout { display:grid; grid-template-columns:minmax(0, 1.4fr) minmax(0, 1fr); gap:20px; max-width:990px; width:100%; margin:12px auto; align-items:start }
+.mc-layout .lt-card { padding:clamp(18px, 3vw, 30px) }
+.mc-form form,.mc-form .mc-profile,.mc-aside { display:grid; gap:18px; grid-template-columns:minmax(0, 1fr) }
+.mc-layout p { line-height:1.6; font-size:14px }
+.mc-layout :is(h2,.mc-heading) + p { margin-top:-10px }
+.mc-form label { display:grid; gap:7px; color:#c9d6e4; font-size:13px; font-weight:550 }
+.mc-form :is(input[type=text],select) { height:44px; font-size:15px }
+.mc-form input[type=text] { letter-spacing:.09em }
+.mc-form input::placeholder { letter-spacing:normal }
+.mc-form h3,.mc-heading,.mc-form .mc-confirm { display:flex; align-items:center; gap:9px }
+.mc-form h3 { color:var(--mint); font-size:15px }
+.mc-heading { justify-content:space-between; flex-wrap:wrap }
+.mc-heading :is(button:not(.lt-btn),a) { color:var(--gold); font-size:13px; font-weight:600 }
+.mc-form input[type=checkbox] { width:17px; height:17px; accent-color:var(--gold) }
+.mc-form ol { padding-left:20px; line-height:1.9; list-style:decimal }
+.mc-form .mc-profile { border-block:1px solid var(--line); padding-block:17px; gap:12px }
+.mc-aside strong { color:var(--gold); font-size:13px }
+@media(max-width:760px) {
+  .mc-layout { grid-template-columns:minmax(0,1fr); gap:14px; margin-top:0 }
+  .mc-form :is(input[type=text],select) { font-size:16px }
+  .lt-root .cv-navigation { display:grid; grid-template-columns:1fr 1fr 1fr; gap:4px; align-items:stretch }
+  .lt-root .cv-navigation a { text-align:center; flex-direction:column; justify-content:flex-start; font-size:12px; gap:5px; padding-inline:1px }
+}

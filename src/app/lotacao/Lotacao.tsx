@@ -16,6 +16,7 @@ import {
   RotateCcw,
   SlidersHorizontal,
   UsersRound,
+  ListChecks,
 } from 'lucide-react';
 import type { Base, Choice, Entry, Filters } from './model';
 import { emptyFilters, percent, regions, summarize } from './model';
@@ -25,15 +26,24 @@ import { ImportDialog, UnitDetails } from './Dialogs';
 import paths from './states.json';
 import './lotacao.css';
 import Coverage from './CoveragePanel';
+import MyChoices from './MyChoices';
+
+function currentTab() {
+  if (window.location.hash === '#minhas-escolhas') return 'Minhas escolhas';
+  if (window.location.hash === '#cobertura') return 'Simulação de cobertura';
+  return 'Preferências de lotação';
+}
 
 const choices = { first: '1ª opção', second: '2ª opção', both: 'Ambas' };
 const binary = ['Sim', 'Não'];
 const tones = ['gold', 'mint', 'blue', 'lilac'];
 function Dashboard({ base, refresh }: { base: Base; refresh: () => Promise<void> }) {
-  const [simulation, setSimulation] = useState(() => window.location.hash === '#cobertura');
+  const [tab, setTab] = useState(currentTab);
+  const simulation = tab === 'Simulação de cobertura';
+  const editing = tab === 'Minhas escolhas';
   const [allowSecond, setAllowSecond] = useState(true);
   useEffect(() => {
-    const sync = () => setSimulation(window.location.hash === '#cobertura');
+    const sync = () => setTab(currentTab());
     window.addEventListener('hashchange', sync);
     return () => window.removeEventListener('hashchange', sync);
   }, []);
@@ -112,45 +122,52 @@ function Dashboard({ base, refresh }: { base: Base; refresh: () => Promise<void>
       <div className="lt-title">
         <div>
           <span className="lt-kicker">Perito Criminal Federal</span>
-          <h1>{simulation ? 'Simulação de cobertura' : 'Preferências de lotação'}</h1>
+          <h1>{tab}</h1>
           <p>
-            {base.source === 'archive' ? 'Cópia do formulário' : 'Base importada'} · {base.snapshot} (Brasília)
+            {base.hasEdits
+              ? 'Painel atualizado'
+              : base.source === 'archive'
+                ? 'Cópia do formulário'
+                : 'Base importada'}{' '}
+            · {base.snapshot} (Brasília)
           </p>
         </div>
-        <div className="lt-row">
-          <button
-            className="lt-btn"
-            aria-label="Atualizar base"
-            onClick={() => {
-              setSaved(false);
-              setUpdating(true);
-            }}
-          >
-            <FileUp />
-            Atualizar base
-          </button>
-          {simulation ? (
-            <div className="lt-segment" role="group" aria-label="Escolhas consideradas">
-              <button aria-pressed={!allowSecond} onClick={() => setAllowSecond(false)}>
-                Só 1ª opção
-              </button>
-              <button aria-pressed={allowSecond} onClick={() => setAllowSecond(true)}>
-                1ª e 2ª opções
-              </button>
-            </div>
-          ) : (
-            <div className="lt-segment" role="group" aria-label="Opção de lotação">
-              {(Object.keys(choices) as Choice[]).map((v) => (
-                <button key={v} aria-pressed={mode === v} onClick={() => setMode(v)}>
-                  {choices[v]}
+        {!editing && (
+          <div className="lt-row">
+            <button
+              className="lt-btn"
+              aria-label="Atualizar base"
+              onClick={() => {
+                setSaved(false);
+                setUpdating(true);
+              }}
+            >
+              <FileUp />
+              Atualizar base
+            </button>
+            {simulation ? (
+              <div className="lt-segment" role="group" aria-label="Escolhas consideradas">
+                <button aria-pressed={!allowSecond} onClick={() => setAllowSecond(false)}>
+                  Só 1ª opção
                 </button>
-              ))}
-            </div>
-          )}
-        </div>
+                <button aria-pressed={allowSecond} onClick={() => setAllowSecond(true)}>
+                  1ª e 2ª opções
+                </button>
+              </div>
+            ) : (
+              <div className="lt-segment" role="group" aria-label="Opção de lotação">
+                {(Object.keys(choices) as Choice[]).map((v) => (
+                  <button key={v} aria-pressed={mode === v} onClick={() => setMode(v)}>
+                    {choices[v]}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
       </div>
       <nav aria-label="Visões de lotação" className="cv-navigation">
-        <a href="#preferencias" aria-current={!simulation ? 'page' : undefined}>
+        <a href="#preferencias" aria-current={!simulation && !editing ? 'page' : undefined}>
           <LayoutDashboard size={16} />
           Preferências
         </a>
@@ -158,40 +175,52 @@ function Dashboard({ base, refresh }: { base: Base; refresh: () => Promise<void>
           <Calculator size={16} />
           Simular cobertura
         </a>
+        <a href="#minhas-escolhas" aria-current={editing ? 'page' : undefined}>
+          <ListChecks size={16} />
+          Minhas escolhas
+        </a>
       </nav>
-      {saved && !base.fallback && <p role="status">Nova base publicada. Os indicadores já estão atualizados.</p>}
-      {base.fallback && (
-        <p role="alert">Não foi possível conferir a última atualização. Exibindo a cópia de {base.snapshot}.</p>
+      {saved && !base.fallback && (
+        <p role="status">Nova base publicada. Os indicadores já estão atualizados.</p>
       )}
-      <section className={'lt-filters' + (more ? ' expanded' : '')} aria-label="Filtros">
-        <div className="lt-filter-label">
-          <SlidersHorizontal size={17} />
-          <span>Filtros{active > 0 && ' (' + active + ')'}</span>
-        </div>
-        {select('area', 'Área pericial', 'Todas as áreas', base.areas)}
-        {select('judicial', 'Sub judice', 'Todos', binary)}
-        {select('cfp', 'Participação no CFP', 'Todas', ['Sim', 'Não', 'Estou na dúvida'])}
-        {select('end', 'Final de fila', 'Todos', binary)}
-        {select('region', 'Região', 'Todas', Object.keys(regions))}
-        {select('uf', 'UF', 'Todas', [...(regions[filters.region] || Object.keys(paths))].sort())}
-        {select('type', 'Unidade', 'Todas', ['SETEC', 'NUTEC', 'INC'])}
-        <button className="lt-more" aria-expanded={more} onClick={() => setMore(!more)}>
-          <SlidersHorizontal size={15} />
-          {more ? 'Menos filtros' : 'Mais filtros'}
-          {active > 0 && ' (' + active + ')'}
-        </button>
-        <button
-          className="lt-clear"
-          onClick={reset}
-          title="Limpar filtros"
-          disabled={!active && (simulation ? allowSecond : mode === 'first')}
-        >
-          <RotateCcw size={15} />
-          <span>Limpar</span>
-        </button>
-      </section>
+      {base.fallback && (
+        <p role="alert">
+          Não foi possível conferir a última atualização. Exibindo a cópia de {base.snapshot}.
+        </p>
+      )}
+      {editing ? (
+        <MyChoices base={base} refresh={refresh} />
+      ) : (
+        <section className={'lt-filters' + (more ? ' expanded' : '')} aria-label="Filtros">
+          <div className="lt-filter-label">
+            <SlidersHorizontal size={17} />
+            <span>Filtros{active > 0 && ' (' + active + ')'}</span>
+          </div>
+          {select('area', 'Área pericial', 'Todas as áreas', base.areas)}
+          {select('judicial', 'Sub judice', 'Todos', binary)}
+          {select('cfp', 'Participação no CFP', 'Todas', ['Sim', 'Não', 'Estou na dúvida'])}
+          {select('end', 'Final de fila', 'Todos', binary)}
+          {select('region', 'Região', 'Todas', Object.keys(regions))}
+          {select('uf', 'UF', 'Todas', [...(regions[filters.region] || Object.keys(paths))].sort())}
+          {select('type', 'Unidade', 'Todas', ['SETEC', 'NUTEC', 'INC'])}
+          <button className="lt-more" aria-expanded={more} onClick={() => setMore(!more)}>
+            <SlidersHorizontal size={15} />
+            {more ? 'Menos filtros' : 'Mais filtros'}
+            {active > 0 && ' (' + active + ')'}
+          </button>
+          <button
+            className="lt-clear"
+            onClick={reset}
+            title="Limpar filtros"
+            disabled={!active && (simulation ? allowSecond : mode === 'first')}
+          >
+            <RotateCcw size={15} />
+            <span>Limpar</span>
+          </button>
+        </section>
+      )}
       <Coverage base={base} filters={filters} visible={simulation} allowSecond={allowSecond} />
-      {!simulation && (
+      {!simulation && !editing && (
         <>
           <section className="lt-metrics" aria-label="Resumo" aria-live="polite">
             {groups.map(({ name, amount, icon: Icon, sub }, i) => (
@@ -238,8 +267,8 @@ function Dashboard({ base, refresh }: { base: Base; refresh: () => Promise<void>
                 </div>
                 {stats.possiblePairs > 0 && (
                   <span>
-                    {stats.coincident.toLocaleString('pt-BR')} de {stats.possiblePairs.toLocaleString('pt-BR')}{' '}
-                    pares
+                    {stats.coincident.toLocaleString('pt-BR')} de{' '}
+                    {stats.possiblePairs.toLocaleString('pt-BR')} pares
                   </span>
                 )}
               </section>
@@ -273,31 +302,38 @@ function Dashboard({ base, refresh }: { base: Base; refresh: () => Promise<void>
               Como interpretar os números <ChevronDown size={16} />
             </summary>
             <p>
-              A base tem {stats.total} respostas. Área, sub judice, participação no CFP e final de fila definem o
-              grupo. Região, UF e unidade restringem os destinos.{' '}
-              {hasLocation && 'Os filtros de destino mantêm o total do grupo como referência.'}A coluna “Únicas”
-              conta uma resposta por unidade, mesmo se ela aparecer nas duas opções.
+              A base tem {stats.total} respostas. Área, sub judice, participação no CFP e final de fila
+              definem o grupo. Região, UF e unidade restringem os destinos.{' '}
+              {hasLocation && 'Os filtros de destino mantêm o total do grupo como referência.'}A coluna
+              “Únicas” conta uma resposta por unidade, mesmo se ela aparecer nas duas opções.
             </p>
             <p>
               “Com preferência” conta respostas com pelo menos uma escolha no recorte atual. Em “Ambas”, duas
               unidades diferentes geram duas indicações.
-              {stats.repeated > 0 && ' Há ' + stats.repeated + ' respostas com a mesma unidade nas duas opções.'}
+              {stats.repeated > 0 &&
+                ' Há ' + stats.repeated + ' respostas com a mesma unidade nas duas opções.'}
               Os percentuais de cada unidade são calculados dividindo as indicações da unidade pelo total de
               indicações filtradas. O Top 3 soma as três unidades mais procuradas.
             </p>
             <p>
-              As combinações mostram as duas escolhas de cada resposta do recorte, mesmo se a outra unidade estiver
-              fora da região. A coincidência compara todos os pares possíveis de respostas distintas, sem
-              reposição. Cada par é contado uma única vez. Essas frequências descrevem as preferências informadas e
-              não estimam a chance de obter uma vaga.
+              As combinações mostram as duas escolhas de cada resposta do recorte, mesmo se a outra unidade
+              estiver fora da região. A coincidência compara todos os pares possíveis de respostas distintas,
+              sem reposição. Cada par é contado uma única vez. Essas frequências descrevem as preferências
+              informadas e não estimam a chance de obter uma vaga.
             </p>
             <p>
               Fonte dos dados ·{' '}
               {base.source === 'archive'
                 ? 'Cópia do formulário deduplicada por inscrição'
-                : 'Importação da planilha'}{' '}
+                : base.hasEdits
+                  ? 'Planilha e escolhas salvas no painel, atualização'
+                  : 'Importação da planilha'}{' '}
               de {base.snapshot}. Limites estaduais do{' '}
-              <a href="https://servicodados.ibge.gov.br/api/docs/malhas?versao=3" target="_blank" rel="noreferrer">
+              <a
+                href="https://servicodados.ibge.gov.br/api/docs/malhas?versao=3"
+                target="_blank"
+                rel="noreferrer"
+              >
                 IBGE
               </a>
               . Marcadores nas sedes municipais aproximadas.
@@ -334,7 +370,10 @@ export default function Lotacao() {
         method: password ? 'POST' : 'GET',
         cache: 'no-store',
         signal,
-        ...(password && { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password }) }),
+        ...(password && {
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password }),
+        }),
       });
       const data = await result.json();
       if (signal?.aborted) return;
@@ -357,9 +396,7 @@ export default function Lotacao() {
   useEffect(() => {
     const old = document.title;
     const updateTitle = () => {
-      document.title =
-        (window.location.hash === '#cobertura' ? 'Simulação de cobertura' : 'Preferências de lotação') +
-        ' · Comissão dos Aprovados da PF';
+      document.title = currentTab() + ' · Comissão dos Aprovados da PF';
     };
     updateTitle();
     window.addEventListener('hashchange', updateTitle);

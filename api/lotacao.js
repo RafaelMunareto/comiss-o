@@ -7,6 +7,15 @@ import {
   randomUUID,
 } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
+import {
+  choiceStore,
+  findChoices,
+  importState,
+  localDirectory,
+  saveChoices,
+  validRegistration,
+  visibleRows,
+} from './_utils/lotacaoChoices.js';
 
 const lifetime = 8 * 60 * 60;
 const cookieName = 'pf_lotacao_v1';
@@ -43,11 +52,11 @@ function setCookie(req, res, clear) {
 }
 
 const attempts = new Map();
-function rateLimited(req, ok) {
-  const ip = req.headers['x-vercel-forwarded-for'] || req.socket?.remoteAddress || 'local';
+function rateLimited(req, ok, purpose, limit = 10) {
+  const ip = purpose + '/' + (req.headers['x-vercel-forwarded-for'] || req.socket?.remoteAddress || 'local');
   const now = Date.now();
   const last = attempts.get(ip);
-  if (last && last.until > now && last.count >= 10) return true;
+  if (last && last.until > now && last.count >= limit) return true;
   if (ok) attempts.delete(ip);
   else {
     if (attempts.size > 2000) attempts.delete(attempts.keys().next().value);
@@ -78,7 +87,9 @@ export function aggregate(rows, catalog) {
     const key = JSON.stringify(row);
     groups.set(key, (groups.get(key) ?? 0) + 1);
   }
-  return [...groups].sort(([a], [b]) => a.localeCompare(b)).map(([key, count]) => [...JSON.parse(key), count]);
+  return [...groups]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([key, count]) => [...JSON.parse(key), count]);
 }
 
 function seal(value) {
@@ -108,7 +119,7 @@ export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'private, no-store');
   res.setHeader('X-Robots-Tag', 'noindex, nofollow');
   const fail = (status, error) => res.status(status).json({ error });
-  if (!['GET', 'DELETE', 'POST', 'PUT'].includes(req.method)) return fail(405, 'Método inválido.');
+  if (!['GET', 'DELETE', 'POST', 'PUT', 'PATCH'].includes(req.method)) return fail(405, 'Método inválido.');
   if (req.headers['sec-fetch-site'] === 'cross-site') return fail(403, 'Origem inválida.');
   if (req.method === 'DELETE') {
     setCookie(req, res, true);
@@ -117,53 +128,107 @@ export default async function handler(req, res) {
   const { LOTACAO_PASS, LOTACAO_BASE, LOTACAO_UPDATE_KEY } = process.env;
   if (!LOTACAO_PASS || !LOTACAO_BASE || !process.env.LOTACAO_DATA_KEY)
     return fail(503, 'O painel ainda não foi configurado.');
-  const validFor = req.method === 'GET' ? sessionRemaining(req) : lifetime * 1000;
-  const write = req.method === 'PUT';
-  if (req.method === 'POST' || write) {
-    if (!req.headers['content-type']?.startsWith('application/json')) return fail(415, 'Formato inválido.');
-    const secret = write ? LOTACAO_UPDATE_KEY : LOTACAO_PASS;
+  const login = req.method === 'POST';
+  const importing = req.method === 'PUT';
+  const student = req.method === 'PATCH';
+  const validFor = login || importing ? lifetime * 1000 : sessionRemaining(req);
+  if (!validFor) return fail(401, 'Entre para acessar o painel.');
+  if (req.method !== 'GET' && !req.headers['content-type']?.startsWith('application/json'))
+    return fail(415, 'Formato inválido.');
+  const limitMessage = 'Muitas tentativas. Aguarde um minuto.';
+  if (login || importing) {
+    const secret = importing ? LOTACAO_UPDATE_KEY : LOTACAO_PASS;
     const ok = !!secret && typeof req.body?.password === 'string' && equal(req.body.password, secret);
-    if (rateLimited(req, ok)) return fail(429, 'Muitas tentativas. Aguarde um minuto.');
-    if (!ok) return fail(401, write ? 'Chave de atualização incorreta.' : 'Senha incorreta.');
-  } else if (!validFor) {
-    return fail(401, 'Entre para acessar o painel.');
+    if (rateLimited(req, ok, req.method)) return fail(429, limitMessage);
+    if (!ok) return fail(401, importing ? 'Chave de atualização incorreta.' : 'Senha incorreta.');
+  }
+  if (student) {
+    const { action, registration } = req.body ?? {};
+    if (!['find', 'save'].includes(action)) return fail(400, 'Ação inválida.');
+    if (rateLimited(req, false, 'student', 30)) return fail(429, limitMessage);
+    if (!validRegistration(registration)) return fail(400, 'A inscrição deve ter oito dígitos.');
   }
   try {
     const base = JSON.parse(gunzipSync(Buffer.from(LOTACAO_BASE, 'base64')).toString());
     const catalog = { areas: base.areas, units: base.units };
-    let result = { ...catalog, snapshot: base.snapshot, rows: aggregate(base.rows, catalog), source: 'archive' };
-    if (write) {
-      let rows;
-      try {
-        rows = aggregate(req.body.rows, catalog);
-      } catch {
-        return fail(400, 'Confira as áreas, os destinos e as respostas do formulário.');
+    const local = !!localDirectory();
+    const configured = local || !!(process.env.MONGODB_URI && LOTACAO_UPDATE_KEY);
+    const conflict = 'Os dados mudaram. Consulte a inscrição novamente antes de salvar.';
+    if (importing || student) {
+      if (!configured) return fail(503, 'Serviço de edição indisponível.');
+      const store = await choiceStore();
+      const record = await store.read();
+      const state = record ? openSnapshot(record.payload) : null;
+      if (importing) {
+        let next;
+        try {
+          aggregate(req.body.rows, catalog);
+          next = importState(req.body.rows, req.body.registrations, state, req.body.roster, catalog);
+          aggregate(visibleRows(next), catalog);
+        } catch {
+          return fail(400, 'Confira as inscrições, as áreas e os destinos do formulário.');
+        }
+        if (!(await store.save(record, seal(next), true)))
+          return fail(409, 'Os dados mudaram. Repita a importação.');
+        return res.status(200).json({ ok: true });
       }
-      const snapshot = new Date()
-        .toLocaleString('pt-BR', {
-          timeZone: 'America/Sao_Paulo',
-          dateStyle: 'short',
-          timeStyle: 'short',
-        })
-        .replace(',', '');
-      // Append only, to allow recovery of a previous import.
-      const payload = seal({ ...catalog, snapshot, rows, source: 'import' });
-      const collection = await snapshots();
-      await collection.insertOne({ payload });
-      return res.status(200).json({ ok: true });
+      if (!state) return fail(503, 'A comissão ainda precisa importar as inscrições.');
+      const found = findChoices(state, req.body.registration);
+      if (!found)
+        return fail(
+          404,
+          'Inscrição não encontrada entre os peritos ou nas respostas. Confira o número ou procure a comissão.',
+        );
+      if (req.body.action === 'find') return res.status(200).json(found);
+      if (req.body.action === 'save') {
+        const status = saveChoices(state, req.body, catalog);
+        if (status === 'conflict') return fail(409, conflict);
+        if (status === 'units')
+          return fail(400, 'Escolha a primeira unidade e, se desejar, uma segunda diferente.');
+        if (status === 'profile') return fail(400, 'Confira sua área e as respostas do cadastro.');
+        aggregate(visibleRows(state), catalog);
+        if (!(await store.save(record, seal(state), false))) return fail(409, conflict);
+      }
+      return res.status(200).json(findChoices(state, req.body.registration));
     }
-    if (process.env.MONGODB_URI && LOTACAO_UPDATE_KEY) {
+    let result = {
+      ...catalog,
+      snapshot: base.snapshot,
+      rows: aggregate(base.rows, catalog),
+      source: 'archive',
+    };
+    if (configured) {
       try {
-        const collection = await snapshots();
-        const saved = await collection.findOne({}, { sort: { _id: -1 }, maxTimeMS: 4000 });
-        if (saved) result = openSnapshot(saved.payload);
+        const store = await choiceStore();
+        const record = await store.read();
+        if (record) {
+          const state = openSnapshot(record.payload);
+          result = {
+            ...catalog,
+            snapshot: state.snapshot,
+            rows: aggregate(visibleRows(state), catalog),
+            source: 'import',
+            editable: true,
+            hasEdits: Object.keys(state.edits).length > 0,
+            local,
+          };
+        } else if (!local) {
+          const collection = await snapshots();
+          const saved = await collection.findOne({}, { sort: { _id: -1 }, maxTimeMS: 4000 });
+          if (saved) result = openSnapshot(saved.payload);
+        }
       } catch {
         result.fallback = true;
       }
     }
-    if (req.method === 'POST') setCookie(req, res, false);
+    if (login) setCookie(req, res, false);
     return res.status(200).json({ ...result, validFor, exportUrl: process.env.LOTACAO_EXPORT_URL });
   } catch {
-    return fail(503, write ? 'Não foi possível salvar a nova base.' : 'Não foi possível abrir os dados.');
+    return fail(
+      503,
+      importing || student
+        ? 'Não foi possível concluir. Confira os dados e tente novamente.'
+        : 'Não foi possível abrir os dados.',
+    );
   }
 }

@@ -1,0 +1,144 @@
+import { createHmac, randomUUID } from 'node:crypto';
+import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+export const validRegistration = (value) => typeof value === 'string' && /^\d{8}$/.test(value);
+
+function reference(id) {
+  return createHmac('sha256', process.env.LOTACAO_DATA_KEY)
+    .update('registration/' + id)
+    .digest('hex');
+}
+
+function now() {
+  return new Date()
+    .toLocaleString('pt-BR', {
+      timeZone: 'America/Sao_Paulo',
+      dateStyle: 'short',
+      timeStyle: 'short',
+    })
+    .replace(',', '');
+}
+
+// Keep the latest panel choices separate so that importing a fresh CSV cannot undo them.
+export function importState(rows, registrations, previous, roster, catalog) {
+  if (!Array.isArray(registrations) || registrations.length !== rows.length) throw Error('registrations');
+  const people = {};
+  const anonymous = [];
+  registrations.forEach((id, i) => {
+    if (id === '') return anonymous.push(rows[i]);
+    if (!validRegistration(id)) throw Error('registration');
+    const key = reference(id);
+    if (people[key]) throw Error('duplicate');
+    people[key] = rows[i];
+  });
+  if (!Object.keys(people).length) throw Error('registrations');
+  let areas = previous?.areas ?? {};
+  if (roster !== undefined) {
+    if (!Array.isArray(roster) || !roster.length || roster.length > 25000) throw Error('roster');
+    areas = {};
+    for (const [id, area] of roster) {
+      if (!validRegistration(id) || !Number.isInteger(area) || area < 0 || area >= catalog.areas.length)
+        throw Error('candidate');
+      areas[reference(id)] = area;
+    }
+  }
+  return { people, anonymous, areas, edits: previous?.edits ?? {}, snapshot: now() };
+}
+
+function effectiveRow(state, key) {
+  const row = state.people[key];
+  const edit = state.edits[key];
+  if (!edit) return row;
+  return row ? [...row.slice(0, 4), ...edit.slice(4)] : edit;
+}
+
+export function visibleRows(state) {
+  const ids = new Set([...Object.keys(state.people), ...Object.keys(state.edits)]);
+  return [...state.anonymous, ...Array.from(ids, (key) => effectiveRow(state, key))];
+}
+
+export function findChoices(state, id) {
+  const key = reference(id);
+  const row = effectiveRow(state, key);
+  const area = row?.[0] ?? state.areas[key];
+  if (area === undefined) return null;
+  const version = createHmac('sha256', process.env.LOTACAO_DATA_KEY)
+    .update(JSON.stringify(['choice', key, area, row]))
+    .digest('base64url');
+  return { version, exists: !!row, area, first: row?.[4] ?? -1, second: row?.[5] ?? -1 };
+}
+
+export function saveChoices(state, body, catalog) {
+  const { registration, first, second, profile, version } = body;
+  const key = reference(registration);
+  const current = effectiveRow(state, key);
+  const found = findChoices(state, registration);
+  if (!found || version !== found.version) return 'conflict';
+  const validUnit = (v) => Number.isInteger(v) && v >= 0 && v < catalog.units.length;
+  if (!validUnit(first) || (second !== -1 && !validUnit(second)) || first === second) return 'units';
+  if (
+    !current &&
+    (!Array.isArray(profile) ||
+      profile.length !== 3 ||
+      !['Sim', 'Não', 'Estou na dúvida', 'Não informado'].includes(profile[0]) ||
+      !profile.slice(1).every((v) => ['Sim', 'Não', 'Não informado'].includes(v)))
+  )
+    return 'profile';
+  state.edits[key] = [...(current ? current.slice(0, 4) : [found.area, ...profile]), first, second];
+  state.snapshot = now();
+  return 'saved';
+}
+
+export function localDirectory() {
+  return !process.env.VERCEL && process.env.LOTACAO_LOCAL_DIR;
+}
+
+// Single-process preview only. The local launcher never connects to the production database.
+function localStore(directory) {
+  const path = join(directory, 'choices.json');
+  const read = () => (existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : null);
+  return {
+    read,
+    save(previous, payload) {
+      if (read()?.version !== previous?.version) return false;
+      const version = randomUUID();
+      const tmp = path + '.' + version;
+      writeFileSync(tmp, JSON.stringify({ version, payload }), { mode: 0o600, flag: 'wx' });
+      renameSync(tmp, path);
+      return true;
+    },
+  };
+}
+
+export async function choiceStore() {
+  const directory = localDirectory();
+  if (directory) return localStore(directory);
+  const { getCollection } = await import('./mongo.js');
+  const collection = await getCollection('lotacao_escolhas_v1');
+  return {
+    read: () => collection.findOne({ _id: 'active' }, { maxTimeMS: 4000 }),
+    async save(previous, payload, importing) {
+      const next = { version: randomUUID(), payload };
+      if (!previous) {
+        try {
+          await collection.insertOne({ _id: 'active', ...next });
+          return true;
+        } catch (error) {
+          if (error.code === 11000) return false;
+          throw error;
+        }
+      }
+      if (importing) {
+        // Retain the sealed pre-import version for recovery.
+        await collection.updateOne(
+          { _id: previous.version },
+          { $setOnInsert: { payload: previous.payload } },
+          { upsert: true },
+        );
+      }
+      const result = await collection.updateOne({ _id: 'active', version: previous.version }, { $set: next });
+      return result.matchedCount === 1;
+    },
+  };
+}

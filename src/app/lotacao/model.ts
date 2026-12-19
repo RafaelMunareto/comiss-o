@@ -7,6 +7,9 @@ export type Base = {
   rows: [...Row, number][];
   source: 'archive' | 'import';
   fallback?: boolean;
+  editable?: boolean;
+  local?: boolean;
+  hasEdits?: boolean;
   exportUrl?: string;
 };
 export type Place = { id: number; city: string; uf: string; type: string; region: string };
