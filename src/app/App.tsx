@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { Header } from '@/app/components/Header';
 import { Hero } from '@/app/components/Hero';
 import { AboutSection } from '@/app/components/AboutSection';
@@ -16,9 +16,12 @@ import type { Candidate } from '@/app/data/candidates';
 import { clearAuthSession, hasValidAuthSession, persistAuthSession } from '@/app/utils/auth';
 import { getDerivedStatus } from '@/app/utils/candidateStatus';
 
-type Page = 'home' | 'admin' | 'classificacao' | 'simulador';
+const Lotacao = lazy(() => import('./lotacao/Lotacao'));
+
+type Page = 'lotacao' | 'home' | 'admin' | 'classificacao' | 'simulador';
 
 const pageFromPath = (pathname: string): Page => {
+  if (pathname === '/lotacao' || pathname === '/lotacao/') return 'lotacao';
   if (pathname === '/admin') return 'admin';
   if (pathname === '/classificacao') return 'classificacao';
   if (pathname === '/simulador') return 'simulador';
@@ -316,6 +319,10 @@ export default function App() {
       </div>
     </div>
   );
+
+  if (page === 'lotacao') {
+    return <Suspense fallback={<div className="min-h-screen bg-black text-white p-8">Carregando painel…</div>}><Lotacao /></Suspense>;
+  }
 
   if (page === 'admin') {
     if (!isAuthenticated) {

@@ -1,0 +1,426 @@
+import { useEffect, useMemo, useState } from 'react';
+import {
+  ArrowLeft,
+  Building2,
+  CopyCheck,
+  ChartPie,
+  ChevronDown,
+  FileUp,
+  Info,
+  LockKeyhole,
+  LogOut,
+  MapPinned,
+  MapPin,
+  RotateCcw,
+  SlidersHorizontal,
+  UsersRound,
+} from 'lucide-react';
+import type { Base, Choice, Entry, Filters } from './model';
+import { emptyFilters, percent, regions, summarize } from './model';
+import { MapBrazil } from './MapBrazil';
+import { Breakdown, Destinations, Ranking } from './Charts';
+import { ImportDialog, UnitDetails } from './Dialogs';
+import paths from './states.json';
+import './lotacao.css';
+
+const choices = { first: '1ª opção', second: '2ª opção', both: 'Ambas' };
+const binary = ['Sim', 'Não'];
+const tones = ['gold', 'mint', 'blue', 'lilac'];
+function Dashboard({ base, refresh }: { base: Base; refresh: () => Promise<void> }) {
+  const [filters, setFilters] = useState<Filters>(emptyFilters);
+  const [mode, setMode] = useState<Choice>('first');
+  const [detail, setDetail] = useState<Entry | null>(null);
+  const [more, setMore] = useState(false);
+  const [updating, setUpdating] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const stats = useMemo(() => summarize(base, filters, mode), [base, filters, mode]);
+  const { responses, matched, ranked, count, top3, withChoice, states } = stats;
+  const reset = () => {
+    setMore(false);
+    setFilters(emptyFilters);
+    setMode('first');
+  };
+  const active = Object.values(filters).filter(Boolean).length;
+  const change = (key: keyof Filters, value: string) => {
+    const next = { ...filters, [key]: value };
+    if (key === 'region') next.uf = '';
+    if (key === 'uf' && value && next.region && !regions[next.region].includes(value)) next.region = '';
+    setFilters(next);
+  };
+  const key = JSON.stringify([filters, mode, base.snapshot]);
+  const hasLocation = !!(filters.type || filters.uf || filters.region);
+  const groups = [
+    {
+      name: 'Respostas',
+      amount: responses,
+      sub: responses - withChoice + ' sem lotação informada',
+      icon: UsersRound,
+    },
+    {
+      name: 'Com preferência',
+      amount: matched,
+      sub: percent(matched, responses) + ' das respostas do grupo',
+      icon: MapPin,
+    },
+    {
+      name: 'Unidades indicadas',
+      amount: ranked.length,
+      sub: stats.cities.length + ' cidades em ' + states.length + ' UFs',
+      icon: Building2,
+    },
+    {
+      name: 'Top 3 unidades',
+      amount: percent(top3, count),
+      sub: top3 + ' de ' + count + ' indicações',
+      icon: ChartPie,
+    },
+  ];
+  function select(field: keyof Filters, name: string, all: string, options: string[]) {
+    const list = [...options];
+    const ix = field === 'judicial' ? 2 : field === 'cfp' ? 1 : field === 'end' ? 3 : null;
+    if (ix && base.rows.some((r) => r[ix] === 'Não informado')) list.push('Não informado');
+    return (
+      <label key={field} className={'lt-select' + (filters[field] ? ' active' : '')}>
+        {name}
+        <span>
+          <select aria-label={name} value={filters[field]} onChange={(e) => change(field, e.target.value)}>
+            <option value="">{all}</option>
+            {list.map((v) => (
+              <option key={v} value={v}>
+                {v}
+              </option>
+            ))}
+          </select>
+          <ChevronDown aria-hidden="true" size={14} />
+        </span>
+      </label>
+    );
+  }
+  return (
+    <main className="lt-container lt-main">
+      <div className="lt-title">
+        <div>
+          <span className="lt-kicker">Perito Criminal Federal</span>
+          <h1>Preferências de lotação</h1>
+          <p>
+            {base.source === 'archive' ? 'Cópia do formulário' : 'Base importada'} · {base.snapshot} (Brasília)
+          </p>
+        </div>
+        <div className="lt-row">
+          <button
+            className="lt-btn"
+            aria-label="Atualizar base"
+            onClick={() => {
+              setSaved(false);
+              setUpdating(true);
+            }}
+          >
+            <FileUp />
+            Atualizar base
+          </button>
+          <div className="lt-segment" role="group" aria-label="Opção de lotação">
+            {(Object.keys(choices) as Choice[]).map((v) => (
+              <button key={v} aria-pressed={mode === v} onClick={() => setMode(v)}>
+                {choices[v]}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+      {saved && !base.fallback && <p role="status">Nova base publicada. Os indicadores já estão atualizados.</p>}
+      {base.fallback && (
+        <p role="alert">Não foi possível conferir a última atualização. Exibindo a cópia de {base.snapshot}.</p>
+      )}
+      <section className={'lt-filters' + (more ? ' expanded' : '')} aria-label="Filtros">
+        <div className="lt-filter-label">
+          <SlidersHorizontal size={17} />
+          <span>Filtros{active > 0 && ' (' + active + ')'}</span>
+        </div>
+        {select('area', 'Área pericial', 'Todas as áreas', base.areas)}
+        {select('judicial', 'Sub judice', 'Todos', binary)}
+        {select('cfp', 'Participação no CFP', 'Todas', ['Sim', 'Não', 'Estou na dúvida'])}
+        {select('end', 'Final de fila', 'Todos', binary)}
+        {select('region', 'Região', 'Todas', Object.keys(regions))}
+        {select('uf', 'UF', 'Todas', [...(regions[filters.region] || Object.keys(paths))].sort())}
+        {select('type', 'Unidade', 'Todas', ['SETEC', 'NUTEC', 'INC'])}
+        <button className="lt-more" aria-expanded={more} onClick={() => setMore(!more)}>
+          <SlidersHorizontal size={15} />
+          {more ? 'Menos filtros' : 'Mais filtros'}
+          {active > 0 && ' (' + active + ')'}
+        </button>
+        <button className="lt-clear" onClick={reset} title="Limpar filtros" disabled={!active && mode === 'first'}>
+          <RotateCcw size={15} />
+          <span>Limpar</span>
+        </button>
+      </section>
+      <section className="lt-metrics" aria-label="Resumo" aria-live="polite">
+        {groups.map(({ name, amount, icon: Icon, sub }, i) => (
+          <div className={'lt-card lt-metric ' + tones[i]} key={name}>
+            <div>
+              <h3>{name}</h3>
+              <b>{amount}</b>
+              <p>{!responses && i === 1 ? 'Nenhuma resposta' : sub}</p>
+            </div>
+            <span>
+              <Icon />
+            </span>
+          </div>
+        ))}
+      </section>
+      {matched > 0 ? (
+        <>
+          <div className="lt-panels">
+            <MapBrazil
+              key={key}
+              stats={stats}
+              uf={filters.uf}
+              onState={(v) => change('uf', v)}
+              onUnit={setDetail}
+            />
+            <Ranking stats={stats} onUnit={setDetail} onState={(v) => change('uf', filters.uf === v ? '' : v)} />
+          </div>
+          <section className="lt-match lt-card">
+            <div>
+              <CopyCheck size={21} />
+              <strong>{percent(stats.coincident, stats.possiblePairs)}</strong>
+            </div>
+            <div>
+              <h3>Coincidência de escolhas</h3>
+              <p>
+                {stats.possiblePairs
+                  ? 'Ao sortear duas respostas com preferência neste recorte, essa é a chance de ambas indicarem ao menos uma unidade em comum.'
+                  : 'São necessárias pelo menos duas respostas com preferência para calcular a coincidência.'}
+              </p>
+            </div>
+            {stats.possiblePairs > 0 && (
+              <span>
+                {stats.coincident.toLocaleString('pt-BR')} de {stats.possiblePairs.toLocaleString('pt-BR')} pares
+              </span>
+            )}
+          </section>
+          <Breakdown
+            key={'groups' + key}
+            stats={stats}
+            onUnit={setDetail}
+            selectArea={(v) => change('area', filters.area === v ? '' : v)}
+            selectRegion={(v) => change('region', filters.region === v ? '' : v)}
+          />
+          <Destinations key={'table' + key} stats={stats} mode={mode} onUnit={setDetail} />
+        </>
+      ) : (
+        <section className="lt-card lt-empty">
+          <MapPinned />
+          <h2>Sem indicações para esses filtros</h2>
+          <p>
+            {responses
+              ? 'Há respostas no grupo, mas nenhuma lotação corresponde à seleção.'
+              : 'Nenhuma resposta reúne as condições escolhidas.'}
+          </p>
+          <button className="lt-btn" onClick={reset}>
+            <RotateCcw />
+            Limpar filtros
+          </button>
+        </section>
+      )}
+      <details className="lt-method">
+        <summary>
+          <Info size={16} />
+          Como interpretar os números <ChevronDown size={16} />
+        </summary>
+        <p>
+          A base tem {stats.total} respostas. Área, sub judice, participação no CFP e final de fila definem o
+          grupo. Região, UF e unidade restringem os destinos.{' '}
+          {hasLocation && 'Os filtros de destino mantêm o total do grupo como referência.'}A coluna “Únicas” conta
+          uma resposta por unidade, mesmo se ela aparecer nas duas opções.
+        </p>
+        <p>
+          “Com preferência” conta respostas com pelo menos uma escolha no recorte atual. Em “Ambas”, duas unidades
+          diferentes geram duas indicações.
+          {stats.repeated > 0 && ' Há ' + stats.repeated + ' respostas com a mesma unidade nas duas opções.'}
+          Os percentuais de cada unidade são calculados dividindo as indicações da unidade pelo total de indicações
+          filtradas. O Top 3 soma as três unidades mais procuradas.
+        </p>
+        <p>
+          As combinações mostram as duas escolhas de cada resposta do recorte, mesmo se a outra unidade estiver
+          fora da região. A coincidência compara todos os pares possíveis de respostas distintas, sem reposição.
+          Cada par é contado uma única vez. Essas frequências descrevem as preferências informadas e não estimam a
+          chance de obter uma vaga.
+        </p>
+        <p>
+          Fonte dos dados ·{' '}
+          {base.source === 'archive' ? 'Cópia do formulário deduplicada por inscrição' : 'Importação da planilha'}{' '}
+          de {base.snapshot}. Limites estaduais do{' '}
+          <a href="https://servicodados.ibge.gov.br/api/docs/malhas?versao=3" target="_blank" rel="noreferrer">
+            IBGE
+          </a>
+          . Marcadores nas sedes municipais aproximadas.
+        </p>
+      </details>
+      {detail && <UnitDetails base={base} filters={filters} unit={detail} onClose={() => setDetail(null)} />}
+      {updating && (
+        <ImportDialog
+          base={base}
+          onClose={() => setUpdating(false)}
+          refresh={async () => {
+            await refresh();
+            setSaved(true);
+            reset();
+          }}
+        />
+      )}
+    </main>
+  );
+}
+
+export default function Lotacao() {
+  const [base, setBase] = useState<Base | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [expires, setExpires] = useState(0);
+  async function load(password?: string, signal?: AbortSignal) {
+    setLoading(true);
+    setError('');
+    try {
+      const result = await fetch('/api/lotacao', {
+        method: password ? 'POST' : 'GET',
+        cache: 'no-store',
+        signal,
+        ...(password && { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password }) }),
+      });
+      const data = await result.json();
+      if (signal?.aborted) return;
+      if (result.ok) {
+        setBase(data);
+        setExpires(Date.now() + data.validFor);
+      } else {
+        setBase(null);
+        if (password || result.status !== 401) setError(data.error || 'Falha ao abrir os dados.');
+      }
+    } catch {
+      if (!signal?.aborted) {
+        setBase(null);
+        setError('O painel está indisponível. Confira a conexão e tente de novo.');
+      }
+    } finally {
+      if (!signal?.aborted) setLoading(false);
+    }
+  }
+  useEffect(() => {
+    const old = document.title;
+    document.title = 'Preferências de lotação · Comissão dos Aprovados da PF';
+    const request = new AbortController();
+    void load(undefined, request.signal);
+    return () => {
+      request.abort();
+      document.title = old;
+    };
+  }, []);
+  useEffect(() => {
+    if (!base) return;
+    const id = window.setTimeout(() => setBase(null), Math.max(0, expires - Date.now()));
+    const check = () => {
+      if (document.visibilityState === 'visible' && Date.now() >= expires) setBase(null);
+    };
+    document.addEventListener('visibilitychange', check);
+    return () => {
+      window.clearTimeout(id);
+      document.removeEventListener('visibilitychange', check);
+    };
+  }, [base, expires]);
+  const signOut = async () => {
+    setBase(null);
+    setLoading(true);
+    try {
+      const r = await fetch('/api/lotacao', { method: 'DELETE' });
+      if (!r.ok) throw Error();
+    } catch {
+      setError('Não foi possível encerrar a sessão. Reconecte e tente novamente.');
+    } finally {
+      setLoading(false);
+    }
+  };
+  return (
+    <div className="lt-root">
+      <header className="lt-header">
+        <div className="lt-container">
+          <a href="/" className="lt-brand">
+            <span>PF</span>
+            <div>
+              Comissão dos Aprovados<small>Polícia Federal</small>
+            </div>
+          </a>
+          <div className="lt-row">
+            <a href="/">
+              <ArrowLeft size={15} />
+              Voltar ao site
+            </a>
+            {base && (
+              <button onClick={signOut}>
+                <LogOut size={16} />
+                Sair
+              </button>
+            )}
+          </div>
+        </div>
+      </header>
+      {base ? (
+        <Dashboard base={base} refresh={() => load()} />
+      ) : (
+        <main className="lt-login lt-container">
+          <div className="lt-login-art" aria-hidden="true">
+            <svg viewBox="-20 -20 610 600">
+              {Object.entries(paths).map(([uf, d]) => (
+                <path key={uf} d={d} />
+              ))}
+              {[
+                [371, 304],
+                [364, 411],
+                [427, 403],
+                [336, 437],
+                [495, 263],
+                [178, 126],
+                [501, 135],
+                [473, 331],
+                [303, 507],
+                [340, 223],
+                [531, 201],
+              ].map(([x, y]) => (
+                <g key={x}>
+                  <circle cx={x} cy={y} r={13} fill="#ffcc552c" />
+                  <circle cx={x} cy={y} r={5} fill="#ffcb51" />
+                </g>
+              ))}
+            </svg>
+          </div>
+          <form
+            className="lt-card lt-access"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void load(String(new FormData(e.currentTarget).get('pass')));
+            }}
+          >
+            <span className="lt-kicker">
+              <LockKeyhole size={14} /> Acesso restrito
+            </span>
+            <h1>Preferências de lotação</h1>
+            <p>Consulte o mapa e as escolhas de unidade dos peritos criminais federais.</p>
+            <label>
+              Senha do painel
+              <input
+                name="pass"
+                type="password"
+                placeholder="Digite a senha"
+                autoComplete="current-password"
+                required
+              />
+            </label>
+            {error && <p role="alert">{error}</p>}
+            <button className="lt-btn primary" disabled={loading}>
+              {loading ? 'Verificando…' : 'Entrar no painel'}
+            </button>
+          </form>
+        </main>
+      )}
+    </div>
+  );
+}

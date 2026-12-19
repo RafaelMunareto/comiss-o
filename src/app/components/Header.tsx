@@ -1,7 +1,7 @@
 import { Menu, X } from 'lucide-react';
 import { useState } from 'react';
 
-type Page = 'home' | 'classificacao' | 'simulador' | 'admin';
+type Page = 'lotacao' | 'home' | 'classificacao' | 'simulador' | 'admin';
 
 interface HeaderProps {
   currentPage: Page;
@@ -79,7 +79,7 @@ export function Header({ currentPage, isAuthenticated = false, onLogout }: Heade
           </div>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-8">
+          <nav className="hidden xl:flex items-center gap-5">
             <button onClick={() => goHomeOrScroll('sobre')} className={linkClasses('home')}>
               Sobre
             </button>
@@ -101,6 +101,9 @@ export function Header({ currentPage, isAuthenticated = false, onLogout }: Heade
             <button onClick={() => handleNav('/simulador')} className={linkClasses('simulador')}>
               Simulador
             </button>
+            <button onClick={() => handleNav('/lotacao')} className={linkClasses('lotacao')}>
+              Lotação
+            </button>
             <button onClick={() => handleNav('/admin')} className={linkClasses('admin')}>
               Admin
             </button>
@@ -116,7 +119,9 @@ export function Header({ currentPage, isAuthenticated = false, onLogout }: Heade
 
           {/* Mobile Menu Button */}
           <button
-            className="md:hidden"
+            className="xl:hidden"
+            aria-expanded={isMenuOpen}
+            aria-label="Menu de navegação"
             onClick={() => setIsMenuOpen(!isMenuOpen)}
           >
             {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
@@ -125,7 +130,7 @@ export function Header({ currentPage, isAuthenticated = false, onLogout }: Heade
 
         {/* Mobile Navigation */}
         {isMenuOpen && (
-          <nav className="md:hidden mt-4 flex flex-col gap-3 pb-4">
+          <nav className="xl:hidden mt-4 flex flex-col gap-3 pb-4">
             <button
               onClick={() => goHomeOrScroll('sobre')}
               className="text-left py-2 hover:text-yellow-500 transition-colors font-bold uppercase text-sm"
@@ -167,6 +172,12 @@ export function Header({ currentPage, isAuthenticated = false, onLogout }: Heade
               className="text-left py-2 hover:text-yellow-500 transition-colors font-bold uppercase text-sm"
             >
               Simulador
+            </button>
+            <button
+              onClick={() => handleNav('/lotacao')}
+              className="text-left py-2 hover:text-yellow-500 transition-colors font-bold uppercase text-sm"
+            >
+              Lotação
             </button>
             <button
               onClick={() => handleNav('/admin')}
