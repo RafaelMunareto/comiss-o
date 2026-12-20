@@ -31,6 +31,7 @@ import Coverage from './CoveragePanel';
 import MyChoices from './MyChoices';
 import EducationPanel from './EducationPanel';
 import BrasiliaPanel from './BrasiliaPanel';
+import PreferenceStudents from './PreferenceStudents';
 
 const educationTitle = 'Formação Acadêmica Área 22';
 const brasiliaTitle = 'Lotações obrigatórias em Brasília — querem ir para outro lugar';
@@ -408,10 +409,16 @@ function Dashboard({ base, refresh }: { base: Base; refresh: () => Promise<void>
                 </details>
               )}
               {base.editable && (
-                <a href="#preencher">
-                  <ClipboardPenLine size={16} />
-                  Não respondeu ao Forms? Preencha aqui
-                </a>
+                <>
+                  <a href="#nomes-inscricoes">
+                    <UsersRound size={16} />
+                    Nomes e inscrições
+                  </a>
+                  <a href="#preencher">
+                    <ClipboardPenLine size={16} />
+                    Não respondeu ao Forms? Preencha aqui
+                  </a>
+                </>
               )}
             </div>
           )}
@@ -483,6 +490,9 @@ function Dashboard({ base, refresh }: { base: Base; refresh: () => Promise<void>
                 Limpar filtros
               </button>
             </section>
+          )}
+          {base.editable && (
+            <PreferenceStudents base={base} filters={filters} mode={mode} units={stats.units} />
           )}
           <details className="lt-method">
             <summary>

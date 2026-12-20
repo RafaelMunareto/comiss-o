@@ -352,6 +352,34 @@ export async function brasiliaDetails(state, catalog) {
   return { students };
 }
 
+// Keep profile answers on the server and join only people who responded through the panel or Forms.
+export async function preferenceDetails(state, catalog, filters = {}) {
+  const { area, judicial, end, cfp } = filters ?? {};
+  const matches = (row) =>
+    row[1] !== 'Não' &&
+    (!area || catalog.areas[row[0]] === area) &&
+    (!judicial || row[2] === judicial) &&
+    (!end || row[3] === end) &&
+    (!cfp?.length || (Array.isArray(cfp) && cfp.includes(row[1])));
+  const pending = new Map();
+  for (const key of new Set([...Object.keys(state.people), ...Object.keys(state.edits)])) {
+    const row = effectiveRow(state, key);
+    if (matches(row)) pending.set(key, row);
+  }
+  const students = [];
+  if (pending.size) {
+    for (const { name, registration } of await directoryEntries()) {
+      const key = reference(registration);
+      const row = pending.get(key);
+      if (!row || state.areas[key] !== row[0]) continue;
+      students.push({ name, registration, area: row[0], first: row[4], second: row[5] });
+      pending.delete(key);
+      if (!pending.size) break;
+    }
+  }
+  return { students, unmatched: pending.size + state.anonymous.filter(matches).length };
+}
+
 export async function searchDirectory(state, terms) {
   const matches = [];
   const seen = new Set();

@@ -38,10 +38,13 @@ const env = {
   LOTACAO_DATA_KEY: randomBytes(32).toString('base64'),
   LOTACAO_UPDATE_KEY: update,
 };
+// Give each fixture its own client so rate limits are scoped to a single test.
+let clientId = 0;
 async function call(method, body, cookie = '', site = 'same-origin') {
   const req = {
     method,
     body,
+    socket: { remoteAddress: '192.0.2.' + clientId },
     headers: { 'content-type': 'application/json', 'sec-fetch-site': site, cookie },
   };
   const res = {
@@ -62,6 +65,7 @@ async function call(method, body, cookie = '', site = 'same-origin') {
   return res;
 }
 async function setup(t) {
+  clientId++;
   const dir = mkdtempSync(join(tmpdir(), 'lotacao-test-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   Object.assign(process.env, env, { LOTACAO_LOCAL_DIR: dir });
@@ -313,4 +317,37 @@ test('Seletor exige sessão, pesquisa nomes sem acento e retorna só nome, inscr
   assert.equal((await search('pessoa')).data.matches[0].registration, roster[2][0]);
   assert.deepEqual((await search('desconhecido')).data, { matches: [], more: false });
   assert.equal(calls, 1);
+});
+
+test('Nomes e inscrições só aparecem na consulta autenticada e respeitam as escolhas vigentes e os filtros', async (t) => {
+  const { cookie, get, find, save, dir } = await setup(t);
+  t.mock.method(globalThis, 'fetch', async () => Response.json({ data: [...people, people[0]], total: 4 }));
+  const request = (filters = {}) => call('PATCH', { action: 'preferences', filters }, cookie);
+  const query = { action: 'preferences' };
+  assert.equal((await call('PATCH', query)).code, 401);
+  assert.equal((await call('PATCH', query, cookie, 'cross-site')).code, 403);
+  assert.doesNotMatch(JSON.stringify(await get()), /registration|Maria|01234567/);
+  const first = { name: people[0].nome, registration: people[0].inscricao, area: 0, first: 0, second: 1 };
+  const initial = await request();
+  assert.equal(initial.code, 200);
+  assert.equal(initial.headers['Cache-Control'], 'private, no-store');
+  assert.deepEqual(initial.data, { students: [first], unmatched: 1 });
+  assert.equal((await request({ cfp: ['Não'] })).data.students.length, 0);
+  assert.deepEqual((await request({ area: catalog.areas[1] })).data, { students: [], unmatched: 0 });
+  const edit = await find(first.registration);
+  assert.equal((await save(first.registration, edit.data.version, 2, -1)).code, 200);
+  const site = people[2];
+  const fresh = await find(site.inscricao);
+  assert.equal(
+    (await save(site.inscricao, fresh.data.version, 1, 2, ['Estou na dúvida', 'Não', 'Sim'])).code,
+    200,
+  );
+  const before = readFileSync(join(dir, 'choices.json'), 'utf8');
+  const second = { name: site.nome, registration: site.inscricao, area: 1, first: 1, second: 2 };
+  assert.deepEqual((await request()).data.students, [{ ...first, first: 2, second: -1 }, second]);
+  assert.deepEqual((await request({ judicial: 'Não', cfp: ['Estou na dúvida'], end: 'Sim' })).data, {
+    students: [second],
+    unmatched: 0,
+  });
+  assert.equal(readFileSync(join(dir, 'choices.json'), 'utf8'), before);
 });
