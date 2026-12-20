@@ -106,11 +106,14 @@ function Dashboard({ base, refresh }: { base: Base; refresh: () => Promise<void>
   const [more, setMore] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
   const [simulationArea, setSimulationArea] = useState<string | null>(null);
+  const showParticipation =
+    preferences || (simulation && (simulationArea === null || showFilters || filters.cfp.length > 0));
   const simFilters = useMemo(() => ({ ...filters, area: simulationArea ?? '' }), [filters, simulationArea]);
   function selectArea(area: string | null) {
     setSimulationArea(area);
     setShowFilters(false);
-    window.scrollTo({ top: 0 });
+    if (area === null) window.scrollTo({ top: 0 });
+    else requestAnimationFrame(() => document.querySelector('.cv-navigation')?.scrollIntoView());
   }
   const stats = useMemo(() => summarize(base, filters, mode), [base, filters, mode]);
   const { responses, matched, ranked, count, top3, withChoice, states } = stats;
@@ -311,7 +314,7 @@ function Dashboard({ base, refresh }: { base: Base; refresh: () => Promise<void>
           </section>
         )
       )}
-      {!editing && !education && (
+      {showParticipation && (
         <ParticipationFilter
           base={base}
           filters={simulation ? simFilters : filters}
