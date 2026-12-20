@@ -4,6 +4,42 @@ import { join } from 'node:path';
 
 export const validRegistration = (value) => typeof value === 'string' && /^\d{8}$/.test(value);
 
+// Suggestions only. Area 22 students can also enter a course that is not on this list.
+const courses = [
+  'Engenharia Ambiental',
+  'Geologia',
+  'Agronomia',
+  'Ciências Ambientais',
+  'Ciências Biológicas',
+  'Ecologia',
+  'Engenharia Civil',
+  'Engenharia de Minas',
+  'Engenharia de Pesca',
+  'Engenharia Florestal',
+  'Engenharia Química',
+  'Engenharia Sanitária e Ambiental',
+  'Geografia',
+  'Gestão Ambiental',
+  'Medicina Veterinária',
+  'Oceanografia',
+  'Química',
+];
+const educationArea = (catalog) => catalog.areas.findIndex((name) => /^Área\s+22\b/iu.test(name));
+
+function parseDegrees(values) {
+  if (!Array.isArray(values) || values.length > 12) return null;
+  const unique = new Map();
+  for (const value of values) {
+    if (typeof value !== 'string' || value.length > 100) return null;
+    const name = value.normalize('NFC').trim().replace(/\s+/g, ' ');
+    if (!/^\p{L}[\p{L}\p{M} .,'’()/&-]{1,99}$/u.test(name)) return null;
+    const key = normalizeSearch(name);
+    if (!key || unique.has(key)) return null;
+    unique.set(key, courses.find((course) => normalizeSearch(course) === key) ?? name);
+  }
+  return [...unique.values()];
+}
+
 function reference(id) {
   return createHmac('sha256', process.env.LOTACAO_DATA_KEY)
     .update('registration/' + id)
@@ -60,13 +96,21 @@ export function importState(rows, registrations, previous, roster, catalog, sour
       throw Error('summary');
     form = { submissions, withChoices, joined, students, chosen };
   }
-  return { people, anonymous, areas, edits: previous?.edits ?? {}, snapshot: now(), form };
+  return {
+    people,
+    anonymous,
+    areas,
+    edits: previous?.edits ?? {},
+    degrees: previous?.degrees ?? {},
+    snapshot: now(),
+    form,
+  };
 }
 
 function effectiveRow(state, key) {
   const row = state.people[key];
   const edit = state.edits[key];
-  if (!edit) return row;
+  if (!edit || (row && edit[4] < 0)) return row;
   return row ? [...row.slice(0, 4), ...edit.slice(4)] : edit;
 }
 
@@ -75,25 +119,70 @@ export function visibleRows(state) {
   return [...state.anonymous, ...Array.from(ids, (key) => effectiveRow(state, key))];
 }
 
-export function findChoices(state, id) {
+// The general dashboard receives only course totals. Identified rows require a separate request.
+function educationParticipants(state, area) {
+  const participants = new Map();
+  for (const key of new Set([...Object.keys(state.people), ...Object.keys(state.edits)])) {
+    const row = effectiveRow(state, key);
+    if (row[0] === area && row[1] !== 'Não') participants.set(key, row);
+  }
+  return participants;
+}
+
+export function educationSummary(state, catalog) {
+  const area = educationArea(catalog);
+  if (area < 0) return undefined;
+  const counts = new Map();
+  const participants = educationParticipants(state, area);
+  let informed = 0;
+  for (const key of participants.keys()) {
+    const degrees = state.degrees?.[key];
+    if (!degrees?.length) continue;
+    informed++;
+    const labels = new Set(degrees.map((v) => (courses.includes(v) ? v : 'Outras formações')));
+    for (const label of labels) counts.set(label, (counts.get(label) ?? 0) + 1);
+  }
+  return {
+    area,
+    courses,
+    total: participants.size,
+    informed,
+    counts: [...counts].sort((a, b) => b[1] - a[1]),
+  };
+}
+
+export function findChoices(state, id, catalog) {
   const key = reference(id);
   const row = effectiveRow(state, key);
   const area = row?.[0] ?? state.areas[key];
   if (area === undefined) return null;
+  const degrees = area === educationArea(catalog) ? (state.degrees?.[key] ?? []) : undefined;
   const version = createHmac('sha256', process.env.LOTACAO_DATA_KEY)
-    .update(JSON.stringify(['choice', key, area, row]))
+    .update(JSON.stringify(['choice', key, area, row, ...(degrees?.length ? [degrees] : [])]))
     .digest('base64url');
-  return { version, exists: !!row, area, first: row?.[4] ?? -1, second: row?.[5] ?? -1 };
+  const result = { version, exists: !!row, area, first: row?.[4] ?? -1, second: row?.[5] ?? -1 };
+  if (degrees) result.degrees = degrees;
+  return result;
 }
 
 export function saveChoices(state, body, catalog) {
   const { registration, first, second, profile, version } = body;
   const key = reference(registration);
   const current = effectiveRow(state, key);
-  const found = findChoices(state, registration);
+  const found = findChoices(state, registration, catalog);
   if (!found || version !== found.version) return 'conflict';
+  let degrees;
+  if (body.degrees !== undefined) {
+    if (!found.degrees) return 'degrees';
+    degrees = parseDegrees(body.degrees);
+    if (!degrees) return 'degrees';
+  }
+  if (found.degrees && !(degrees ?? found.degrees).length) return 'requiredDegree';
+  const sameChoices = first === found.first && second === found.second;
+  const onlyEducation = sameChoices && degrees && JSON.stringify(degrees) !== JSON.stringify(found.degrees);
   const validUnit = (v) => Number.isInteger(v) && v >= 0 && v < catalog.units.length;
-  if (!validUnit(first) || (second !== -1 && !validUnit(second)) || first === second) return 'units';
+  if (!onlyEducation && (!validUnit(first) || (second !== -1 && !validUnit(second)) || first === second))
+    return 'units';
   if (
     !current &&
     (!Array.isArray(profile) ||
@@ -102,7 +191,9 @@ export function saveChoices(state, body, catalog) {
       !profile.slice(1).every((v) => ['Sim', 'Não', 'Não informado'].includes(v)))
   )
     return 'profile';
-  state.edits[key] = [...(current ? current.slice(0, 4) : [found.area, ...profile]), first, second];
+  if (degrees) (state.degrees ??= {})[key] = degrees;
+  if (!current || !onlyEducation)
+    state.edits[key] = [...(current ? current.slice(0, 4) : [found.area, ...profile]), first, second];
   state.snapshot = now();
   return 'saved';
 }
@@ -203,14 +294,40 @@ export function searchTerms(query) {
   return /^\d+$/.test(compact) ? [compact] : text.split(' ');
 }
 
-export async function searchDirectory(state, terms) {
+async function directoryEntries() {
   if (!directory || directory.expires <= Date.now()) {
     const entries = await loadDirectory();
     directory = { entries, expires: Date.now() + 5 * 60 * 1000 };
   }
+  return directory.entries;
+}
+
+export async function educationDetails(state, catalog) {
+  const area = educationArea(catalog);
+  const pending = educationParticipants(state, area);
+  const students = [];
+  if (pending.size) {
+    for (const { name, registration } of await directoryEntries()) {
+      const key = reference(registration);
+      const row = pending.get(key);
+      if (!row || state.areas[key] !== area) continue;
+      students.push({
+        name,
+        registration,
+        first: row[4],
+        second: row[5],
+        degrees: state.degrees?.[key] ?? [],
+      });
+      pending.delete(key);
+    }
+  }
+  return { students, unmatched: pending.size };
+}
+
+export async function searchDirectory(state, terms) {
   const matches = [];
   const seen = new Set();
-  for (const { name, registration } of directory.entries) {
+  for (const { name, registration } of await directoryEntries()) {
     const key = normalizeSearch(name);
     if (
       seen.has(registration) ||

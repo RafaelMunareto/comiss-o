@@ -11,9 +11,17 @@ import {
 } from 'lucide-react';
 import type { Base } from './model';
 import RegistrationPicker, { searchRegistrations } from './RegistrationPicker';
+import DegreeFields, { type DegreeField } from './DegreeFields';
 import './myChoices.css';
 
-type Answer = { exists: boolean; area: number; first: number; second: number; version: string };
+type Answer = {
+  exists: boolean;
+  area: number;
+  first: number;
+  second: number;
+  version: string;
+  degrees?: string[];
+};
 type Props = { base: Base; refresh: () => Promise<void>; creating: boolean };
 const binary = ['Sim', 'Não'];
 const questions = [
@@ -29,11 +37,17 @@ export default function MyChoices({ base, refresh, creating }: Props) {
   const [first, setFirst] = useState(-1);
   const [second, setSecond] = useState(-1);
   const [profile, setProfile] = useState(['', '', '']);
+  const [fields, setFields] = useState<DegreeField[]>([]);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
   const duplicate = first >= 0 && first === second;
-  const unchanged = answer && answer.first === first && answer.second === second;
+  const education = answer?.degrees && answer.area === base.education?.area ? base.education : undefined;
+  const degrees = fields.map((field) => field.name.trim().replace(/\s+/g, ' ')).filter(Boolean);
+  const sameChoices = answer && answer.first === first && answer.second === second;
+  const changedDegrees = !!education && JSON.stringify(degrees) !== JSON.stringify(answer?.degrees);
+  const missingDegree = !!education && (!degrees.length || degrees.length !== fields.length);
+  const onlyEducation = !!sameChoices && changedDegrees;
   const identified = !!answer;
 
   useEffect(() => {
@@ -43,6 +57,7 @@ export default function MyChoices({ base, refresh, creating }: Props) {
   function reset() {
     setRegistration('');
     setName('');
+    setFields([]);
     setAnswer(null);
     setProfile(['', '', '']);
     setFirst(-1);
@@ -63,6 +78,7 @@ export default function MyChoices({ base, refresh, creating }: Props) {
             version: answer.version,
             first,
             second,
+            degrees: changedDegrees ? degrees : undefined,
             profile: answer.exists ? undefined : profile,
           }
         : { action: 'find', registration: id };
@@ -84,6 +100,12 @@ export default function MyChoices({ base, refresh, creating }: Props) {
       if (directory) setName(directory.matches.find((m) => m.registration === id)?.name ?? '');
       setFirst(data.first);
       setSecond(data.second);
+      setFields(
+        (data.degrees ?? []).map((name: string) => ({
+          name,
+          other: !base.education?.courses.includes(name),
+        })),
+      );
       setAnswer(data);
       setProfile(['', '', '']);
       if (answer) {
@@ -120,6 +142,9 @@ export default function MyChoices({ base, refresh, creating }: Props) {
                 ? 'Selecione seu nome na lista de peritos ou digite os oito dígitos da inscrição para liberar o formulário.'
                 : 'Busque seu nome ou sua inscrição para consultar, completar ou alterar suas lotações.'}
             </p>
+            {base.education && (
+              <p className="mc-area-note">Área 22 · Informe sua formação acadêmica para salvar.</p>
+            )}
             <RegistrationPicker
               areas={base.areas}
               busy={busy}
@@ -160,7 +185,7 @@ export default function MyChoices({ base, refresh, creating }: Props) {
               </div>
             </dl>
             {creating && answer.exists && !saved && (
-              <p role="status">Esta inscrição já tem uma resposta. Você pode atualizar as lotações aqui.</p>
+              <p role="status">Esta inscrição já tem uma resposta. Você pode atualizar seus dados aqui.</p>
             )}
           </div>
         )}
@@ -168,16 +193,27 @@ export default function MyChoices({ base, refresh, creating }: Props) {
           <div className="mc-receipt">
             <h3 role="status">
               <CheckCircle2 size={18} />
-              Escolhas salvas{base.local ? ' neste computador' : ' no painel'}
+              {education ? 'Dados salvos' : 'Escolhas salvas'}
+              {base.local ? ' neste computador' : ' no painel'}
             </h3>
-            <ol>
-              <li>{base.units[first]}</li>
-              {second >= 0 && <li>{base.units[second]}</li>}
-            </ol>
+            {!!answer?.degrees?.length && (
+              <div>
+                <b>Formação acadêmica</b>
+                <p>{answer.degrees.join(' · ')}</p>
+              </div>
+            )}
+            {first >= 0 || second >= 0 ? (
+              <ol>
+                {first >= 0 && <li>{base.units[first]}</li>}
+                {second >= 0 && <li>{base.units[second]}</li>}
+              </ol>
+            ) : (
+              <p>Lotação ainda não informada.</p>
+            )}
             <div className="mc-heading">
               <button type="button" className="lt-btn" onClick={() => setSaved(false)}>
                 <PencilLine />
-                Editar escolhas
+                {education ? 'Editar dados' : 'Editar escolhas'}
               </button>
               <a href="#preferencias">Ver preferências</a>
             </div>
@@ -212,6 +248,17 @@ export default function MyChoices({ base, refresh, creating }: Props) {
                     ))}
                   </div>
                 )}
+                {education && (
+                  <DegreeFields
+                    courses={education.courses}
+                    fields={fields}
+                    canSkipLocation={answer?.first === -1 && answer.second === -1}
+                    onChange={(next) => {
+                      setFields(next);
+                      setError('');
+                    }}
+                  />
+                )}
                 <div className="mc-heading">
                   <h3>
                     <MapPin size={18} />
@@ -234,7 +281,7 @@ export default function MyChoices({ base, refresh, creating }: Props) {
                   <label key={index}>
                     {index === 0 ? '1ª opção' : '2ª opção (opcional)'}
                     <select
-                      required={!index}
+                      required={!index && !onlyEducation}
                       value={choice === -1 ? '' : choice}
                       onChange={(e) => {
                         (index ? setSecond : setFirst)(e.target.value === '' ? -1 : Number(e.target.value));
@@ -258,13 +305,20 @@ export default function MyChoices({ base, refresh, creating }: Props) {
                   Confirmo que esta inscrição é minha.
                 </label>
                 {answer && error && <p role="alert">{error}</p>}
-                <button className="lt-btn primary" disabled={first < 0 || duplicate || !!unchanged}>
+                <button
+                  className="lt-btn primary"
+                  disabled={missingDegree || duplicate || (!onlyEducation && (first < 0 || !!sameChoices))}
+                >
                   <CheckCircle2 />
                   {busy && answer
                     ? 'Salvando…'
-                    : !answer?.exists
-                      ? 'Incluir minhas escolhas'
-                      : 'Salvar escolhas'}
+                    : onlyEducation && answer?.exists
+                      ? 'Salvar formação'
+                      : education
+                        ? 'Salvar dados'
+                        : !answer?.exists
+                          ? 'Incluir minhas escolhas'
+                          : 'Salvar escolhas'}
                 </button>
               </fieldset>
             </form>

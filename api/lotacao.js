@@ -9,6 +9,8 @@ import {
 import { gunzipSync } from 'node:zlib';
 import {
   choiceStore,
+  educationDetails,
+  educationSummary,
   findChoices,
   importState,
   localDirectory,
@@ -145,9 +147,10 @@ export default async function handler(req, res) {
     if (!ok) return fail(401, importing ? 'Chave de atualização incorreta.' : 'Senha incorreta.');
   }
   const searching = student && req.body?.action === 'search';
+  const education = student && req.body?.action === 'education';
   const terms = searching ? searchTerms(req.body.query) : [];
-  if (searching) {
-    if (!terms.length) return fail(400, 'Digite pelo menos três letras ou números.');
+  if (searching || education) {
+    if (searching && !terms.length) return fail(400, 'Digite pelo menos três letras ou números.');
     if (rateLimited(req, false, 'directory', 90)) return fail(429, limitMessage);
   } else if (student) {
     const { action, registration } = req.body ?? {};
@@ -188,7 +191,8 @@ export default async function handler(req, res) {
       }
       if (!state) return fail(503, 'A comissão ainda precisa importar as inscrições.');
       if (searching) return res.status(200).json(await searchDirectory(state, terms));
-      const found = findChoices(state, req.body.registration);
+      if (education) return res.status(200).json(await educationDetails(state, catalog));
+      const found = findChoices(state, req.body.registration, catalog);
       if (!found)
         return fail(
           404,
@@ -201,10 +205,14 @@ export default async function handler(req, res) {
         if (status === 'units')
           return fail(400, 'Escolha a primeira unidade e, se desejar, uma segunda diferente.');
         if (status === 'profile') return fail(400, 'Confira sua área e as respostas do cadastro.');
+        if (status === 'requiredDegree')
+          return fail(400, 'Informe pelo menos uma formação acadêmica para a Área 22.');
+        if (status === 'degrees')
+          return fail(400, 'Confira a área e os nomes das formações. Informe cada curso apenas uma vez.');
         aggregate(visibleRows(state), catalog);
         if (!(await store.save(record, seal(state), false))) return fail(409, conflict);
       }
-      return res.status(200).json(findChoices(state, req.body.registration));
+      return res.status(200).json(findChoices(state, req.body.registration, catalog));
     }
     let result = {
       ...catalog,
@@ -225,7 +233,8 @@ export default async function handler(req, res) {
             source: 'import',
             form: state.form,
             editable: true,
-            hasEdits: Object.keys(state.edits).length > 0,
+            education: educationSummary(state, catalog),
+            hasEdits: Object.keys(state.edits).length > 0 || Object.keys(state.degrees ?? {}).length > 0,
             local,
           };
         } else if (!local) {

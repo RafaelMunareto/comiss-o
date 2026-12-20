@@ -94,6 +94,10 @@ test('Importação preserva os zeros da inscrição, usa a última resposta e ex
 test('Só uma sessão válida consulta, sem dados pessoais ou respostas de perfil no retorno', async (t) => {
   const { get, find, dir, cookie } = await setup(t);
   const lookup = { action: 'find', registration: registrations[0] };
+  const detail = { action: 'education' };
+  assert.equal((await call('PATCH', detail)).code, 401);
+  assert.equal((await call('PATCH', detail, cookie, 'cross-site')).code, 403);
+  assert.deepEqual((await call('PATCH', detail, cookie)).data, { students: [], unmatched: 0 });
   assert.equal((await call('PATCH', lookup)).code, 401);
   assert.equal((await call('PATCH', lookup, cookie, 'cross-site')).code, 403);
   assert.equal((await find('12345')).code, 400);

@@ -10,6 +10,13 @@ export type Base = {
   editable?: boolean;
   local?: boolean;
   hasEdits?: boolean;
+  education?: {
+    area: number;
+    courses: string[];
+    total: number;
+    informed: number;
+    counts: [string, number][];
+  };
   exportUrl?: string;
   form?: { submissions: number; withChoices: number; joined: number; students: number; chosen: number };
 };

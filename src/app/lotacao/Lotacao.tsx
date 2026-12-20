@@ -17,6 +17,7 @@ import {
   UsersRound,
   ListChecks,
   ClipboardPenLine,
+  GraduationCap,
 } from 'lucide-react';
 import type { Base, Choice, Entry, Filters } from './model';
 import { cfpLabel, emptyFilters, participationGroups, percent, regions, summarize } from './model';
@@ -27,8 +28,10 @@ import paths from './states.json';
 import './lotacao.css';
 import Coverage from './CoveragePanel';
 import MyChoices from './MyChoices';
+import EducationPanel from './EducationPanel';
 
 function currentTab() {
+  if (window.location.hash === '#formacao-area-22') return 'Formação Área 22';
   if (window.location.hash === '#preencher') return 'Preencher pelo site';
   if (window.location.hash === '#minhas-escolhas') return 'Minhas escolhas';
   if (window.location.hash === '#cobertura') return 'Simulação de cobertura';
@@ -87,6 +90,8 @@ function Dashboard({ base, refresh }: { base: Base; refresh: () => Promise<void>
   const simulation = tab === 'Simulação de cobertura';
   const creating = tab === 'Preencher pelo site';
   const editing = creating || tab === 'Minhas escolhas';
+  const education = tab === 'Formação Área 22';
+  const preferences = !simulation && !editing && !education;
   const [allowSecond, setAllowSecond] = useState(true);
   useEffect(() => {
     const sync = () => setTab(currentTab());
@@ -192,7 +197,7 @@ function Dashboard({ base, refresh }: { base: Base; refresh: () => Promise<void>
         </p>
       </div>
       <nav aria-label="Visões de lotação" className="cv-navigation">
-        <a href="#preferencias" aria-current={!simulation && !editing ? 'page' : undefined}>
+        <a href="#preferencias" aria-current={preferences ? 'page' : undefined}>
           <LayoutDashboard size={16} />
           Preferências
         </a>
@@ -203,6 +208,10 @@ function Dashboard({ base, refresh }: { base: Base; refresh: () => Promise<void>
         <a href="#minhas-escolhas" aria-current={editing ? 'page' : undefined}>
           <ListChecks size={16} />
           Minhas escolhas
+        </a>
+        <a href="#formacao-area-22" aria-current={education ? 'page' : undefined}>
+          <GraduationCap size={17} />
+          Formação Área 22
         </a>
       </nav>
       {base.fallback && (
@@ -257,7 +266,9 @@ function Dashboard({ base, refresh }: { base: Base; refresh: () => Promise<void>
           )}
         </section>
       )}
-      {editing ? (
+      {education ? (
+        <EducationPanel base={base} />
+      ) : editing ? (
         <MyChoices key={tab} base={base} refresh={refresh} creating={creating} />
       ) : (
         (!simulation || showFilters) && (
@@ -298,7 +309,7 @@ function Dashboard({ base, refresh }: { base: Base; refresh: () => Promise<void>
           </section>
         )
       )}
-      {!editing && (
+      {!editing && !education && (
         <ParticipationFilter
           base={base}
           filters={simulation ? simFilters : filters}
@@ -313,7 +324,7 @@ function Dashboard({ base, refresh }: { base: Base; refresh: () => Promise<void>
         visible={simulation}
         allowSecond={allowSecond}
       />
-      {!simulation && !editing && (
+      {preferences && (
         <>
           <section className="lt-metrics" aria-label="Resumo" aria-live="polite">
             {groups.map(({ name, amount, icon: Icon, sub }, i) => (
@@ -329,6 +340,34 @@ function Dashboard({ base, refresh }: { base: Base; refresh: () => Promise<void>
               </div>
             ))}
           </section>
+          {base.education && filters.area === base.areas[base.education.area] && (
+            <section className="lt-card lt-education" aria-label="Formações acadêmicas da Área 22">
+              <div className="lt-card-head">
+                <h2>
+                  <GraduationCap /> Formação acadêmica · Área 22
+                </h2>
+                <a className="lt-btn" href="#formacao-area-22">
+                  <UsersRound /> Ver detalhes por aluno
+                </a>
+              </div>
+              <p>
+                Formação informada por {base.education.informed} de {base.education.total} alunos.
+              </p>
+              {base.education.counts.length > 0 && (
+                <ul>
+                  {base.education.counts.map(([course, count]) => (
+                    <li key={course}>
+                      {course} <b>{count}</b>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <p>
+                Resumo de toda a Área 22, exceto quem respondeu “Não” ao CFP. Os demais filtros não se aplicam
+                a este quadro. Cada aluno pode indicar mais de um curso.
+              </p>
+            </section>
+          )}
           {(base.form || base.editable) && (
             <div className="lt-responses">
               {base.form && (
