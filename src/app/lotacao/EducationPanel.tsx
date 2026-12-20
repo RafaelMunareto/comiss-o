@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
-import { ClipboardPenLine, GraduationCap, Search } from 'lucide-react';
-import { normalize, type Base } from './model';
+import { useEffect, useRef, useState } from 'react';
+import { ChartNoAxesColumn, ChartPie, ClipboardPenLine, GraduationCap, Search } from 'lucide-react';
+import { normalize, percent, type Base } from './model';
+import { courseKey, educationStats } from './education';
 import './education.css';
 
 type Student = {
@@ -18,6 +19,96 @@ const groups = [
   { name: 'Sem lotação', include: (s: Student) => s.first < 0 && s.second < 0 },
 ];
 
+function EducationOverview({
+  stats: { total, answered, pending, ranked },
+  showStudents,
+}: {
+  stats: ReturnType<typeof educationStats>;
+  showStudents: (course: string | null) => void;
+}) {
+  const rate = percent(answered, total);
+  const bars = [...ranked, ...(pending ? [{ name: null, count: pending }] : [])];
+  return (
+    <div className="ed-overview">
+      <section className="lt-card ed-rate" aria-labelledby="ed-rate-title">
+        <h2 id="ed-rate-title">
+          <ChartPie /> Taxa de resposta
+        </h2>
+        <div className="ed-rate-body">
+          <div
+            className="ed-donut"
+            role="img"
+            aria-label={total ? rate + ' dos alunos informaram a formação' : 'Sem alunos'}
+          >
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <circle cx="60" cy="60" r="52" />
+              {answered > 0 && (
+                <circle
+                  cx="60"
+                  cy="60"
+                  r="52"
+                  pathLength="100"
+                  strokeDasharray={(100 * answered) / total + ' 100'}
+                />
+              )}
+            </svg>
+            <strong>{rate}</strong>
+          </div>
+          <div className="ed-key">
+            <span>
+              Responderam <b>{answered}</b>
+            </span>
+            <span>
+              Pendentes <b>{pending}</b>
+            </span>
+          </div>
+        </div>
+        <p>
+          {total
+            ? `${answered} de ${total} ${total === 1 ? 'aluno' : 'alunos'} com formação informada.`
+            : 'Nenhum aluno na lista.'}
+        </p>
+        <a className="lt-btn" href="#minhas-escolhas">
+          <ClipboardPenLine /> Informar minha formação
+        </a>
+      </section>
+      <section className="lt-card ed-chart" aria-labelledby="ed-chart-title">
+        <h2 id="ed-chart-title">
+          <ChartNoAxesColumn /> Alunos por formação
+        </h2>
+        {bars.length ? (
+          <>
+            <p>
+              {answered
+                ? 'Percentuais sobre todos os alunos da lista. Cada aluno aparece nos cursos que informou.'
+                : 'Ainda não há cursos informados. O gráfico será preenchido conforme os alunos responderem.'}
+            </p>
+            <div className="ed-bars">
+              {bars.map(({ name, count }) => (
+                <button
+                  key={name ? 'course-' + name : 'pending'}
+                  className={name ? 'ed-bar' : 'ed-bar ed-bar-pending'}
+                  onClick={() => showStudents(name)}
+                >
+                  <span>{name ?? 'Formação pendente'}</span>
+                  <b>{count}</b>
+                  <strong>{percent(count, total)}</strong>
+                  <span className="ed-track" aria-hidden="true">
+                    <i style={{ width: (100 * count) / total + '%' }} />
+                  </span>
+                </button>
+              ))}
+            </div>
+            <p>Selecione uma barra para ver os alunos na tabela.</p>
+          </>
+        ) : (
+          <p>Sem dados de formação para exibir.</p>
+        )}
+      </section>
+    </div>
+  );
+}
+
 export default function EducationPanel({ base }: { base: Base }) {
   const [data, setData] = useState<Directory | null>(null);
   const [error, setError] = useState('');
@@ -25,6 +116,7 @@ export default function EducationPanel({ base }: { base: Base }) {
   const [query, setQuery] = useState('');
   const [course, setCourse] = useState('');
   const [group, setGroup] = useState(0);
+  const list = useRef<HTMLElement>(null);
   useEffect(() => {
     const controller = new AbortController();
     async function load() {
@@ -66,14 +158,17 @@ export default function EducationPanel({ base }: { base: Base }) {
     );
   if (!data) return <p role="status">Consultando as formações da Área 22…</p>;
   const { students, unmatched } = data;
-  const courses = [...new Set(students.flatMap((s) => s.degrees))].sort((a, b) =>
-    a.localeCompare(b, 'pt-BR'),
-  );
+  const stats = educationStats(students);
+  const courses = stats.ranked.map((item) => item.name).sort((a, b) => a.localeCompare(b, 'pt-BR'));
   const terms = normalize(query)
     .replace(/(\d)[. -](?=\d)/g, '$1')
     .split(/\s+/);
   const filtered = students.filter((s) => {
-    if (!groups[group].include(s) || (course && !s.degrees.includes(course))) return false;
+    if (
+      !groups[group].include(s) ||
+      (course && !s.degrees.some((name) => courseKey(name) === courseKey(course)))
+    )
+      return false;
     const text = normalize(
       [s.name, s.registration, ...s.degrees, base.units[s.first], base.units[s.second]].join(' '),
     );
@@ -84,104 +179,113 @@ export default function EducationPanel({ base }: { base: Base }) {
     setQuery('');
     setCourse('');
   }
+  function showStudents(name: string | null) {
+    setQuery('');
+    setCourse(name ?? '');
+    setGroup(name ? 0 : 2);
+    list.current?.focus({ preventScroll: true });
+    list.current?.scrollIntoView({ block: 'start' });
+  }
   return (
-    <section className="lt-card ed-panel">
-      <div className="lt-card-head">
-        <h2>
-          <GraduationCap /> Meio Ambiente
-        </h2>
-        <a className="lt-btn" href="#minhas-escolhas">
-          <ClipboardPenLine /> Informar minha formação
-        </a>
-      </div>
-      <p>Alunos da Área 22 que responderam pelo Forms ou pelo site, exceto quem respondeu “Não” ao CFP.</p>
-      {unmatched > 0 && <p role="alert">Inscrições sem correspondência na lista de peritos · {unmatched}</p>}
-      <div className="ed-groups" role="group" aria-label="Filtrar alunos">
-        {groups.map(({ name, include }, index) => (
-          <button
-            key={name}
-            aria-pressed={group === index}
-            onClick={() => {
-              setGroup(index);
-              setCourse('');
+    <>
+      <EducationOverview stats={stats} showStudents={showStudents} />
+      <section className="lt-card ed-panel" ref={list} tabIndex={-1} aria-label="Alunos de Meio Ambiente">
+        <div className="lt-card-head">
+          <h2>
+            <GraduationCap /> Alunos de Meio Ambiente
+          </h2>
+        </div>
+        <p>Alunos da Área 22 que responderam pelo Forms ou pelo site, exceto quem respondeu “Não” ao CFP.</p>
+        {unmatched > 0 && (
+          <p role="alert">Inscrições sem correspondência na lista de peritos · {unmatched}</p>
+        )}
+        <div className="ed-groups" role="group" aria-label="Filtrar alunos">
+          {groups.map(({ name, include }, index) => (
+            <button
+              key={name}
+              aria-pressed={group === index}
+              onClick={() => {
+                setGroup(index);
+                setCourse('');
+              }}
+            >
+              {name} <b>{students.filter(include).length}</b>
+            </button>
+          ))}
+        </div>
+        <div className="ed-controls">
+          <label className="lt-search">
+            <Search size={16} />
+            <input
+              type="search"
+              autoComplete="off"
+              aria-label="Buscar aluno, curso ou lotação"
+              placeholder="Nome, inscrição, curso ou lotação"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </label>
+          <select
+            aria-label="Filtrar por formação"
+            value={course}
+            onChange={(e) => {
+              setCourse(e.target.value);
+              if (group === 2) setGroup(0);
             }}
           >
-            {name} <b>{students.filter(include).length}</b>
-          </button>
-        ))}
-      </div>
-      <div className="ed-controls">
-        <label className="lt-search">
-          <Search size={16} />
-          <input
-            type="search"
-            autoComplete="off"
-            aria-label="Buscar aluno, curso ou lotação"
-            placeholder="Nome, inscrição, curso ou lotação"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-        </label>
-        <select
-          aria-label="Filtrar por formação"
-          value={course}
-          onChange={(e) => {
-            setCourse(e.target.value);
-            if (group === 2) setGroup(0);
-          }}
-        >
-          <option value="">Todas as formações</option>
-          {courses.map((name) => (
-            <option key={name}>{name}</option>
-          ))}
-        </select>
-        <span role="status">
-          {filtered.length} de {students.length} alunos
-        </span>
-        <button className="lt-btn" onClick={reset} disabled={!query && !group && !course}>
-          Limpar
-        </button>
-      </div>
-      {filtered.length ? (
-        <table aria-label="Formação e preferências por aluno">
-          <thead>
-            <tr>
-              <th>Nome completo</th>
-              <th>Inscrição</th>
-              <th>Formação acadêmica</th>
-              <th>1ª opção de lotação</th>
-              <th>2ª opção de lotação</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filtered.map((s) => (
-              <tr key={s.registration}>
-                <th scope="row">{s.name}</th>
-                <td data-label="Inscrição">{s.registration}</td>
-                <td data-label="Formação acadêmica">
-                  {s.degrees.length ? (
-                    s.degrees.map((name) => (
-                      <span className="ed-degree" key={name}>
-                        {name}
-                      </span>
-                    ))
-                  ) : (
-                    <span className="ed-pending">Formação pendente</span>
-                  )}
-                </td>
-                <td data-label="1ª opção">
-                  {base.units[s.first] ?? <span className="ed-muted">Não informada</span>}
-                </td>
-                <td data-label="2ª opção">
-                  {base.units[s.second] ?? <span className="ed-muted">Não informada</span>}
-                </td>
-              </tr>
+            <option value="">Todas as formações</option>
+            {courses.map((name) => (
+              <option key={name}>{name}</option>
             ))}
-          </tbody>
-        </table>
-      ) : (
-        <p role="status">Nenhum aluno encontrado para esta seleção.</p>
-      )}
-    </section>
+          </select>
+          <span role="status">
+            {filtered.length} de {students.length} alunos
+          </span>
+          <button className="lt-btn" onClick={reset} disabled={!query && !group && !course}>
+            Limpar
+          </button>
+        </div>
+        {filtered.length ? (
+          <table aria-label="Formação e preferências por aluno">
+            <thead>
+              <tr>
+                <th>Nome completo</th>
+                <th>Inscrição</th>
+                <th>Formação acadêmica</th>
+                <th>1ª opção de lotação</th>
+                <th>2ª opção de lotação</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filtered.map((s) => (
+                <tr key={s.registration}>
+                  <th scope="row">{s.name}</th>
+                  <td data-label="Inscrição">{s.registration}</td>
+                  <td data-label="Formação acadêmica">
+                    {s.degrees.length ? (
+                      s.degrees.map((name) => (
+                        <span className="ed-degree" key={name}>
+                          {name}
+                        </span>
+                      ))
+                    ) : (
+                      <span className="ed-pending">Formação pendente</span>
+                    )}
+                  </td>
+                  <td data-label="1ª opção">
+                    {base.units[s.first] ?? <span className="ed-muted">Não informada</span>}
+                  </td>
+                  <td data-label="2ª opção">
+                    {base.units[s.second] ?? <span className="ed-muted">Não informada</span>}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : (
+          <p role="status">Nenhum aluno encontrado para esta seleção.</p>
+        )}
+      </section>
+    </>
   );
 }

@@ -30,8 +30,10 @@ import Coverage from './CoveragePanel';
 import MyChoices from './MyChoices';
 import EducationPanel from './EducationPanel';
 
+const educationTitle = 'Formação Acadêmica Área 22';
+
 function currentTab() {
-  if (window.location.hash === '#formacao-area-22') return 'Formação Área 22';
+  if (window.location.hash === '#formacao-area-22') return educationTitle;
   if (window.location.hash === '#preencher') return 'Preencher pelo site';
   if (window.location.hash === '#minhas-escolhas') return 'Minhas escolhas';
   if (window.location.hash === '#cobertura') return 'Simulação de cobertura';
@@ -90,7 +92,7 @@ function Dashboard({ base, refresh }: { base: Base; refresh: () => Promise<void>
   const simulation = tab === 'Simulação de cobertura';
   const creating = tab === 'Preencher pelo site';
   const editing = creating || tab === 'Minhas escolhas';
-  const education = tab === 'Formação Área 22';
+  const education = tab === educationTitle;
   const preferences = !simulation && !editing && !education;
   const [allowSecond, setAllowSecond] = useState(true);
   useEffect(() => {
@@ -211,7 +213,7 @@ function Dashboard({ base, refresh }: { base: Base; refresh: () => Promise<void>
         </a>
         <a href="#formacao-area-22" aria-current={education ? 'page' : undefined}>
           <GraduationCap size={17} />
-          Formação Área 22
+          {educationTitle}
         </a>
       </nav>
       {base.fallback && (

@@ -27,7 +27,7 @@ export default function DegreeFields({
       <p>Obrigatório para a Área 22. Selecione pelo menos um curso.</p>
       <p>
         Quem tem a senha do painel pode consultar seu nome, inscrição, formação e lotações na aba Formação
-        Área 22.
+        Acadêmica Área 22.
       </p>
       {entries.map(({ name, other }, index) => (
         <div className="mc-degree" key={index}>

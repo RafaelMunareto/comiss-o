@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import test from 'node:test';
+import { educationStats } from '../src/app/lotacao/education.ts';
+import { percent } from '../src/app/lotacao/model.ts';
 import {
   educationDetails,
   educationSummary,
@@ -11,6 +13,40 @@ import {
 } from '../api/_utils/lotacaoChoices.js';
 
 process.env.LOTACAO_DATA_KEY = randomBytes(32).toString('base64');
+
+test('A taxa considera uma resposta por aluno e o gráfico considera cada curso uma vez por aluno', () => {
+  const result = educationStats([
+    { degrees: ['Engenharia Ambiental', 'Geologia'] },
+    { degrees: ['Geologia', 'Curso Livre'] },
+    { degrees: ['curso   livre', 'Curso Livre', 'Geologia'] },
+    { degrees: [] },
+  ]);
+  assert.deepEqual(result, {
+    total: 4,
+    answered: 3,
+    pending: 1,
+    ranked: [
+      { name: 'Geologia', count: 3 },
+      { name: 'Curso Livre', count: 2 },
+      { name: 'Engenharia Ambiental', count: 1 },
+    ],
+  });
+  assert.equal(percent(result.answered, result.total), '75%');
+});
+
+test('Distingue uma turma sem respostas, uma lista vazia e uma turma com todas as formações', () => {
+  for (const [degrees, expected] of [
+    [[[], []], '0%'],
+    [[], '—'],
+    [[['Geologia'], ['Agronomia']], '100%'],
+    [[['Engenharia Ambiental'], [], []], '33,3%'],
+  ]) {
+    const stats = educationStats(degrees.map((items) => ({ degrees: items })));
+    assert.equal(percent(stats.answered, stats.total), expected);
+    assert.equal(stats.answered + stats.pending, stats.total);
+  }
+});
+
 const catalog = { areas: ['Área 2 - Outra', 'Área 22 - Meio Ambiente'], units: ['A', 'B'] };
 const ids = ['00000001', '00000002', '00000003', '00000004', '00000005'];
 const roster = ids.map((id, i) => [id, i === 0 ? 0 : 1]);
