@@ -16,6 +16,8 @@ import {
 } from 'lucide-react';
 import { colors, label, normalize, percent } from './model';
 import type { Entry, Summary, Choice } from './model';
+import ExcelButton from './ExcelButton';
+import { excelPercent, type ExcelTable } from './excel';
 
 export function Ranking({
   stats,
@@ -205,10 +207,16 @@ export function Breakdown({
 }
 
 type Sort = 'city' | 'uf' | 'type' | 'first' | 'second' | 'both' | 'count';
-function exportTable(entries: Entry[], total: number, mode: Choice) {
+function destinationTable(
+  entries: Entry[],
+  total: number,
+  mode: Choice,
+  formatPercent = excelPercent,
+): ExcelTable {
   const choice = { first: '1ª opção', second: '2ª opção', both: 'Ambas' }[mode];
-  const cells = [
-    [
+  return {
+    name: 'Lotações em detalhe',
+    headers: [
       'Cidade',
       'UF',
       'Região',
@@ -219,7 +227,7 @@ function exportTable(entries: Entry[], total: number, mode: Choice) {
       'Indicações (' + choice + ')',
       'Participação (%)',
     ],
-    ...entries.map((u) => [
+    rows: entries.map((u) => [
       u.city,
       u.uf,
       u.region,
@@ -228,9 +236,13 @@ function exportTable(entries: Entry[], total: number, mode: Choice) {
       u.second,
       u.both,
       u.count,
-      percent(u.count, total),
+      formatPercent(u.count, total),
     ]),
-  ];
+  };
+}
+function exportTable(entries: Entry[], total: number, mode: Choice) {
+  const { headers, rows } = destinationTable(entries, total, mode, percent);
+  const cells = [headers, ...rows];
   const csv = cells
     .map((row) => row.map((v) => '"' + String(v).replaceAll('"', '""') + '"').join(';'))
     .join('\r\n');
@@ -255,7 +267,9 @@ export function Destinations({
   const [ascending, setAscending] = useState(false);
   const [page, setPage] = useState(0);
   const [zeros, setZeros] = useState(false);
-  const list = (zeros ? stats.sorted : stats.ranked).filter((u) => normalize(label(u)).includes(normalize(query)));
+  const list = (zeros ? stats.sorted : stats.ranked).filter((u) =>
+    normalize(label(u)).includes(normalize(query)),
+  );
   list.sort(
     (a, b) =>
       (ascending ? 1 : -1) *
@@ -293,7 +307,19 @@ export function Destinations({
               }}
             />
           </label>
-          <button className="lt-btn" disabled={!list.length} onClick={() => exportTable(list, stats.count, mode)}>
+          <ExcelButton
+            filename={
+              'lotacoes-em-detalhe-' +
+              { first: 'primeira-opcao', second: 'segunda-opcao', both: 'ambas' }[mode]
+            }
+            disabled={!list.length}
+            table={() => destinationTable(list, stats.count, mode)}
+          />
+          <button
+            className="lt-btn"
+            disabled={!list.length}
+            onClick={() => exportTable(list, stats.count, mode)}
+          >
             <Download />
             Exportar CSV
           </button>

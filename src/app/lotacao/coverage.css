@@ -69,7 +69,7 @@
   .cv-navigation { gap:12px; justify-content:space-around; margin-top:0 }
   .cv-navigation a { font-size:13px; padding:7px 0 10px; gap:5px }
   .cv-controls { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px }
-  .cv-controls .cv-export { grid-column:1/-1 }
+  .cv-controls .lt-btn:first-child, .cv-controls .cv-export, .cv-controls .lt-excel { grid-column:1/-1 }
   .cv-proposal .lt-btn { width:100% }
   .cv-table :is(td,th):first-child { white-space:normal; width:clamp(106px,93vw - 192px,168px); min-width:clamp(106px,93vw - 192px,168px); overflow-wrap:anywhere }
   .cv-hero strong { font-size:36px }

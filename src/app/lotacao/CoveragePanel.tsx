@@ -32,6 +32,8 @@ import {
   slotKey,
 } from './coverage';
 import type { Plan, Scenario, Simulation } from './coverage';
+import ExcelButton from './ExcelButton';
+import { coverageByArea, coverageByUnit, coverageWorkbook } from './coverageExcel';
 import './coverage.css';
 
 function saveCsv(name: string, rows: (string | number)[][]) {
@@ -127,6 +129,22 @@ function UnitDialog({
       )}
       <div className="cv-dialog-actions">
         <strong>{count} vagas no total</strong>
+        <ExcelButton
+          filename="vagas-da-unidade"
+          table={() => ({
+            name: 'Vagas da unidade',
+            headers: ['Unidade', 'Área pericial', 'Interessados', 'Vagas'],
+            rows: [
+              [label(unit), 'Gerais', '—', draft[slotKey(unit.id, shared)] ?? 0],
+              ...base.areas.map((name, i) => [
+                label(unit),
+                name,
+                filters.area && filters.area !== name ? '—' : unit.byArea[i].interested,
+                draft[slotKey(unit.id, i)] ?? 0,
+              ]),
+            ],
+          })}
+        />
         <button
           className="lt-btn primary"
           onClick={() => {
@@ -215,6 +233,7 @@ function Summary({ result }: { result: Simulation }) {
 function UnitTable({
   result,
   scenario,
+  scenarioName,
   area,
   edit,
   detail,
@@ -222,6 +241,7 @@ function UnitTable({
 }: {
   result: Simulation;
   scenario: Scenario;
+  scenarioName: string;
   area: number;
   edit: (p: Plan) => void;
   detail: (id: number) => void;
@@ -256,6 +276,15 @@ function UnitTable({
           {byArea ? 'Resultado por área' : 'Vagas por unidade'}
         </h2>
         <div className="cv-actions">
+          <ExcelButton
+            filename={
+              'cobertura-' + scenarioName + (example ? '-exemplo' : '') + (byArea ? '-areas' : '-unidades')
+            }
+            disabled={byArea ? !result.areas.length : !units.length}
+            table={() =>
+              byArea ? coverageByArea(result) : coverageByUnit(units, general ? '' : result.areas[0].name)
+            }
+          />
           {!byArea && (
             <button className="cv-clear" onClick={clear} disabled={!areaSeats(offers, area)}>
               <RotateCcw size={14} />
@@ -608,6 +637,7 @@ export default function Coverage({ base, filters, allowSecond, visible, picking,
         key={index + '/' + area}
         result={result}
         scenario={active}
+        scenarioName={names[index]}
         area={area}
         edit={edit}
         detail={setUnit}
@@ -668,7 +698,10 @@ export default function Coverage({ base, filters, allowSecond, visible, picking,
             Importar vagas e baixar planilhas
             <ChevronDown size={16} />
           </summary>
-          <p>Para importar as vagas da DITEC, use o formato da planilha “Baixar vagas”.</p>
+          <p>
+            Use “Baixar vagas” para obter o modelo CSV de importação. O Excel reúne o resultado e o quadro
+            completo de vagas do cenário.
+          </p>
           <div className="cv-controls">
             <button
               className="lt-btn"
@@ -712,8 +745,14 @@ export default function Coverage({ base, filters, allowSecond, visible, picking,
               }
             >
               <Download />
-              Exportar resultado
+              Resultado CSV
             </button>
+            <ExcelButton
+              filename={'simulacao-' + names[index] + (active.example ? '-exemplo' : '')}
+              table={() =>
+                coverageWorkbook(base, filters, allowSecond, names[index], active, result, transfer.moves)
+              }
+            />
           </div>
 
           {message && <p role="alert">{message}</p>}
@@ -805,9 +844,9 @@ export default function Coverage({ base, filters, allowSecond, visible, picking,
           </p>
           <p>
             A realocação desloca somente vagas ociosas para destinos com alunos sem atendimento, sem mudar a
-            área de reserva. O CSV de vagas inclui todas as unidades e áreas do cenário, mesmo fora dos
-            filtros. A exportação do resultado segue os filtros do painel. A busca da tabela serve apenas para
-            localizar linhas.
+            área de reserva. O Excel da tabela respeita a busca e os filtros. Em “Importar vagas e baixar
+            planilhas”, os resultados seguem os filtros do painel e o quadro de vagas inclui todas as unidades
+            e áreas do cenário.
           </p>
         </details>
       </details>

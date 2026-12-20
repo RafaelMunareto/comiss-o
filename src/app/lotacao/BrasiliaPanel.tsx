@@ -24,6 +24,7 @@ import {
 } from './brasilia';
 import { cfpLabel, type Base, type Place } from './model';
 import paths from './states.json';
+import ExcelButton from './ExcelButton';
 import './brasilia.css';
 
 const notice =
@@ -35,6 +36,15 @@ const people = (n: number) => n + (n === 1 ? ' pessoa' : ' pessoas');
 function Overview({ students, areas }: { students: Student[]; areas: ReturnType<typeof districtAreas> }) {
   const stats = totals(students);
   const excluded = students.length - stats.total;
+  const summary = areas.map((area) => {
+    const group = students.filter((s) => s.area.code === area.code);
+    const cities =
+      groupCities(group, 'first')
+        .filter((c) => !c.capital)
+        .map((c) => c.label + (c.students.length > 1 ? ' (' + c.students.length + ')' : ''))
+        .join(' · ') || '—';
+    return { area, ...totals(group), cities };
+  });
   const cards = [
     {
       name: 'Total nas quatro áreas',
@@ -93,6 +103,21 @@ function Overview({ students, areas }: { students: Student[]; areas: ReturnType<
             </a>{' '}
             prevê vagas exclusivamente no Distrito Federal para estas áreas.
           </p>
+          <ExcelButton
+            filename="brasilia-resumo-por-area"
+            table={() => ({
+              name: '1ª opção por área',
+              headers: [
+                'Área',
+                'Total',
+                'Brasília',
+                'Fora de Brasília',
+                'Não preencheu',
+                'Cidades fora de Brasília',
+              ],
+              rows: summary.map((r) => [r.area.name, r.total, r.capital, r.outside, r.empty, r.cities]),
+            })}
+          />
         </div>
         <table aria-label="Resumo das primeiras opções por área">
           <thead>
@@ -106,29 +131,20 @@ function Overview({ students, areas }: { students: Student[]; areas: ReturnType<
             </tr>
           </thead>
           <tbody>
-            {areas.map((area) => {
-              const group = students.filter((s) => s.area.code === area.code);
-              const row = totals(group);
-              const cities = groupCities(group, 'first').filter((c) => !c.capital);
-              return (
-                <tr key={area.code}>
-                  <th scope="row">{area.name}</th>
-                  <td data-label="Total">{row.total}</td>
-                  <td data-label="Brasília" className="df-capital">
-                    {row.capital}
-                  </td>
-                  <td data-label="Fora de Brasília" className="df-outside">
-                    {row.outside}
-                  </td>
-                  <td data-label="Não preencheu">{row.empty}</td>
-                  <td data-label="Cidades fora de Brasília">
-                    {cities
-                      .map((c) => c.label + (c.students.length > 1 ? ' (' + c.students.length + ')' : ''))
-                      .join(' · ') || '—'}
-                  </td>
-                </tr>
-              );
-            })}
+            {summary.map((row) => (
+              <tr key={row.area.code}>
+                <th scope="row">{row.area.name}</th>
+                <td data-label="Total">{row.total}</td>
+                <td data-label="Brasília" className="df-capital">
+                  {row.capital}
+                </td>
+                <td data-label="Fora de Brasília" className="df-outside">
+                  {row.outside}
+                </td>
+                <td data-label="Não preencheu">{row.empty}</td>
+                <td data-label="Cidades fora de Brasília">{row.cities}</td>
+              </tr>
+            ))}
           </tbody>
         </table>
         <p>
@@ -261,6 +277,31 @@ function StudentsTable({ students }: { students: Student[] }) {
           <UsersRound /> Aprovados por área
         </h2>
         <p role="status">{people(students.length)}</p>
+        <ExcelButton
+          filename="brasilia-aprovados"
+          disabled={!students.length}
+          table={() => ({
+            name: 'Aprovados por área',
+            headers: [
+              'Nome',
+              'Área',
+              '1ª opção de lotação',
+              '2ª opção de lotação',
+              'Situação',
+              'Intenção CFP',
+              'Sub judice',
+            ],
+            rows: students.map((s) => [
+              personName(s),
+              s.area.name,
+              unitName(s.first),
+              unitName(s.second),
+              situations[s.situation],
+              cfpLabel(s.cfp),
+              s.judicial,
+            ]),
+          })}
+        />
       </div>
       <table aria-label="Aprovados e preferências de lotação">
         <thead>

@@ -290,11 +290,8 @@ export function importMatrix(text: string, base: Base): Plan {
   return plan;
 }
 
-export function report(result: Simulation, filters: Filters, second: boolean, base: Base) {
-  const { interested, responses, first, covered, available, unused, unassigned } = result;
+export function reportFilters(filters: Filters) {
   return [
-    ['Base de respostas', base.snapshot],
-    ['Critério', second ? '1ª e 2ª opções' : 'Somente 1ª opção'],
     ['Área', 'Sub judice', 'CFP', 'Final de fila', 'Região', 'UF', 'Unidade'],
     [
       filters.area,
@@ -307,6 +304,15 @@ export function report(result: Simulation, filters: Filters, second: boolean, ba
       filters.uf,
       filters.type,
     ].map((v) => v || 'Todos'),
+  ];
+}
+
+export function report(result: Simulation, filters: Filters, second: boolean, base: Base) {
+  const { interested, responses, first, covered, available, unused, unassigned } = result;
+  return [
+    ['Base de respostas', base.snapshot],
+    ['Critério', second ? '1ª e 2ª opções' : 'Somente 1ª opção'],
+    ...reportFilters(filters),
     [],
     [
       'Respostas',

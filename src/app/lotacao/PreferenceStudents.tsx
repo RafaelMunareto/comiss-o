@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Search, UsersRound } from 'lucide-react';
 import { inDestination, label, normalize, type Base, type Choice, type Filters, type Place } from './model';
+import ExcelButton from './ExcelButton';
 
 type Student = { name: string; registration: string; area: number; first: number; second: number };
 type Directory = { students: Student[]; unmatched: number };
@@ -67,6 +68,21 @@ function StudentRows({ data, base, filters, mode, units }: Props & { data: Direc
         >
           Limpar busca
         </button>
+        <ExcelButton
+          filename="alunos-lotacao"
+          disabled={!students.length}
+          table={() => ({
+            name: 'Alunos',
+            headers: ['Nome completo', 'Inscrição', 'Área', '1ª opção de lotação', '2ª opção de lotação'],
+            rows: students.map((s) => [
+              s.name,
+              s.registration,
+              base.areas[s.area],
+              units[s.first] ? label(units[s.first]) : 'Não informada',
+              units[s.second] ? label(units[s.second]) : 'Não informada',
+            ]),
+          })}
+        />
       </div>
       {data.unmatched > 0 && (
         <p role="alert">Respostas do grupo sem identificação confirmada · {data.unmatched}</p>

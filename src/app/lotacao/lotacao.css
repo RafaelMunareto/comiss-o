@@ -320,3 +320,17 @@
 .lt-students .lt-paging button { width:38px; height:38px }
 .lt-students .lt-paging .lt-row { width:auto }
 .lt-students .lt-paging svg { width:17px; height:17px }
+
+.lt-root .lt-btn.lt-excel { color:var(--mint); border-color:#32625e; background:#142c30; white-space:nowrap }
+.lt-root .lt-btn.lt-excel:hover:not(:disabled) { background:#1a393c; border-color:var(--mint); color:#a1f4e7 }
+.lt-table .lt-card-head,.lt-table .lt-card-head .lt-row { flex-wrap:wrap }
+@media(max-width:850px) {
+  .lt-table .lt-card-head .lt-row { width:100%; justify-content:start; gap:8px }
+  .lt-table .lt-card-head .lt-search { flex:1 1 220px; min-width:0 }
+  .lt-table .lt-card-head .lt-search input:not([type=checkbox],[type=file]) { width:100% }
+  .lt-root .lt-btn.lt-excel { font-size:12px; padding-inline:10px }
+}
+@media(max-width:600px) {
+  .lt-table .lt-card-head .lt-search { flex-basis:100% }
+  .lt-table .lt-card-head .lt-row .lt-btn { flex:1; padding-inline:6px; gap:5px }
+}

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ChartNoAxesColumn, ChartPie, ClipboardPenLine, GraduationCap, Search } from 'lucide-react';
 import { normalize, percent, type Base } from './model';
 import { courseKey, educationStats } from './education';
+import ExcelButton from './ExcelButton';
 import './education.css';
 
 type Student = {
@@ -194,6 +195,27 @@ export default function EducationPanel({ base }: { base: Base }) {
           <h2>
             <GraduationCap /> Alunos de Meio Ambiente
           </h2>
+          <ExcelButton
+            filename="formacao-area-22"
+            disabled={!filtered.length}
+            table={() => ({
+              name: 'Formação da Área 22',
+              headers: [
+                'Nome completo',
+                'Inscrição',
+                'Formação acadêmica',
+                '1ª opção de lotação',
+                '2ª opção de lotação',
+              ],
+              rows: filtered.map((s) => [
+                s.name,
+                s.registration,
+                s.degrees.join(' · ') || 'Formação pendente',
+                base.units[s.first] ?? 'Não informada',
+                base.units[s.second] ?? 'Não informada',
+              ]),
+            })}
+          />
         </div>
         <p>Alunos da Área 22 que responderam pelo Forms ou pelo site, exceto quem respondeu “Não” ao CFP.</p>
         {unmatched > 0 && (
