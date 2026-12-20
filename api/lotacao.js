@@ -8,6 +8,7 @@ import {
 } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
 import {
+  brasiliaDetails,
   choiceStore,
   educationDetails,
   educationSummary,
@@ -148,8 +149,9 @@ export default async function handler(req, res) {
   }
   const searching = student && req.body?.action === 'search';
   const education = student && req.body?.action === 'education';
+  const brasilia = student && req.body?.action === 'brasilia';
   const terms = searching ? searchTerms(req.body.query) : [];
-  if (searching || education) {
+  if (searching || education || brasilia) {
     if (searching && !terms.length) return fail(400, 'Digite pelo menos três letras ou números.');
     if (rateLimited(req, false, 'directory', 90)) return fail(429, limitMessage);
   } else if (student) {
@@ -192,6 +194,7 @@ export default async function handler(req, res) {
       if (!state) return fail(503, 'A comissão ainda precisa importar as inscrições.');
       if (searching) return res.status(200).json(await searchDirectory(state, terms));
       if (education) return res.status(200).json(await educationDetails(state, catalog));
+      if (brasilia) return res.status(200).json(await brasiliaDetails(state, catalog));
       const found = findChoices(state, req.body.registration, catalog);
       if (!found)
         return fail(

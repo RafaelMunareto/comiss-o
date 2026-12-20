@@ -324,6 +324,34 @@ export async function educationDetails(state, catalog) {
   return { students, unmatched: pending.size };
 }
 
+// Only panel participants belong here. The directory supplies names, never additional rows.
+export async function brasiliaDetails(state, catalog) {
+  const included = catalog.areas.map((area) => /^Área\s+(12|19|20|21)\b/iu.test(area));
+  const students = [];
+  const pending = new Map();
+  function add([area, cfp, judicial, , first, second], key) {
+    if (!included[area]) return;
+    const student = { name: null, area, first, second, cfp, judicial };
+    students.push(student);
+    if (key && state.areas[key] === area) pending.set(key, student);
+  }
+  for (const key of new Set([...Object.keys(state.people), ...Object.keys(state.edits)])) {
+    add(effectiveRow(state, key), key);
+  }
+  for (const row of state.anonymous) add(row);
+  if (pending.size) {
+    for (const { name, registration } of await directoryEntries()) {
+      const key = reference(registration);
+      const student = pending.get(key);
+      if (!student) continue;
+      student.name = name;
+      pending.delete(key);
+      if (!pending.size) break;
+    }
+  }
+  return { students };
+}
+
 export async function searchDirectory(state, terms) {
   const matches = [];
   const seen = new Set();

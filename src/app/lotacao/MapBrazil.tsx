@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Compass, MapPin, Minus, Plus, Scan, X } from 'lucide-react';
-import { COORDS } from './coordinates';
+import { COORDS, position } from './coordinates';
 import paths from './states.json';
 import type { Entry, Summary } from './model';
 import { percent } from './model';
@@ -35,7 +35,6 @@ const centers: Record<string, [number, number]> = {
   SC: [323, 470],
   RS: [284, 484],
 };
-const position = ([lat, lon]: number[]) => [(lon + 74.4) * 14, (5.9 - lat) * 14];
 type Hover = { name: string; count: number; units: Entry[]; uf?: string };
 type Props = { stats: Summary; uf: string; onState: (state: string) => void; onUnit: (unit: Entry) => void };
 export function MapBrazil({ stats, uf, onState, onUnit }: Props) {

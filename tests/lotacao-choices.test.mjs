@@ -98,6 +98,14 @@ test('Só uma sessão válida consulta, sem dados pessoais ou respostas de perfi
   assert.equal((await call('PATCH', detail)).code, 401);
   assert.equal((await call('PATCH', detail, cookie, 'cross-site')).code, 403);
   assert.deepEqual((await call('PATCH', detail, cookie)).data, { students: [], unmatched: 0 });
+  const district = { action: 'brasilia' };
+  assert.equal((await call('PATCH', district)).code, 401);
+  assert.equal((await call('PATCH', district, cookie, 'cross-site')).code, 403);
+  const before = readFileSync(join(dir, 'choices.json'), 'utf8');
+  const response = await call('PATCH', district, cookie);
+  assert.deepEqual(response.data, { students: [] });
+  assert.equal(response.headers['Cache-Control'], 'private, no-store');
+  assert.equal(readFileSync(join(dir, 'choices.json'), 'utf8'), before);
   assert.equal((await call('PATCH', lookup)).code, 401);
   assert.equal((await call('PATCH', lookup, cookie, 'cross-site')).code, 403);
   assert.equal((await find('12345')).code, 400);

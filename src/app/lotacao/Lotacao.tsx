@@ -18,6 +18,7 @@ import {
   ListChecks,
   ClipboardPenLine,
   GraduationCap,
+  Landmark,
 } from 'lucide-react';
 import type { Base, Choice, Entry, Filters } from './model';
 import { cfpLabel, emptyFilters, participationGroups, percent, regions, summarize } from './model';
@@ -29,10 +30,13 @@ import './lotacao.css';
 import Coverage from './CoveragePanel';
 import MyChoices from './MyChoices';
 import EducationPanel from './EducationPanel';
+import BrasiliaPanel from './BrasiliaPanel';
 
 const educationTitle = 'Formação Acadêmica Área 22';
+const brasiliaTitle = 'Lotações obrigatórias em Brasília — querem ir para outro lugar';
 
 function currentTab() {
+  if (window.location.hash === '#lotacoes-brasilia') return brasiliaTitle;
   if (window.location.hash === '#formacao-area-22') return educationTitle;
   if (window.location.hash === '#preencher') return 'Preencher pelo site';
   if (window.location.hash === '#minhas-escolhas') return 'Minhas escolhas';
@@ -93,7 +97,8 @@ function Dashboard({ base, refresh }: { base: Base; refresh: () => Promise<void>
   const creating = tab === 'Preencher pelo site';
   const editing = creating || tab === 'Minhas escolhas';
   const education = tab === educationTitle;
-  const preferences = !simulation && !editing && !education;
+  const brasilia = tab === brasiliaTitle;
+  const preferences = !simulation && !editing && !education && !brasilia;
   const [allowSecond, setAllowSecond] = useState(true);
   useEffect(() => {
     const sync = () => setTab(currentTab());
@@ -218,6 +223,10 @@ function Dashboard({ base, refresh }: { base: Base; refresh: () => Promise<void>
           <GraduationCap size={17} />
           {educationTitle}
         </a>
+        <a href="#lotacoes-brasilia" className="df-tab" aria-current={brasilia ? 'page' : undefined}>
+          <Landmark size={17} />
+          {brasiliaTitle}
+        </a>
       </nav>
       {base.fallback && (
         <p role="alert">
@@ -271,7 +280,9 @@ function Dashboard({ base, refresh }: { base: Base; refresh: () => Promise<void>
           )}
         </section>
       )}
-      {education ? (
+      {brasilia ? (
+        <BrasiliaPanel base={base} />
+      ) : education ? (
         <EducationPanel base={base} />
       ) : editing ? (
         <MyChoices key={tab} base={base} refresh={refresh} creating={creating} />

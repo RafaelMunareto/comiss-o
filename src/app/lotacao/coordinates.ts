@@ -1,3 +1,6 @@
+// Same equirectangular projection as the IBGE outlines in states.json.
+export const position = ([lat, lon]: number[]) => [(lon + 74.4) * 14, (5.9 - lat) * 14];
+
 export const COORDS: Record<string, [number, number]> = {
   Aracaju: [-10.95, -37.07],
   Araçatuba: [-21.21, -50.44],
